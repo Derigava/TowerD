@@ -227,11 +227,37 @@ func _build_bottom_bar() -> void:
 	bar.add_theme_stylebox_override("panel", UITheme.panel_box(UITheme.PANEL, UITheme.BORDER, 0, 0, 8))
 	add_child(bar)
 
+	var scroll := ScrollContainer.new()
+	scroll.name = "TurretScroll"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	bar.add_child(scroll)
+
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
-	bar.add_child(row)
+	scroll.add_child(row)
 	_turret_row = row
+
+	# Подсказка не занимает место в магазине (иначе 16 турелей не влезают).
+	var hint := UITheme.make_label(
+		"Esc: cancel • Space: pause • 1-9: select turret",
+		10,
+		UITheme.MUTED
+	)
+	hint.name = "Hint"
+	hint.anchor_top = 1.0
+	hint.anchor_bottom = 1.0
+	hint.offset_left = 8.0
+	hint.offset_top = -68.0
+	hint.offset_right = 400.0
+	hint.offset_bottom = -54.0
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(hint)
+
 	_populate_turret_row()
 
 
@@ -258,7 +284,7 @@ func _populate_turret_row() -> void:
 			int(definition.get("cost", 0)),
 		]
 		button.custom_minimum_size = Vector2(84.0, 36.0)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		button.focus_mode = Control.FOCUS_ALL
 		button.add_theme_font_size_override("font_size", 12)
@@ -267,20 +293,6 @@ func _populate_turret_row() -> void:
 		button.pressed.connect(_on_turret_pressed.bind(turret_id))
 		_turret_row.add_child(button)
 		_turret_buttons[turret_id] = button
-
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_turret_row.add_child(spacer)
-
-	var hint := UITheme.make_label(
-		"Esc: cancel • Space: pause • 1-9: select turret",
-		10,
-		UITheme.MUTED
-	)
-	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_turret_row.add_child(hint)
 
 	_style_turret_buttons()
 

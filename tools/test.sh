@@ -16,7 +16,7 @@ while IFS= read -r scene; do
     if ! "$GODOT" --headless --path "$GAME" "res://$rel"; then
         status=1
     fi
-done < <(find "$GAME/tests" -maxdepth 1 -name 'Test*.tscn' -type f 2>/dev/null | sort)
+done < <(find "$GAME/tests" -maxdepth 1 \( -name 'Test*.tscn' -o -name 'Smoke.tscn' \) -type f 2>/dev/null | sort)
 
 if [ "$status" -eq 0 ]; then
     echo "OK"

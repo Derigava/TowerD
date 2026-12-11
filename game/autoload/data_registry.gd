@@ -148,6 +148,12 @@ func turret_costs() -> Dictionary:
 	return value if typeof(value) == TYPE_DICTIONARY else {}
 
 
+## Данные комбо из mods.json (combo_defaults): recharge/damage/cluster/...
+func combo_defs() -> Dictionary:
+	var value: Variant = mods.get("combo_defaults", {})
+	return value.duplicate(true) if typeof(value) == TYPE_DICTIONARY else {}
+
+
 func get_turret(id: String) -> Dictionary:
 	var defs := turret_defs()
 	var raw: Variant = defs.get(id, FALLBACK_TURRETS.get(id, {}))

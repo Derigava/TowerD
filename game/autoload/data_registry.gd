@@ -76,7 +76,7 @@ func load_all() -> void:
 
 	var chal: Variant = _read_json("challenges.json")
 	if typeof(chal) == TYPE_DICTIONARY:
-		var list: Variant = chal.get("challenges", [])
+		var list: Variant = chal.get("presets", chal.get("challenges", []))
 		challenges = list if typeof(list) == TYPE_ARRAY else []
 	elif typeof(chal) == TYPE_ARRAY:
 		challenges = chal
@@ -109,9 +109,19 @@ func turret_defs() -> Dictionary:
 	var source: Variant = turrets
 	if typeof(source) == TYPE_DICTIONARY and source.has("turrets"):
 		source = source["turrets"]
-	if typeof(source) == TYPE_DICTIONARY and not source.is_empty():
-		return source
-	return FALLBACK_TURRETS
+
+	var out: Dictionary = {}
+	if typeof(source) == TYPE_ARRAY:
+		# extract_data.py выдаёт список турелей.
+		for item in source:
+			if typeof(item) == TYPE_DICTIONARY and item.has("id"):
+				out[String(item["id"])] = item
+	elif typeof(source) == TYPE_DICTIONARY:
+		out = source
+
+	if out.is_empty():
+		return FALLBACK_TURRETS
+	return out
 
 
 func get_turret(id: String) -> Dictionary:
@@ -125,17 +135,40 @@ func get_turret(id: String) -> Dictionary:
 func _normalize_turret(id: String, raw: Dictionary) -> Dictionary:
 	var out: Dictionary = raw.duplicate(true)
 	out["id"] = id
+
 	var base: Dictionary = {}
 	if typeof(out.get("base")) == TYPE_DICTIONARY:
 		base = out["base"]
 	elif typeof(out.get("weapon")) == TYPE_DICTIONARY:
 		base = out["weapon"]
+
+	var params: Dictionary = {}
+	if typeof(out.get("parameters")) == TYPE_DICTIONARY:
+		params = out["parameters"]
+
 	out["display_name"] = String(out.get("display_name", out.get("name", id)))
-	out["cost"] = int(out.get("cost", base.get("cost", 0)))
-	out["damage"] = float(out.get("damage", base.get("damage", 0.0)))
-	out["range"] = float(out.get("range", base.get("range", 0.0)))
-	out["rate"] = float(out.get("rate", base.get("rate", 60.0)))
-	out["weapon_type"] = String(out.get("weapon_type", base.get("weapon_type", "Bullet")))
+	out["cost"] = int(out.get("game_cost", out.get("cost", out.get("class_cost", base.get("cost", 0)))))
+	out["damage"] = float(base.get("weapon_damage", out.get("weapon_damage", params.get("weapon_damage", 0.0))))
+	out["range"] = float(base.get("weapon_range", out.get("weapon_range", params.get("weapon_range", 0.0))))
+	out["rate"] = float(base.get("weapon_rate", out.get("weapon_rate", params.get("weapon_rate", 60.0))))
+	out["weapon_type"] = String(base.get("weapon_type", out.get("weapon_type", "Bullet")))
+	out["target_type"] = String(base.get("target_type", params.get("target_type", "near")))
+	out["turret_subtype"] = String(out.get("turret_subtype", params.get("turret_subtype", "weapon")))
+	out["turret_type"] = String(out.get("turret_type", params.get("turret_type", id)))
+
+	if typeof(out.get("upgrades")) != TYPE_DICTIONARY:
+		out["upgrades"] = {}
+	if typeof(out.get("flags")) != TYPE_DICTIONARY:
+		out["flags"] = {}
+	if typeof(out.get("freakout")) != TYPE_DICTIONARY:
+		out["freakout"] = {}
+
+	# Цепочка снарядов по уровням урона: extra_arrays.upgrade_bullet.
+	var extra: Dictionary = {}
+	if typeof(out.get("extra_arrays")) == TYPE_DICTIONARY:
+		extra = out["extra_arrays"]
+	out["upgrade_bullet"] = extra.get("upgrade_bullet", out.get("upgrade_bullet", []))
+
 	if not out.has("color"):
 		out["color"] = FALLBACK_TURRETS.get(id, {}).get("color", "#9aa4b2")
 	return out
@@ -156,23 +189,27 @@ func buildable_turrets() -> Array[String]:
 
 
 func get_map(id: String) -> Dictionary:
+	var map_id := id
+	var aliases: Variant = maps.get("aliases", {})
+	if typeof(aliases) == TYPE_DICTIONARY and aliases.has(id):
+		map_id = String(aliases[id])
+	elif typeof(aliases) == TYPE_ARRAY and id == "standard":
+		map_id = "map1"
+
 	var source: Variant = maps
 	if typeof(source) == TYPE_DICTIONARY and source.has("maps"):
 		source = source["maps"]
 
 	var raw: Variant = null
 	if typeof(source) == TYPE_DICTIONARY:
-		raw = source.get(id, null)
+		raw = source.get(map_id, null)
 		if typeof(raw) == TYPE_DICTIONARY:
-			# Разрешаем формат { "map1": { "id": "map1", ... } }.
-			raw = raw.duplicate(true)
-			raw["id"] = id
-			return _normalize_map(id, raw)
+			return _normalize_map(map_id, raw)
 	elif typeof(source) == TYPE_ARRAY:
 		for item in source:
-			if typeof(item) == TYPE_DICTIONARY and String(item.get("id", "")) == id:
-				return _normalize_map(id, item)
-	return _normalize_map(id, FALLBACK_MAP.duplicate(true))
+			if typeof(item) == TYPE_DICTIONARY and String(item.get("id", "")) == map_id:
+				return _normalize_map(map_id, item)
+	return _normalize_map(map_id, FALLBACK_MAP.duplicate(true))
 
 
 func _normalize_map(id: String, raw: Dictionary) -> Dictionary:
@@ -231,7 +268,8 @@ func _integer(value: Variant, fallback: int) -> int:
 
 
 func starting_cash(difficulty: String) -> int:
-	var levels: Variant = constants.get("starting_cash_levels", constants.get("starting_cash", null))
+	var gm: Dictionary = constants.get("game_manager", {}) if typeof(constants.get("game_manager")) == TYPE_DICTIONARY else {}
+	var levels: Variant = gm.get("starting_cash_levels", constants.get("starting_cash_levels", constants.get("starting_cash", null)))
 	if typeof(levels) == TYPE_DICTIONARY and levels.has(difficulty):
 		return _integer(levels[difficulty], 30)
 	match difficulty:
@@ -246,28 +284,55 @@ func starting_cash(difficulty: String) -> int:
 
 
 func player_lives() -> int:
-	return _integer(constants.get("player_lives"), 10)
+	var gm: Dictionary = constants.get("game_manager", {}) if typeof(constants.get("game_manager")) == TYPE_DICTIONARY else {}
+	return _integer(gm.get("player_lives", constants.get("player_lives")), 10)
 
 
 func difficulty_speed(difficulty: String = "") -> float:
-	var speeds: Variant = constants.get("attacker_speed", null)
-	if typeof(speeds) == TYPE_DICTIONARY:
-		var key := difficulty if difficulty != "" else "easy"
-		return _number(speeds.get(key), 60.0)
-	return 60.0
+	var key := difficulty if difficulty != "" else "easy"
+	var diff: Variant = enemies.get("difficulty", null)
+	if typeof(diff) == TYPE_DICTIONARY and typeof(diff.get(key)) == TYPE_DICTIONARY:
+		return _number(diff[key].get("speed"), 60.0)
+	var gm: Dictionary = constants.get("game_manager", {}) if typeof(constants.get("game_manager")) == TYPE_DICTIONARY else {}
+	return _number(gm.get("attacker_speed"), 60.0)
 
 
 func enemy_scaling(difficulty: String) -> Dictionary:
-	var scaling: Variant = constants.get("attacker_hp_rate", null)
-	if typeof(scaling) == TYPE_DICTIONARY and typeof(scaling.get(difficulty)) == TYPE_DICTIONARY:
-		return scaling[difficulty]
+	var diff: Variant = enemies.get("difficulty", null)
+	if typeof(diff) == TYPE_DICTIONARY and typeof(diff.get(difficulty)) == TYPE_DICTIONARY:
+		var data: Dictionary = diff[difficulty]
+		var table: Variant = data.get("hp_rate_by_wave", null)
+		if typeof(table) == TYPE_DICTIONARY:
+			return table
 	return {"1": 1.3, "10": 1.2, "30": 1.15, "40": 1.1, "60": 1.09, "80": 1.05, "100": 1.04, "120": 1.03, "200": 1.02}
 
 
+func enemy_types() -> Array:
+	var list: Variant = enemies.get("types", [])
+	return list if typeof(list) == TYPE_ARRAY else []
+
+
+func wave_generation() -> Dictionary:
+	var value: Variant = enemies.get("wave_generation", {})
+	return value if typeof(value) == TYPE_DICTIONARY else {}
+
+
+func challenge_list(include_debug: bool = false) -> Array:
+	var out: Array = []
+	for item in challenges:
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		if not include_debug and bool(item.get("debug_only", false)):
+			continue
+		out.append(item)
+	return out
+
+
 func wave_size() -> int:
-	return _integer(constants.get("wave_size"), 10)
+	return _integer(enemies.get("wave_generation", {}).get("wave_size", 10), 10)
 
 
 ## Интервал между врагами в секундах (AS2 хранит миллисекунды).
 func attacker_spacing() -> float:
-	return _number(constants.get("attacker_spacing"), 700.0) / 1000.0
+	var gm: Dictionary = constants.get("game_manager", {}) if typeof(constants.get("game_manager")) == TYPE_DICTIONARY else {}
+	return _number(gm.get("attacker_spacing"), 700.0) / 1000.0

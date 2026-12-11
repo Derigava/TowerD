@@ -23,9 +23,39 @@ func _ready() -> void:
 
 func _build_library() -> void:
 	library.clear()
+	var manifest_path := "res://assets/sounds/manifest.json"
+	if FileAccess.file_exists(manifest_path):
+		var file := FileAccess.open(manifest_path, FileAccess.READ)
+		if file != null:
+			var parsed: Variant = JSON.parse_string(file.get_as_text())
+			if typeof(parsed) == TYPE_DICTIONARY:
+				var entries: Variant = parsed.get("sounds", [])
+				if typeof(entries) == TYPE_ARRAY:
+					for entry in entries:
+						if typeof(entry) != TYPE_DICTIONARY:
+							continue
+						var ogg := String(entry.get("ogg", ""))
+						if ogg == "":
+							continue
+						var path := "res://assets/" + ogg
+						if not ResourceLoader.exists(path):
+							continue
+						var stream: AudioStream = load(path)
+						var classes: Variant = entry.get("sound_classes", [])
+						if typeof(classes) != TYPE_ARRAY:
+							continue
+						for sound_class in classes:
+							var key := String(sound_class)
+							if not library.has(key):
+								library[key] = []
+							library[key].append(stream)
+		if not library.is_empty():
+			return
+
+	# Резерв: sounds.json (класс -> имена файлов).
 	var source: Variant = DataRegistry.sounds
-	if typeof(source) == TYPE_DICTIONARY and source.has("sounds"):
-		source = source["sounds"]
+	if typeof(source) == TYPE_DICTIONARY and source.has("library"):
+		source = source["library"]
 	if typeof(source) != TYPE_DICTIONARY:
 		return
 	for sound_class in source.keys():

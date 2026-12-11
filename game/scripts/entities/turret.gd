@@ -47,6 +47,24 @@ var _world: Node = null
 var _base_color := Color("#9aa4b2")
 var _barrel_color := Color("#e8e8e8")
 
+## Аура модификаторов (TurretModify.as).
+## Ключ — instance_id источника, значение — {"source": Object, "stats": Dictionary}.
+## stats использует ключи damage_add/damage_mult/range_add/range_mult/rate_add/rate_mult;
+## *_mult — это ДОБАВКА к множителю (в AS2 modify_*_mult начинается с 1,
+## а modifyGain прибавляет к нему), поэтому итог = (стат + add) * max(1 + sum(mult), 0.2).
+var _modifier_sources: Dictionary = {}
+## Турели, которые сейчас получают ауру от этой (если это модификатор).
+var _modifier_targets: Array = []
+var _mod_damage_add := 0.0
+var _mod_damage_mult := 0.0
+var _mod_range_add := 0.0
+var _mod_range_mult := 0.0
+var _mod_rate_add := 0.0
+var _mod_rate_mult := 0.0
+
+## Turret.as: modifyStat отсекает множитель снизу на 0.2.
+const MODIFIER_MULT_MIN := 0.2
+
 
 func setup(p_def: Dictionary, p_world: Node) -> void:
 	def = p_def.duplicate(true) if typeof(p_def) == TYPE_DICTIONARY else {}
@@ -61,6 +79,9 @@ func setup(p_def: Dictionary, p_world: Node) -> void:
 	cash_value = int(def.get("cost", 0))
 	_base_color = _parse_color(def.get("color", "#9aa4b2"), Color("#9aa4b2"))
 	_barrel_color = _base_color.lightened(0.45)
+	_modifier_sources.clear()
+	_modifier_targets.clear()
+	_recompute_modifiers()
 	_sync_weapon()
 	queue_redraw()
 
@@ -71,16 +92,163 @@ func _sync_weapon() -> void:
 
 ## Эффективные статы. def хранит текущие значения (как weapon_damage в AS2),
 ## поэтому апгрейд просто перезаписывает поле.
+## Формула AS2 Turret.modifyStat: (amount + added) * max(mult, 0.2).
+func _effective_stat(key: String, added: float, mult_delta: float) -> float:
+	var base_value := float(def.get(key, 0.0))
+	var mult := maxf(1.0 + mult_delta, MODIFIER_MULT_MIN)
+	return maxf((base_value + added) * mult, 0.0)
+
+
 func get_effective_damage() -> float:
-	return float(def.get("damage", 0.0))
+	return _effective_stat("damage", _mod_damage_add, _mod_damage_mult)
 
 
 func get_effective_range() -> float:
-	return float(def.get("range", 0.0))
+	return _effective_stat("range", _mod_range_add, _mod_range_mult)
 
 
 func get_effective_rate() -> float:
-	return float(def.get("rate", 0.0))
+	return _effective_stat("rate", _mod_rate_add, _mod_rate_mult)
+
+
+## --- Модификаторы (TurretModify.as) ---------------------------------------
+
+## true для аурных башен (DamageUp/RangeUp/RateUp и их Exchange-версий).
+func is_modifier() -> bool:
+	return String(def.get("turret_subtype", "")) == "modifier"
+
+
+## Может ли эта турель принимать ауру (flags.modify_possible в AS2).
+func can_be_modified() -> bool:
+	var flags: Variant = def.get("flags", {})
+	if typeof(flags) == TYPE_DICTIONARY and bool((flags as Dictionary).get("modify_possible", false)):
+		return true
+	return bool(def.get("modify_possible", false))
+
+
+## Добавить/заменить вклад источника. Вызывается аурой каждый simulate.
+func apply_modifier(source: Object, stats: Dictionary) -> void:
+	if source == null or not is_instance_valid(source):
+		return
+	_modifier_sources[source.get_instance_id()] = {
+		"source": source,
+		"stats": stats.duplicate(true),
+	}
+	_recompute_modifiers()
+
+
+## Убрать вклад конкретного источника (продажа/выход из радиуса).
+func remove_modifier(source: Object) -> void:
+	if source == null:
+		return
+	var key := source.get_instance_id()
+	if _modifier_sources.erase(key):
+		_recompute_modifiers()
+
+
+## Убрать все ауры, наложенные источником (используется при его удалении).
+func remove_all_modifiers_from(source: Object) -> void:
+	remove_modifier(source)
+
+
+func _recompute_modifiers() -> void:
+	_mod_damage_add = 0.0
+	_mod_damage_mult = 0.0
+	_mod_range_add = 0.0
+	_mod_range_mult = 0.0
+	_mod_rate_add = 0.0
+	_mod_rate_mult = 0.0
+	for key in _modifier_sources.keys():
+		var entry: Variant = _modifier_sources[key]
+		if typeof(entry) != TYPE_DICTIONARY:
+			_modifier_sources.erase(key)
+			continue
+		var src: Variant = (entry as Dictionary).get("source", null)
+		if src == null or not is_instance_valid(src):
+			_modifier_sources.erase(key)
+			continue
+		var stats: Variant = (entry as Dictionary).get("stats", {})
+		if typeof(stats) != TYPE_DICTIONARY:
+			continue
+		_mod_damage_add += float((stats as Dictionary).get("damage_add", 0.0))
+		_mod_damage_mult += float((stats as Dictionary).get("damage_mult", 0.0))
+		_mod_range_add += float((stats as Dictionary).get("range_add", 0.0))
+		_mod_range_mult += float((stats as Dictionary).get("range_mult", 0.0))
+		_mod_rate_add += float((stats as Dictionary).get("rate_add", 0.0))
+		_mod_rate_mult += float((stats as Dictionary).get("rate_mult", 0.0))
+
+
+## Снимок действующих бонусов (для отладки/тестов).
+func get_modifier_bonus() -> Dictionary:
+	return {
+		"damage_add": _mod_damage_add, "damage_mult": _mod_damage_mult,
+		"range_add": _mod_range_add, "range_mult": _mod_range_mult,
+		"rate_add": _mod_rate_add, "rate_mult": _mod_rate_mult,
+	}
+
+
+## Статы ауры из data (TurretDamageUp/RangeUp/RateUp и Exchange-версии).
+## extract_data кладёт их в parameters, но поддерживаем и плоский вид.
+func _modifier_stats() -> Dictionary:
+	var params: Variant = def.get("parameters", {})
+	var source: Dictionary = params if typeof(params) == TYPE_DICTIONARY else {}
+	var result := {}
+	for key in ["damage", "range", "rate"]:
+		result[key + "_add"] = float(source.get("modify_up_" + key,
+			def.get("modify_up_" + key, 0.0)))
+	for key in ["damage", "range", "rate"]:
+		result[key + "_mult"] = float(source.get("modify_up_" + key + "_mult",
+			def.get("modify_up_" + key + "_mult", 0.0)))
+	return result
+
+
+## Пересчёт ауры: найти турели в радиусе, наложить/снять модификатор.
+func _simulate_modifier() -> void:
+	if _world == null:
+		_release_modifier_targets()
+		return
+	var all_turrets: Variant = _world.get("turrets")
+	if typeof(all_turrets) != TYPE_ARRAY:
+		_release_modifier_targets()
+		return
+
+	var stats := _modifier_stats()
+	var radius := get_effective_range()
+	var new_targets: Array = []
+	for candidate in all_turrets:
+		if candidate == self or not is_instance_valid(candidate):
+			continue
+		if not (candidate is Turret):
+			continue
+		var other := candidate as Turret
+		if other.is_modifier() or not other.can_be_modified():
+			continue
+		if global_position.distance_to(other.global_position) > radius:
+			continue
+		other.apply_modifier(self, stats)
+		new_targets.append(other)
+
+	# Снять ауру с тех, кто вышел из радиуса или был удалён.
+	for old_target in _modifier_targets:
+		if is_instance_valid(old_target) and not new_targets.has(old_target):
+			(old_target as Turret).remove_modifier(self)
+	_modifier_targets = new_targets
+
+
+func _release_modifier_targets() -> void:
+	for old_target in _modifier_targets:
+		if is_instance_valid(old_target):
+			(old_target as Turret).remove_modifier(self)
+	_modifier_targets.clear()
+
+
+## Вызывается GameWorld при продаже/удалении (до queue_free).
+func on_removed() -> void:
+	_release_modifier_targets()
+
+
+func _exit_tree() -> void:
+	_release_modifier_targets()
 
 
 ## Интервал между выстрелами в секундах: AS2 weapon_rate_msec = 1000 / (rate / 60).
@@ -238,6 +406,12 @@ func get_stats_snapshot() -> Dictionary:
 func simulate(dt: float) -> void:
 	if dt <= 0.0:
 		return
+
+	# Аура модификатора: не стреляет, а пересчитывает соседние турели.
+	if is_modifier():
+		_simulate_modifier()
+		return
+
 	cooldown -= dt
 
 	if _world == null or not _world.has_method("find_target"):

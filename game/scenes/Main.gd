@@ -6,6 +6,8 @@ const UITheme = preload("res://scripts/ui/ui_theme.gd")
 const SCREEN_SCENES := {
 	"menu": "res://scenes/screens/Menu.tscn",
 	"settings": "res://scenes/screens/Settings.tscn",
+	"gamesselect": "res://scenes/screens/GameSelect.tscn",
+	"challengeselect": "res://scenes/screens/ChallengeSelect.tscn",
 	"game": "res://scenes/Game.tscn",
 }
 

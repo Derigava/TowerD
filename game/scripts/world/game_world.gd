@@ -260,6 +260,9 @@ func fire_weapon(turret, target, damage: float, def: Dictionary, weapon_script: 
 	if layer == null:
 		layer = self
 	layer.add_child(weapon)
+	# RailLaser бьёт всех врагов на линии — ему нужен доступ к списку врагов.
+	if weapon.has_method("set_world"):
+		weapon.set_world(self)
 	weapon.setup(turret.global_position, target, damage, def)
 	if weapon.is_instant():
 		effects.append(weapon)
@@ -282,6 +285,9 @@ func sell_turret(turret) -> int:
 		return 0
 
 	var value: int = turret.get_sell_value() if turret.has_method("get_sell_value") else 0
+	# Снять ауру модификатора до удаления (в AS2 TurretModify.onSell).
+	if turret.has_method("on_removed"):
+		turret.on_removed()
 	turrets.remove_at(index)
 	GameState.unregister_turret()
 	GameState.add_cash(value)

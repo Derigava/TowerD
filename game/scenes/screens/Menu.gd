@@ -194,31 +194,17 @@ func _selected_map_id() -> String:
 
 func _on_campaign() -> void:
 	_clear_info()
-	Events.screen_requested.emit("game", {
-		"mode": "normal",
+	Events.screen_requested.emit("gamesselect", {
 		"difficulty": _selected_difficulty(),
 		"map_id": _selected_map_id(),
 	})
 
 
 func _on_challenges() -> void:
-	var challenges: Array = DataRegistry.challenge_list() if DataRegistry.has_method("challenge_list") else DataRegistry.challenges
-	if challenges.is_empty():
-		_show_info("Challenges are not available yet — starting Campaign instead.")
-		Events.toast_requested.emit("Challenges unavailable, starting Campaign")
-		_on_campaign()
-		return
-
-	var raw: Variant = challenges[0]
-	if typeof(raw) != TYPE_DICTIONARY:
-		_show_info("Challenge data is invalid — starting Campaign instead.")
-		Events.toast_requested.emit("Invalid challenge data, starting Campaign")
-		_on_campaign()
-		return
-
-	var challenge: Dictionary = (raw as Dictionary).duplicate(true)
 	_clear_info()
-	Events.screen_requested.emit("game", _challenge_params(challenge))
+	Events.screen_requested.emit("challengeselect", {
+		"map_id": _selected_map_id(),
+	})
 
 
 func _challenge_params(challenge: Dictionary) -> Dictionary:

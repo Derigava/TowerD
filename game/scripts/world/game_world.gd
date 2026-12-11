@@ -128,13 +128,26 @@ func _wave_config(_params: Dictionary) -> Dictionary:
 	var config: Dictionary = {}
 	var challenge := GameState.challenge
 	if typeof(challenge) == TYPE_DICTIONARY and not challenge.is_empty():
-		var size := _first_int(String(challenge.get("wavesize", "")), -1)
-		if size > 0:
-			config["wave_size"] = size
-		var speed := _first_int(String(challenge.get("wavespeed", "")), -1)
-		if speed > 0:
-			config["speed"] = float(speed)
+		var sizes := _int_list(String(challenge.get("wavesize", "")))
+		if not sizes.is_empty():
+			config["wave_size"] = sizes[0]
+			if sizes.size() > 1:
+				config["wave_size_list"] = sizes
+		var speeds := _int_list(String(challenge.get("wavespeed", "")))
+		if not speeds.is_empty():
+			config["speed"] = float(speeds[0])
+			if speeds.size() > 1:
+				config["speed_list"] = speeds
 	return config
+
+
+func _int_list(text: String) -> Array:
+	var out: Array = []
+	for part in text.split(","):
+		var value := part.strip_edges()
+		if value.is_valid_int():
+			out.append(int(value))
+	return out
 
 
 func _first_int(text: String, fallback: int) -> int:
@@ -346,7 +359,9 @@ func fire_combo(type: String, origin: Vector2, target) -> Node:
 	var target_position := origin
 	if target != null and is_instance_valid(target):
 		target_position = target.global_position
-	var blast_damage := float(data.get("blast_damage", data.get("bullet_damage", 0.0)))
+	var blast_damage := float(data.get("blast_damage", 0.0))
+	if blast_damage <= 0.0:
+		blast_damage = float(data.get("bullet_damage", 0.0))
 	var kind := type
 
 	if type == "blackhole":
@@ -357,10 +372,17 @@ func fire_combo(type: String, origin: Vector2, target) -> Node:
 	if type == "shockwave":
 		return spawn_combo_blast(origin, 100.0, blast_damage, kind)
 
-	if type.begins_with("landmine") or type.begins_with("big_") and type.contains("landmine"):
-		return spawn_combo_blast(target_position, 70.0, blast_damage, kind)
-
-	return spawn_combo_blast(target_position, 70.0, blast_damage, kind)
+	var radius := 70.0
+	match type:
+		"nuke":
+			radius = 120.0
+		"bfg", "rocket_bfg":
+			radius = 100.0
+		"napalm":
+			radius = 90.0
+		"big_laser_clusterbomb", "big_laser_cluster_landmine", "big_cluster_landmine":
+			radius = 100.0
+	return spawn_combo_blast(target_position, radius, blast_damage, kind)
 
 
 func can_place(position: Vector2) -> bool:

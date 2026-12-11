@@ -77,7 +77,7 @@ func _test_targeter_join() -> void:
 	world.queue_free()
 
 
-func _setup_combo_world(colors: Array) -> Array:
+func _setup_combo_world(colors: Array, enemy_hp: float = 50000000.0) -> Array:
 	var world = _make_world()
 	var combonly = _add_turret(world, "Combonly", Vector2(300.0, 300.0))
 	var positions := [
@@ -86,18 +86,18 @@ func _setup_combo_world(colors: Array) -> Array:
 	]
 	for i in colors.size():
 		_add_turret(world, String(colors[i]), positions[i])
-	var enemy = _add_enemy(world, Vector2(400.0, 300.0))
+	var enemy = _add_enemy(world, Vector2(400.0, 300.0), enemy_hp)
 	return [world, combonly, enemy]
 
 
 func _test_combos() -> void:
-	# 2 Blue + 1 Red -> clusterbomb (7M).
-	var setup1 = _setup_combo_world(["Blue", "Blue", "Red"])
+	# 1 Red + 1 Blue -> clusterbomb (7M).
+	var setup1 = _setup_combo_world(["Red", "Blue"])
 	var world1 = setup1[0]
 	var comb1 = setup1[1]
 	var enemy1 = setup1[2]
 	comb1.simulate(0.25)
-	_check("combo: 2 blue + red -> clusterbomb", comb1.combo_type == "clusterbomb", comb1.combo_type)
+	_check("combo: red + blue -> clusterbomb", comb1.combo_type == "clusterbomb", comb1.combo_type)
 	_check("clusterbomb: damage 7M", is_equal_approx(enemy1.hp, 43000000.0), str(enemy1.hp))
 	_check("clusterbomb: visual effect", world1.effects.size() == 1, str(world1.effects.size()))
 	var hp_after: float = enemy1.hp
@@ -131,12 +131,44 @@ func _test_combos() -> void:
 		"moved=%.2f" % extra3.global_position.distance_to(before_pos))
 	world3.queue_free()
 
-	# Yellow + 2 Blue + Red -> shockwave (1M у Combonly).
-	var setup4 = _setup_combo_world(["Yellow", "Blue", "Blue", "Red"])
+	# 2 Yellow + Green + Blue -> shockwave (1M у Combonly).
+	var setup4 = _setup_combo_world(["Yellow", "Yellow", "Green", "Blue"])
 	var world4 = setup4[0]
 	var comb4 = setup4[1]
 	var enemy4 = setup4[2]
 	comb4.simulate(0.25)
-	_check("combo: yellow + 2 blue + red -> shockwave", comb4.combo_type == "shockwave", comb4.combo_type)
+	_check("combo: 2 yellow + green + blue -> shockwave", comb4.combo_type == "shockwave", comb4.combo_type)
 	_check("shockwave: damage 1M", is_equal_approx(enemy4.hp, 49000000.0), str(enemy4.hp))
 	world4.queue_free()
+
+	# 2 Blue + Red -> nuke (60M; цель 100M).
+	var setup5 = _setup_combo_world(["Blue", "Blue", "Red"], 100000000.0)
+	var world5 = setup5[0]
+	var comb5 = setup5[1]
+	var enemy5 = setup5[2]
+	comb5.simulate(0.25)
+	_check("combo: 2 blue + red -> nuke", comb5.combo_type == "nuke", comb5.combo_type)
+	_check("nuke: damage 60M", is_equal_approx(enemy5.hp, 40000000.0), str(enemy5.hp))
+	world5.queue_free()
+
+	# Red + Green + Blue -> laser_clusterbomb (4M).
+	var setup6 = _setup_combo_world(["Red", "Green", "Blue"])
+	var world6 = setup6[0]
+	var comb6 = setup6[1]
+	var enemy6 = setup6[2]
+	comb6.simulate(0.25)
+	_check("combo: red+green+blue -> laser_clusterbomb", comb6.combo_type == "laser_clusterbomb", comb6.combo_type)
+	_check("laser_clusterbomb: damage 4M", is_equal_approx(enemy6.hp, 46000000.0), str(enemy6.hp))
+	world6.queue_free()
+
+	# 2 Red + 2 Blue + Green -> big_laser_cluster_landmine (9M).
+	var setup7 = _setup_combo_world(["Red", "Red", "Blue", "Blue", "Green"])
+	var world7 = setup7[0]
+	var comb7 = setup7[1]
+	var enemy7 = setup7[2]
+	comb7.simulate(0.25)
+	_check("combo: 2r+2b+g -> big_laser_cluster_landmine",
+		comb7.combo_type == "big_laser_cluster_landmine", comb7.combo_type)
+	_check("big_laser_cluster_landmine: damage 9M",
+		is_equal_approx(enemy7.hp, 41000000.0), str(enemy7.hp))
+	world7.queue_free()

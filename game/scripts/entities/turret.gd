@@ -384,30 +384,38 @@ func _choose_combo(counts: Dictionary) -> String:
 	var red := int(counts.get("Red", 0))
 	var yellow := int(counts.get("Yellow", 0))
 
+	# Приоритет — из docs/design/combos.md (один победитель на срез).
+	if red >= 2 and blue >= 2 and green >= 1:
+		return "big_laser_cluster_landmine"
 	if red >= 2 and blue >= 2:
 		return "big_cluster_landmine"
+	if red >= 2 and green >= 1 and blue >= 1:
+		return "big_laser_clusterbomb"
 	if red >= 2 and yellow >= 1 and blue >= 1:
 		return "napalm"
-	if yellow >= 1 and blue >= 2 and red >= 1:
+	if yellow >= 2 and green >= 1 and blue >= 1:
 		return "shockwave"
 	if red >= 1 and green >= 1 and blue >= 1:
 		return "laser_clusterbomb"
 	if red >= 1 and yellow >= 1 and blue >= 1:
 		return "tazer_bfg"
-	if red >= 2 and blue >= 1:
-		return "big_clusterbomb"
 	if yellow >= 3 and green >= 1:
 		return "blackhole"
+	if red >= 2 and blue >= 1:
+		return "big_clusterbomb"
+	if blue >= 2 and red >= 1:
+		return "nuke"
+	if blue >= 2 and yellow >= 1:
+		return "sparky_landmine"
+	if blue >= 2:
+		return "landmine"
 	if red >= 1 and blue >= 1:
 		return "clusterbomb"
 	if green >= 1 and red >= 1:
 		return "laser_rocket"
 	if yellow >= 1 and red >= 1:
 		return "tazer_rocket"
-	if blue >= 2:
-		return "landmine"
 	return "none"
-
 
 func _combo_recharge_seconds() -> float:
 	var entries: Dictionary = DataRegistry.combo_defs()

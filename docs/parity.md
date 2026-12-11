@@ -22,7 +22,7 @@
 | Sniper / Railgun | ✅ hitscan/пробитие, статы 1:1 |
 | DamageUp/RangeUp/RateUp + Exchange/Big | ✅ ауры по `modifyStat`, снятие при продаже |
 | Targeter | ✅ join до 3, общая цель, линии |
-| Combonly | 🚧 скан цветов и 4 комбо (clusterbomb/landmine/blackhole/shockwave); остальные 18 и расход турелей — TODO |
+| Combonly | 🚧 20 правил выбора комбо, эффекты blast/landmine/blackhole/shockwave; расход турелей и уникальные эффекты — TODO |
 | Fusion | ✅ заряд от Green/Yellow, выстрел накопленным уроном |
 | Freakout | ✅ порог уровней, периодическое усиление damage/rate |
 

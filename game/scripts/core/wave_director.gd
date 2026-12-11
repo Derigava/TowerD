@@ -17,6 +17,11 @@ var wave_hp := 10.0
 var wave_bounty := 1
 var wave_speed := 60.0
 var type_index := 0
+## Списки челленджей (wavesize/wavespeed через запятую) — цикл по волнам.
+var wave_size_list: Array = []
+var speed_list: Array = []
+var _wave_size_cursor := 0
+var _speed_cursor := 0
 
 var _world: Node = null
 var _difficulty := "easy"
@@ -51,12 +56,20 @@ func setup(p_world: Node, p_difficulty: String, p_config: Dictionary = {}) -> vo
 		default_spacing = DataRegistry.attacker_spacing()
 		default_speed = DataRegistry.difficulty_speed(p_difficulty)
 
+	wave_size_list = _config.get("wave_size_list", []) if typeof(_config.get("wave_size_list")) == TYPE_ARRAY else []
+	speed_list = _config.get("speed_list", []) if typeof(_config.get("speed_list")) == TYPE_ARRAY else []
+	_wave_size_cursor = 0
+	_speed_cursor = 0
 	wave_size = int(_config.get("wave_size", default_size))
 	spawn_interval = float(_config.get("spawn_interval", default_spacing))
 	interwave_delay = float(_config.get("interwave", 3.0))
 	wave_hp = float(_config.get("hp", _config.get("energy", default_hp)))
 	wave_bounty = int(_config.get("bounty", 1))
 	wave_speed = float(_config.get("speed", default_speed))
+	if not wave_size_list.is_empty():
+		wave_size = int(wave_size_list[0])
+	if not speed_list.is_empty():
+		wave_speed = float(speed_list[0])
 	if registry != null and registry.has_method("enemy_scaling"):
 		_scaling = registry.enemy_scaling(p_difficulty)
 	else:
@@ -111,6 +124,13 @@ func _enemy_count() -> int:
 
 func _advance_wave() -> void:
 	wave_num += 1
+	# Челленджи: список размеров/скоростей циклится по волнам.
+	if not wave_size_list.is_empty():
+		_wave_size_cursor = (_wave_size_cursor + 1) % wave_size_list.size()
+		wave_size = int(wave_size_list[_wave_size_cursor])
+	if not speed_list.is_empty():
+		_speed_cursor = (_speed_cursor + 1) % speed_list.size()
+		wave_speed = float(speed_list[_speed_cursor])
 	# Повышение HP по таблице сложности (AttackerManager._waveNext).
 	var key := str(wave_num)
 	if _scaling.has(key):

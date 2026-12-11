@@ -240,7 +240,7 @@ func _on_enemy_reached_base(enemy) -> void:
 	enemy.alive = false
 
 
-func find_target(position: Vector2, range: float, current: Enemy = null):
+func find_target(position: Vector2, range: float, current = null):
 	var range_sq := range * range
 
 	# Пока цель жива и в радиусе — держим её (targetAvailableOrAcquire).

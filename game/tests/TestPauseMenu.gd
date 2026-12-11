@@ -169,6 +169,9 @@ func _run_all() -> void:
 		_check("open_pause: menu visible", _menu.visible and GameClock.paused)
 		_check("open_pause: turret panel hidden", not _game.hud.has_turret_info())
 		_check("open_pause: focus inside menu", _focus_inside_menu())
+		var resume_button := _find_button("ResumeButton")
+		_check("pause buttons activate on press (Space release safe)",
+			resume_button != null and resume_button.action_mode == BaseButton.ACTION_MODE_BUTTON_PRESS)
 
 		# Space с главной страницы возвращает в матч.
 		get_viewport().gui_release_focus()

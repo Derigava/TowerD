@@ -352,6 +352,9 @@ func _make_button(text_value: String, node_name: String, variant: String = "defa
 	button.custom_minimum_size = Vector2(0.0, min_height)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.focus_mode = Control.FOCUS_ALL
+	# Активация по нажатию: иначе release Space, которым открыли паузу,
+	# сразу активирует сфокусированный Resume и мгновенно снимает паузу.
+	button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	UITheme.style_button(button, variant)
 	return button
 

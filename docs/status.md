@@ -38,14 +38,15 @@
 | `TestTurretComposite.tscn` | 30 | композитные визуалы турелей |
 | `TestCustomMap.tscn` | 9 | кастомная карта из редактора играется в GameWorld |
 | `TestCombos.tscn` | 24 | Targeter/join, 20 правил выбора комбо, nuke/laser/landmine/blackhole/shockwave |
-| `TestPauseMenu.tscn` | 63 | пауза, настройки, Esc/Space, restart/menu |
+| `TestPauseMenu.tscn` | 64 | пауза, настройки, Esc/Space (release-safe), restart/menu |
 | `TestMods.tscn` | 50 | моды: валидация, экономика, волны, JSON roundtrip |
 | `TestModsApply.tscn` | 19 | оверрайды статов турелей/комбо |
 | `TestModSelect.tscn` | 10 | экран модов, apply/import/export, маршрут |
 | `TestFreakout.tscn` | 15 | порог/активация/множители/длительность |
 | `TestFusion.tscn` | 6 | заряд от Green/Yellow, выстрел накопленным уроном |
 | `TestWaveLists.tscn` | 10 | циклические wavesize/wavespeed в челленджах |
-| **Итого** | **746** | `tools/test.sh` — всё зелёное |
+| `TestTurretFire.tscn` | 11 | повторная стрельба и переключение с освобождённой цели |
+| **Итого** | **758** | `tools/test.sh` — всё зелёное |
 
 ## Реализовано
 

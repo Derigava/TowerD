@@ -49,6 +49,21 @@ var _base_color := Color("#9aa4b2")
 var _barrel_color := Color("#e8e8e8")
 var _composite = null
 
+## Freakout (Turret.freakout* в AS2): после уровней апгрейдов турель
+## периодически усиливается на freak_length мс.
+var _sim_time := 0.0
+var freak_available := false
+var freak_active := false
+var _freak_next := 0.0
+var _freak_until := 0.0
+var _freak_cfg: Dictionary = {}
+
+## Fusion (TurretFusion.as): копит урон от Green/Yellow и стреляет им.
+var _store_damage := 0.0
+var _store_time := 6.0
+var _fusion_ready := 6.0
+var _fusion_mult := 1.15
+
 ## Аура модификаторов (TurretModify.as).
 ## Ключ — instance_id источника, значение — {"source": Object, "stats": Dictionary}.
 ## stats использует ключи damage_add/damage_mult/range_add/range_mult/rate_add/rate_mult;
@@ -121,7 +136,60 @@ func setup(p_def: Dictionary, p_world: Node) -> void:
 	_recompute_modifiers()
 	_apply_composite()
 	_sync_weapon()
+	_init_freakout()
+	_init_fusion()
 	queue_redraw()
+
+
+func _init_fusion() -> void:
+	_store_damage = 0.0
+	_store_time = 6.0
+	_fusion_ready = _store_time
+	var params: Dictionary = def.get("parameters", {}) if typeof(def.get("parameters")) == TYPE_DICTIONARY else {}
+	_fusion_mult = float(params.get("fusion_mult_damage", def.get("fusion_mult_damage", 1.15)))
+	if params.has("store_time"):
+		_store_time = float(params.get("store_time")) / 1000.0
+
+
+func _init_freakout() -> void:
+	_freak_cfg = def.get("freakout", {}) if typeof(def.get("freakout")) == TYPE_DICTIONARY else {}
+	_sim_time = 0.0
+	freak_available = false
+	freak_active = false
+	_freak_next = 0.0
+	_freak_until = 0.0
+
+
+func _freak_value(key: String, fallback: float) -> float:
+	return float(_freak_cfg.get(key, def.get(key, fallback)))
+
+
+func _update_freakout(dt: float) -> void:
+	_sim_time += maxf(dt, 0.0)
+	if not bool(_freak_cfg.get("freak_capable", false)):
+		return
+	var need_damage := int(_freak_value("freak_level_damage", 0.0))
+	var need_range := int(_freak_value("freak_level_range", 0.0))
+	var need_rate := int(_freak_value("freak_level_rate", 0.0))
+	if damage_level >= need_damage and range_level >= need_range and rate_level >= need_rate:
+		if not freak_available:
+			freak_available = true
+			if _freak_next <= 0.0:
+				_freak_next = _sim_time + 60.0
+	if not freak_available:
+		return
+	var length := _freak_value("freak_length", 5000.0) / 1000.0
+	var space := _freak_value("freak_space", 80000.0) / 1000.0
+	if not freak_active and _sim_time >= _freak_next:
+		freak_active = true
+		_freak_until = _sim_time + length
+	elif freak_active and _sim_time >= _freak_until:
+		freak_active = false
+		_freak_next = _sim_time + space
+
+
+func get_freakout_remaining() -> float:
+	return maxf(_freak_until - _sim_time, 0.0) if freak_active else 0.0
 
 
 ## Композитный спрайт (база/тело/ноги/ствол). Если ассетов нет — процедурный.
@@ -149,7 +217,16 @@ func _sync_weapon() -> void:
 func _effective_stat(key: String, added: float, mult_delta: float) -> float:
 	var base_value := float(def.get(key, 0.0))
 	var mult := maxf(1.0 + mult_delta, MODIFIER_MULT_MIN)
-	return maxf((base_value + added) * mult, 0.0)
+	var value := maxf((base_value + added) * mult, 0.0)
+	if freak_active:
+		match key:
+			"damage":
+				value *= _freak_value("freak_damage_mult", 1.0)
+			"rate":
+				value *= _freak_value("freak_rate_mult", 1.0)
+			"range":
+				value *= 1.0 + _freak_value("freak_range_mult", 0.0)
+	return maxf(value, 0.0)
 
 
 func get_effective_damage() -> float:
@@ -683,6 +760,8 @@ func simulate(dt: float) -> void:
 	if dt <= 0.0:
 		return
 
+	_update_freakout(dt)
+
 	# Аура модификатора: не стреляет, а пересчитывает соседние турели.
 	if is_modifier():
 		_simulate_modifier()
@@ -694,6 +773,9 @@ func simulate(dt: float) -> void:
 		return
 	if is_combonly():
 		_simulate_combonly(dt)
+		return
+	if is_fusion():
+		_simulate_fusion(dt)
 		return
 
 	cooldown -= dt
@@ -719,22 +801,87 @@ func simulate(dt: float) -> void:
 			rotation = angle
 	else:
 		target = null
-		return
 
 	if cooldown <= 0.0:
 		cooldown = get_fire_interval()
-		_fire(target)
+		if target != null:
+			_fire(target)
+		elif is_fusion_feeder():
+			_feed_fusion()
 
 
 ## Выстрел: мир сам решает, снаряд это или мгновенный эффект.
 func _fire(the_target) -> void:
 	if _world == null:
 		return
+	# Green/Yellow рядом с Fusion заряжают его вместо обычного выстрела.
+	if is_fusion_feeder() and _feed_fusion():
+		return
 	var shot_damage := get_effective_damage()
 	if _world.has_method("fire_weapon"):
 		_world.fire_weapon(self, the_target, shot_damage, def, weapon_script)
 	elif _world.has_method("spawn_projectile"):
 		_world.spawn_projectile(self, the_target, shot_damage, def)
+
+
+func is_fusion() -> bool:
+	return _turret_type() == "Fusion"
+
+
+func is_fusion_feeder() -> bool:
+	var flags: Dictionary = def.get("flags", {}) if typeof(def.get("flags")) == TYPE_DICTIONARY else {}
+	return bool(flags.get("fusion_capable", false))
+
+
+func add_fusion_charge(amount: float) -> void:
+	_store_damage += maxf(amount, 0.0) * _fusion_mult
+
+
+## Передать выстрел в ближайшую Fusion в радиусе; true — выстрел потрачен.
+func _feed_fusion() -> bool:
+	if _world == null:
+		return false
+	var list: Variant = _world.get("turrets")
+	if typeof(list) != TYPE_ARRAY:
+		return false
+	for node in list:
+		if node == self or not is_instance_valid(node) or not (node is Turret):
+			continue
+		var fusion := node as Turret
+		if not fusion.is_fusion():
+			continue
+		if global_position.distance_to(fusion.global_position) > fusion.get_effective_range():
+			continue
+		fusion.add_fusion_charge(get_effective_damage())
+		if _world.has_method("spawn_beam"):
+			_world.spawn_beam(global_position, fusion.global_position, Color("#7fd1c8"), 0.1, 2.0)
+		return true
+	return false
+
+
+## Fusion стреляет накопленным уроном: min(effective, store) + effective.
+func _simulate_fusion(dt: float) -> void:
+	cooldown -= dt
+	if _world != null and _world.has_method("find_target"):
+		target = _world.find_target(global_position, get_effective_range(), target)
+	if target != null and is_instance_valid(target) and target.alive:
+		angle = (target.global_position - global_position).angle()
+		if _composite != null:
+			_composite.set_aim(angle)
+		else:
+			rotation = angle
+	else:
+		target = null
+		return
+	if _sim_time < _fusion_ready:
+		return
+	var effective := get_effective_damage()
+	var used := minf(effective, _store_damage)
+	var shot := used + effective
+	_store_damage = maxf(_store_damage - used, 0.0)
+	_fusion_ready = _sim_time + maxf(_store_time, get_fire_interval())
+	if _world != null and _world.has_method("fire_weapon"):
+		_world.fire_weapon(self, target, shot, def, weapon_script)
 
 
 func _parse_color(value: Variant, fallback: Color) -> Color:

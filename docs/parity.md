@@ -23,8 +23,8 @@
 | DamageUp/RangeUp/RateUp + Exchange/Big | ✅ ауры по `modifyStat`, снятие при продаже |
 | Targeter | ✅ join до 3, общая цель, линии |
 | Combonly | 🚧 скан цветов и 4 комбо (clusterbomb/landmine/blackhole/shockwave); остальные 18 и расход турелей — TODO |
-| Fusion | ⏳ данные есть, механика не реализована |
-| Freakout | ⏳ данные есть, механика не реализована |
+| Fusion | ✅ заряд от Green/Yellow, выстрел накопленным уроном |
+| Freakout | ✅ порог уровней, периодическое усиление damage/rate |
 
 ## Оружие и эффекты
 

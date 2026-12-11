@@ -1,0 +1,11 @@
+# Original game binary (архив владельца проекта)
+*.swf
+
+# Восстановленный референс и кэш инструментов (регенерируются tools/decompile.sh)
+reference/
+tools/.cache/
+
+# Godot
+game/.godot/
+game/export/
+*.tmp

@@ -1,0 +1,35 @@
+; Engine configuration file.
+; TowerD — Godot 4.8 port of Onslaught 2 (AS2).
+config_version=5
+
+[application]
+
+config/name="TowerD"
+config/description="Godot port of Onslaught 2"
+run/main_scene="res://scenes/Main.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+
+[autoload]
+
+DataRegistry="*res://autoload/data_registry.gd"
+Events="*res://autoload/events.gd"
+SaveGame="*res://autoload/save_game.gd"
+GameState="*res://autoload/game_state.gd"
+Audio="*res://autoload/audio.gd"
+GameClock="*res://autoload/game_clock.gd"
+
+[display]
+
+window/size/viewport_width=720
+window/size/viewport_height=535
+window/size/window_width_override=1440
+window/size/window_height_override=1070
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.043, 0.047, 0.055, 1)
+textures/default_filters/use_nearest_mipmap_filter=false

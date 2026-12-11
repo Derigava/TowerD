@@ -1,0 +1,522 @@
+{
+  "messages": [
+    {
+      "dynamic": false,
+      "line": 353,
+      "source": "reference/as2/__Packages/GameManager.as",
+      "text": "Welcome to Onslaught 2!\n\nPress i to show or hide this window at any time.\n\nPress g to bring up some game prefs."
+    },
+    {
+      "dynamic": false,
+      "line": 356,
+      "source": "reference/as2/__Packages/GameManager.as",
+      "text": "You can turn the sounds on and off at any time by pressing the mute symbol in the bottom left corner."
+    },
+    {
+      "dynamic": false,
+      "line": 358,
+      "source": "reference/as2/__Packages/GameManager.as",
+      "text": "The attackers are on their way, you may want to build some defences!\n\nClick on 'build' to begin, or select a turret from the weapon store at the bottom."
+    },
+    {
+      "dynamic": true,
+      "line": 772,
+      "source": "reference/as2/__Packages/GameManager.as",
+      "text": "New weapon available: <_loc5_>"
+    },
+    {
+      "dynamic": false,
+      "line": 1143,
+      "source": "reference/as2/__Packages/GameManager.as",
+      "text": "Failed to load map"
+    },
+    {
+      "dynamic": true,
+      "line": 395,
+      "source": "reference/as2/__Packages/GameManagerMapping.as",
+      "text": "No such map '<_loc2_>'"
+    },
+    {
+      "dynamic": true,
+      "line": 447,
+      "source": "reference/as2/__Packages/GameManagerMapping.as",
+      "text": "Map '<_loc5_>' saved in your map library."
+    },
+    {
+      "dynamic": true,
+      "line": 519,
+      "source": "reference/as2/__Packages/GameManagerMapping.as",
+      "text": "Map '<map_name>' saved!"
+    },
+    {
+      "dynamic": false,
+      "line": 553,
+      "source": "reference/as2/__Packages/GameManagerMapping.as",
+      "text": "Failed to share map"
+    },
+    {
+      "dynamic": true,
+      "line": 165,
+      "source": "reference/as2/__Packages/GameSelectMapping.as",
+      "text": "Error: <this.error>"
+    },
+    {
+      "dynamic": false,
+      "line": 173,
+      "source": "reference/as2/__Packages/mapping/MappingShare.as",
+      "text": "Error in list of shared maps"
+    },
+    {
+      "dynamic": false,
+      "line": 178,
+      "source": "reference/as2/__Packages/mapping/MappingShare.as",
+      "text": "Failed to lost list of shared maps"
+    },
+    {
+      "assembled": true,
+      "dynamic": false,
+      "line": 1441,
+      "source": "reference/as2/__Packages/GameManager.as",
+      "text": "Well done, you have managed to defeat 200 waves in a normal game.  You have unlocked the extreme mode."
+    },
+    {
+      "assembled": true,
+      "dynamic": true,
+      "line": 1450,
+      "source": "reference/as2/__Packages/GameManager.as",
+      "text": "Well done, you have managed to defeat 4000 kills in <this.game_diff> mode!  You can tick that one off."
+    },
+    {
+      "assembled": true,
+      "dynamic": true,
+      "line": 1457,
+      "source": "reference/as2/__Packages/GameManager.as",
+      "text": "Excellent work!  400 waves in <this.game_diff> mode has unlocked the sandbox.  Congrats!"
+    },
+    {
+      "assembled": true,
+      "dynamic": true,
+      "line": 1466,
+      "source": "reference/as2/__Packages/GameManager.as",
+      "text": "Excellent work!  400 waves in <this.game_diff> mode has unlocked the super sandbox.  w00t!"
+    },
+    {
+      "assembled": true,
+      "dynamic": false,
+      "line": 1476,
+      "source": "reference/as2/__Packages/GameManager.as",
+      "text": "Excellent work!  4000 kills in all three modes unlocks the modding interface! Scha-weet!"
+    },
+    {
+      "assembled": true,
+      "dynamic": false,
+      "line": 1601,
+      "source": "reference/as2/__Packages/GameManager.as",
+      "text": "Well done, you have completed the tutorial mode.  You have unlocked the challenge mode."
+    },
+    {
+      "assembled": true,
+      "dynamic": false,
+      "line": 1611,
+      "source": "reference/as2/__Packages/GameManager.as",
+      "text": "You beat the challenge! "
+    },
+    {
+      "dynamic": false,
+      "fragment": true,
+      "line": 1614,
+      "source": "reference/as2/__Packages/GameManager.as",
+      "text": "You hammered through the kill target! "
+    },
+    {
+      "dynamic": false,
+      "fragment": true,
+      "line": 1618,
+      "source": "reference/as2/__Packages/GameManager.as",
+      "text": "You beat back every wave! "
+    },
+    {
+      "dynamic": false,
+      "fragment": true,
+      "line": 1622,
+      "source": "reference/as2/__Packages/GameManager.as",
+      "text": "And all within the time limit too! "
+    },
+    {
+      "dynamic": false,
+      "fragment": true,
+      "line": 1624,
+      "source": "reference/as2/__Packages/GameManager.as",
+      "text": "Consider this challenge complete."
+    }
+  ],
+  "source": "reference/as2/__Packages/**/*.as + symbol scripts",
+  "target_modes": [
+    {
+      "mode": "near",
+      "title": "Nearest"
+    },
+    {
+      "mode": "far",
+      "title": "Furthest"
+    },
+    {
+      "mode": "weak",
+      "title": "Weakest"
+    },
+    {
+      "mode": "strong",
+      "title": "Strongest"
+    },
+    {
+      "mode": "slow",
+      "title": "Slowest"
+    },
+    {
+      "mode": "fast",
+      "title": "Fastest"
+    },
+    {
+      "mode": "old",
+      "title": "Oldest"
+    },
+    {
+      "mode": "young",
+      "title": "Youngest"
+    }
+  ],
+  "turret_descriptions": {
+    "TurretBlue": {
+      "display_name": "Cannon",
+      "ratings": {
+        "rating_damage": 3,
+        "rating_range": 2,
+        "rating_rate": 4
+      },
+      "tooltip": "Cannon (standard turret)\nGood rate of fire, very upgradeable cannon and can freak out, inflicting lots of damage"
+    },
+    "TurretCombonly": {
+      "display_name": "Combonly",
+      "ratings": {
+        "rating_damage": 5,
+        "rating_range": 5,
+        "rating_rate": 5
+      },
+      "tooltip": "Combonly (special turret)\nWhen built in combo range fully upgraded standard turrets it can join them together into a combo-firing turret"
+    },
+    "TurretDamageUp": {
+      "display_name": "Damage+",
+      "ratings": {
+        "rating_damage": "+40%"
+      },
+      "tooltip": "Damager (modifier turret)\nIncreases the damage of all standard turrets in it's range by 40%"
+    },
+    "TurretDamageUpBig": {
+      "display_name": "Big Damage+",
+      "ratings": {
+        "rating_damage": "+100%"
+      },
+      "tooltip": "Big Damager (modifier turret)\nIncreases the damage of all standard turrets in it's range by 100%"
+    },
+    "TurretDamageUpBigExchange": {
+      "display_name": "Big Damage+/-",
+      "ratings": {
+        "rating_damage": "+100%",
+        "rating_range": "-30%",
+        "rating_rate": "-30%"
+      },
+      "tooltip": "Big Damage Exchanger (modifier turret)\nIncreases the damage of all standard turrets in it's range by 100%, at the cost of some range and rate of fire"
+    },
+    "TurretFusion": {
+      "display_name": "Fusion",
+      "ratings": {
+        "rating_damage": 5,
+        "rating_range": 4,
+        "rating_rate": 1
+      },
+      "tooltip": "Fusion Tower (super turret)\nAccumulates charge and stun from laser and tazer turrets to unleash high powered blasts"
+    },
+    "TurretGreen": {
+      "display_name": "Laser",
+      "ratings": {
+        "rating_damage": 3,
+        "rating_range": 4,
+        "rating_rate": 3
+      },
+      "tooltip": "Laser (standard turret)\nGood range and rate of fire, can be used to make chains of lasers to increase power"
+    },
+    "TurretRailgun": {
+      "display_name": "Railgun",
+      "ratings": {
+        "rating_damage": 5,
+        "rating_range": 5,
+        "rating_rate": 2
+      },
+      "tooltip": "Railgun (super turret)\nUnstoppable, high power laser beam that cuts clean through the attackers"
+    },
+    "TurretRangeUp": {
+      "display_name": "Range+",
+      "ratings": {
+        "rating_range": "+100"
+      },
+      "tooltip": "Ranger (modifier turret)\nIncreases the range of all standard turrets in it's range by 100"
+    },
+    "TurretRangeUpExchange": {
+      "display_name": "Range+/-",
+      "ratings": {
+        "rating_range": "+100",
+        "rating_rate": "-25%"
+      },
+      "tooltip": "Range Exchanger (modifier turret)\nIncreases the range of all standard turrets in it's range by 100, at the cost of some rate of fire"
+    },
+    "TurretRateUp": {
+      "display_name": "Rate+",
+      "ratings": {
+        "rating_rate": "+120"
+      },
+      "tooltip": "Rate Enhancer (modifier turret)\nIncreases the rate of fire of all standard turrets in it's range by 120 rounds/min"
+    },
+    "TurretRateUpExchange": {
+      "display_name": "Rate+/-",
+      "ratings": {
+        "rating_damage": "-40%",
+        "rating_range": "-10%",
+        "rating_rate": "+60"
+      },
+      "tooltip": "Rate Exchanger (modifier turret)\nIncreases the rate of fire of all standard turrets in it's range by 60 rounds/min, at the cost of some damage and range"
+    },
+    "TurretRed": {
+      "display_name": "Rocket",
+      "ratings": {
+        "rating_damage": 5,
+        "rating_range": 5,
+        "rating_rate": 4
+      },
+      "tooltip": "Rocket (standard turret)\nGreat range and damage but quite expensive to upgrade"
+    },
+    "TurretSniper": {
+      "display_name": "Sniper",
+      "ratings": {
+        "rating_damage": 5,
+        "rating_range": 5,
+        "rating_rate": 1
+      },
+      "tooltip": "Sniper (super turret)\nHuge damage but very slow to turn and reload"
+    },
+    "TurretTargeter": {
+      "display_name": "Targeter",
+      "ratings": {
+        "rating_damage": 0,
+        "rating_range": 2,
+        "rating_rate": 5
+      },
+      "tooltip": "Targeter (special turret)\nCalls in fire support from other turrets (standard or super) that have been joined to it"
+    },
+    "TurretYellow": {
+      "display_name": "Tazer",
+      "ratings": {
+        "rating_damage": 2,
+        "rating_range": 1,
+        "rating_rate": 3
+      },
+      "tooltip": "Tazer (standard turret)\nHigh rate of fire, causes attackers to be slowed down temporarily"
+    }
+  },
+  "turret_reviews": {
+    "TurretBlue": {
+      "display_name": "Cannon",
+      "rating_damage": 3,
+      "rating_range": 2,
+      "rating_rate": 4,
+      "tooltip_text": "Cannon (standard turret)\nGood rate of fire, very upgradeable cannon and can freak out, inflicting lots of damage",
+      "turret_class": "weapon"
+    },
+    "TurretCombonly": {
+      "display_name": "Combonly",
+      "rating_damage": 5,
+      "rating_range": 5,
+      "rating_rate": 5,
+      "tooltip_text": "Combonly (special turret)\nWhen built in combo range fully upgraded standard turrets it can join them together into a combo-firing turret",
+      "turret_class": "weapon"
+    },
+    "TurretDamageUp": {
+      "display_name": "Damage+",
+      "rating_damage": "+40%",
+      "tooltip_text": "Damager (modifier turret)\nIncreases the damage of all standard turrets in it's range by 40%",
+      "turret_class": "modifier"
+    },
+    "TurretDamageUpBig": {
+      "display_name": "Big Damage+",
+      "rating_damage": "+100%",
+      "tooltip_text": "Big Damager (modifier turret)\nIncreases the damage of all standard turrets in it's range by 100%",
+      "turret_class": "modifier"
+    },
+    "TurretDamageUpBigExchange": {
+      "display_name": "Big Damage+/-",
+      "rating_damage": "+100%",
+      "rating_range": "-30%",
+      "rating_rate": "-30%",
+      "tooltip_text": "Big Damage Exchanger (modifier turret)\nIncreases the damage of all standard turrets in it's range by 100%, at the cost of some range and rate of fire",
+      "turret_class": "modifier"
+    },
+    "TurretFusion": {
+      "display_name": "Fusion",
+      "rating_damage": 5,
+      "rating_range": 4,
+      "rating_rate": 1,
+      "tooltip_text": "Fusion Tower (super turret)\nAccumulates charge and stun from laser and tazer turrets to unleash high powered blasts",
+      "turret_class": "weapon"
+    },
+    "TurretGreen": {
+      "display_name": "Laser",
+      "rating_damage": 3,
+      "rating_range": 4,
+      "rating_rate": 3,
+      "tooltip_text": "Laser (standard turret)\nGood range and rate of fire, can be used to make chains of lasers to increase power",
+      "turret_class": "weapon"
+    },
+    "TurretRailgun": {
+      "display_name": "Railgun",
+      "rating_damage": 5,
+      "rating_range": 5,
+      "rating_rate": 2,
+      "tooltip_text": "Railgun (super turret)\nUnstoppable, high power laser beam that cuts clean through the attackers",
+      "turret_class": "weapon"
+    },
+    "TurretRangeUp": {
+      "display_name": "Range+",
+      "rating_range": "+100",
+      "tooltip_text": "Ranger (modifier turret)\nIncreases the range of all standard turrets in it's range by 100",
+      "turret_class": "modifier"
+    },
+    "TurretRangeUpExchange": {
+      "display_name": "Range+/-",
+      "rating_range": "+100",
+      "rating_rate": "-25%",
+      "tooltip_text": "Range Exchanger (modifier turret)\nIncreases the range of all standard turrets in it's range by 100, at the cost of some rate of fire",
+      "turret_class": "modifier"
+    },
+    "TurretRateUp": {
+      "display_name": "Rate+",
+      "rating_rate": "+120",
+      "tooltip_text": "Rate Enhancer (modifier turret)\nIncreases the rate of fire of all standard turrets in it's range by 120 rounds/min",
+      "turret_class": "modifier"
+    },
+    "TurretRateUpExchange": {
+      "display_name": "Rate+/-",
+      "rating_damage": "-40%",
+      "rating_range": "-10%",
+      "rating_rate": "+60",
+      "tooltip_text": "Rate Exchanger (modifier turret)\nIncreases the rate of fire of all standard turrets in it's range by 60 rounds/min, at the cost of some damage and range",
+      "turret_class": "modifier"
+    },
+    "TurretRed": {
+      "display_name": "Rocket",
+      "rating_damage": 5,
+      "rating_range": 5,
+      "rating_rate": 4,
+      "tooltip_text": "Rocket (standard turret)\nGreat range and damage but quite expensive to upgrade",
+      "turret_class": "weapon"
+    },
+    "TurretSniper": {
+      "display_name": "Sniper",
+      "rating_damage": 5,
+      "rating_range": 5,
+      "rating_rate": 1,
+      "tooltip_text": "Sniper (super turret)\nHuge damage but very slow to turn and reload",
+      "turret_class": "weapon"
+    },
+    "TurretTargeter": {
+      "display_name": "Targeter",
+      "rating_damage": 0,
+      "rating_range": 2,
+      "rating_rate": 5,
+      "tooltip_text": "Targeter (special turret)\nCalls in fire support from other turrets (standard or super) that have been joined to it",
+      "turret_class": "weapon"
+    },
+    "TurretYellow": {
+      "display_name": "Tazer",
+      "rating_damage": 2,
+      "rating_range": 1,
+      "rating_rate": 3,
+      "tooltip_text": "Tazer (standard turret)\nHigh rate of fire, causes attackers to be slowed down temporarily",
+      "turret_class": "weapon"
+    }
+  },
+  "ui_labels": {
+    "challenge_end": {
+      "TheText": "Well done, you passed the challenge!",
+      "TheTitle": "Challenge Passed!"
+    },
+    "freakout": {
+      "FreakBuy": "Buy"
+    },
+    "mode_buttons": {
+      "ButtonChallenge": "Challenge Games",
+      "ButtonEasy": "Easy Mode",
+      "ButtonExtreme": "Extreme Mode",
+      "ButtonHard": "Hard Mode",
+      "ButtonMap": "Map Tools",
+      "ButtonMedium": "Medium Mode",
+      "ButtonMod": "Mods",
+      "ButtonSandbox": "Sandbox Mode",
+      "ButtonTutorial": "Quick Tutorial"
+    },
+    "mode_unlock_tooltips": [
+      {
+        "button": "ButtonSandbox",
+        "line": 171,
+        "source": "reference/as2/__Packages/GameSelectMode.as",
+        "text": "Score 4000 kills on\nmedium to unlock"
+      },
+      {
+        "button": "ButtonSandbox",
+        "line": 175,
+        "source": "reference/as2/__Packages/GameSelectMode.as",
+        "text": "Score 4000 kills on hard\nto unlock the super sandbox!"
+      },
+      {
+        "button": "ButtonExtreme",
+        "line": 179,
+        "source": "reference/as2/__Packages/GameSelectMode.as",
+        "text": "Make 2000 kills on any\ndifficulty to unlock"
+      },
+      {
+        "button": "ButtonChallenge",
+        "line": 183,
+        "source": "reference/as2/__Packages/GameSelectMode.as",
+        "text": "Complete the tutorial\nto unlock the challenges"
+      },
+      {
+        "button": "ButtonMod",
+        "line": 187,
+        "source": "reference/as2/__Packages/GameSelectMode.as",
+        "text": "Complete easy, medium and hard\nmodes to enable modding"
+      }
+    ],
+    "turret_info_game_buttons": {
+      "ButtonBack": "Main Menu",
+      "ButtonMap": "Map Mode",
+      "ButtonRestart": "Restart",
+      "ButtonSettings": "Settings"
+    },
+    "turret_info_general": {
+      "ButtonSell": "Sell"
+    },
+    "turret_info_tabs": {
+      "Build": "Build",
+      "Combos": "Combos",
+      "Game": "Game",
+      "GameOver": "Game Over",
+      "General": "General",
+      "Keys": "Keys",
+      "Messages": "Messages",
+      "NextWave": "Next Wave",
+      "Pause": "Pause",
+      "Sandbox": "Sandbox",
+      "Settings": "Settings",
+      "Specific": "Specific",
+      "Upgrades": "Upgrades"
+    }
+  }
+}

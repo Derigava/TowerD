@@ -1,0 +1,283 @@
+{
+  "count": 9,
+  "difficulty": {
+    "easy": {
+      "hp_rate_by_wave": {
+        "1": 1.3,
+        "10": 1.2,
+        "100": 1.04,
+        "120": 1.03,
+        "200": 1.02,
+        "30": 1.15,
+        "40": 1.1,
+        "60": 1.09,
+        "80": 1.05
+      },
+      "hp_rate_values": [
+        1.3,
+        1.2,
+        1.15,
+        1.1,
+        1.09,
+        1.05,
+        1.04,
+        1.03,
+        1.02
+      ],
+      "hp_rate_waves": [
+        1,
+        10,
+        30,
+        40,
+        60,
+        80,
+        100,
+        120,
+        200
+      ],
+      "speed": 60
+    },
+    "extreme": {
+      "hp_rate_by_wave": {
+        "1": 1.125
+      },
+      "hp_rate_values": [
+        1.125
+      ],
+      "hp_rate_waves": [
+        1
+      ],
+      "speed": 80
+    },
+    "hard": {
+      "hp_rate_by_wave": {
+        "1": 1.4,
+        "10": 1.3,
+        "100": 1.04,
+        "120": 1.03,
+        "200": 1.02,
+        "30": 1.2,
+        "40": 1.1,
+        "60": 1.05
+      },
+      "hp_rate_values": [
+        1.4,
+        1.3,
+        1.2,
+        1.1,
+        1.05,
+        1.04,
+        1.03,
+        1.02
+      ],
+      "hp_rate_waves": [
+        1,
+        10,
+        30,
+        40,
+        60,
+        100,
+        120,
+        200
+      ],
+      "speed": 80
+    },
+    "medium": {
+      "hp_rate_by_wave": {
+        "1": 1.3,
+        "10": 1.2,
+        "100": 1.04,
+        "120": 1.03,
+        "20": 1.25,
+        "200": 1.02,
+        "30": 1.15,
+        "40": 1.1,
+        "60": 1.09,
+        "80": 1.05
+      },
+      "hp_rate_values": [
+        1.3,
+        1.2,
+        1.25,
+        1.15,
+        1.1,
+        1.09,
+        1.05,
+        1.04,
+        1.03,
+        1.02
+      ],
+      "hp_rate_waves": [
+        1,
+        10,
+        20,
+        30,
+        40,
+        60,
+        80,
+        100,
+        120,
+        200
+      ],
+      "speed": 60
+    }
+  },
+  "engine_defaults": {
+    "cash_bounty": 1,
+    "energy": 10,
+    "energy_pct": 0,
+    "energy_start": 10,
+    "frame_space": 64,
+    "move_speed": 60,
+    "move_speed_init": 60,
+    "repoint": false,
+    "scale_bump": 1,
+    "waypoint_cur": 1,
+    "waypoint_jitter": 19,
+    "waypoint_total": 0
+  },
+  "source": "reference/as2/Attacker0..8.as, __Packages/AttackerEngine.as, AttackerManager.as, WaveManager.as",
+  "types": [
+    {
+      "cash_bounty_base": 1,
+      "engine_class": "AttackerEngine",
+      "hp_energy_base": 10,
+      "id": "Attacker0",
+      "index": 0,
+      "registered_as": "Attacker0",
+      "repoint": false,
+      "speed_base": 60,
+      "symbol": "Attacker0",
+      "visual_only": true
+    },
+    {
+      "cash_bounty_base": 1,
+      "engine_class": "AttackerEngine",
+      "hp_energy_base": 10,
+      "id": "Attacker1",
+      "index": 1,
+      "registered_as": "Attacker1",
+      "repoint": true,
+      "speed_base": 60,
+      "symbol": "Attacker1",
+      "visual_only": true
+    },
+    {
+      "cash_bounty_base": 1,
+      "engine_class": "AttackerEngine",
+      "hp_energy_base": 10,
+      "id": "Attacker2",
+      "index": 2,
+      "registered_as": "Attacker2",
+      "repoint": false,
+      "speed_base": 60,
+      "symbol": "Attacker2",
+      "visual_only": true
+    },
+    {
+      "cash_bounty_base": 1,
+      "engine_class": "AttackerEngine",
+      "hp_energy_base": 10,
+      "id": "Attacker3",
+      "index": 3,
+      "registered_as": "Attacker3",
+      "repoint": true,
+      "speed_base": 60,
+      "symbol": "Attacker3",
+      "visual_only": true
+    },
+    {
+      "cash_bounty_base": 1,
+      "engine_class": "AttackerEngine",
+      "hp_energy_base": 10,
+      "id": "Attacker4",
+      "index": 4,
+      "registered_as": "Attacker4",
+      "repoint": true,
+      "speed_base": 60,
+      "symbol": "Attacker4",
+      "visual_only": true
+    },
+    {
+      "cash_bounty_base": 1,
+      "engine_class": "AttackerEngine",
+      "hp_energy_base": 10,
+      "id": "Attacker5",
+      "index": 5,
+      "registered_as": "Attacker5",
+      "repoint": true,
+      "speed_base": 60,
+      "symbol": "Attacker5",
+      "visual_only": true
+    },
+    {
+      "cash_bounty_base": 1,
+      "engine_class": "AttackerEngine",
+      "hp_energy_base": 10,
+      "id": "Attacker6",
+      "index": 6,
+      "registered_as": "Attacker6",
+      "repoint": false,
+      "speed_base": 60,
+      "symbol": "Attacker6",
+      "visual_only": true
+    },
+    {
+      "cash_bounty_base": 1,
+      "engine_class": "AttackerEngine",
+      "hp_energy_base": 10,
+      "id": "Attacker7",
+      "index": 7,
+      "registered_as": "Attacker7",
+      "repoint": true,
+      "speed_base": 60,
+      "symbol": "Attacker7",
+      "visual_only": true
+    },
+    {
+      "cash_bounty_base": 1,
+      "engine_class": "AttackerEngine",
+      "hp_energy_base": 10,
+      "id": "Attacker8",
+      "index": 8,
+      "registered_as": "Attacker8",
+      "repoint": true,
+      "speed_base": 60,
+      "symbol": "Attacker8",
+      "visual_only": true
+    }
+  ],
+  "wave_generation": {
+    "attacker_energy": 10,
+    "attacker_manager_frame_space": 200,
+    "attacker_point": [
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    "attacker_size_change": true,
+    "attacker_spacing": 700,
+    "attacker_speed_list_rule": "if attacker_speed_list is set (challenges) the value at attacker_speed_list_cur is used and the cursor cycles modulo the list length.",
+    "attacker_types": 9,
+    "attacker_upgrade_rate": 1.3,
+    "bounty_formula": "attacker_value = wave_num; scale_bump = 10 / wave_size (1 when attacker_size_change is false); cash_bounty = round(attacker_value * scale_bump).",
+    "difficulty_defaults": {
+      "easy": 60,
+      "extreme": 80,
+      "hard": 80,
+      "medium": 60
+    },
+    "energy_formula": "wave_num increments; attacker_energy *= attacker_upgrade_rate each wave; attacker_upgrade_rate is replaced by attacker_hp_rate_<diff>[wave_num] when that wave key exists. Spawned energy = attacker_energy * scale_bump.",
+    "type_formula": "type_index = (wave_num - 1) % attacker_types (0..8)",
+    "wave_manager_frame_space": 200,
+    "wave_size": 10,
+    "wave_size_list_rule": "if wave_size_list is set (challenges) the value at wave_size_list_cur is used and the cursor cycles modulo the list length.",
+    "wave_spacing": 20000
+  }
+}

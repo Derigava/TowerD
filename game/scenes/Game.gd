@@ -1,0 +1,142 @@
+extends Node2D
+## Контроллер матча: связывает GameState, GameWorld, HUD и GameClock.
+
+@onready var world = $World
+@onready var hud = $UI/HUD
+
+var _params: Dictionary = {}
+var _selected_turret := ""
+var _initialized := false
+
+
+func _ready() -> void:
+	# Позволяет открыть сцену напрямую (headless/отладка) без Main.
+	call_deferred("_fallback_setup")
+
+
+func _fallback_setup() -> void:
+	if _initialized:
+		return
+	setup({"mode": "normal", "difficulty": "easy", "map_id": "map1"})
+
+
+func setup(params: Dictionary) -> void:
+	_initialized = true
+	_params = params.duplicate(true)
+
+	GameClock.reset()
+	GameState.start_match(params)
+	world.setup(params)
+
+	hud.setup(self)
+	_connect_hud()
+
+	if not GameClock.tick.is_connected(_on_tick):
+		GameClock.tick.connect(_on_tick)
+	if not GameState.match_finished.is_connected(_on_match_finished):
+		GameState.match_finished.connect(_on_match_finished)
+
+	_select_default_turret()
+	hud.refresh()
+
+
+func _exit_tree() -> void:
+	if GameClock.tick.is_connected(_on_tick):
+		GameClock.tick.disconnect(_on_tick)
+	if GameState.match_finished.is_connected(_on_match_finished):
+		GameState.match_finished.disconnect(_on_match_finished)
+
+
+func _connect_hud() -> void:
+	if not hud.turret_selected.is_connected(_on_turret_selected):
+		hud.turret_selected.connect(_on_turret_selected)
+	if not hud.pause_toggled.is_connected(_on_pause_toggled):
+		hud.pause_toggled.connect(_on_pause_toggled)
+	if not hud.speed_toggled.is_connected(_on_speed_toggled):
+		hud.speed_toggled.connect(_on_speed_toggled)
+	if not hud.restart_requested.is_connected(_on_restart_requested):
+		hud.restart_requested.connect(_on_restart_requested)
+	if not hud.menu_requested.is_connected(_on_menu_requested):
+		hud.menu_requested.connect(_on_menu_requested)
+
+
+func _on_tick(dt: float) -> void:
+	world.simulate(dt)
+	hud.refresh()
+
+
+func _select_default_turret() -> void:
+	var buildable := DataRegistry.buildable_turrets()
+	_selected_turret = buildable[0] if not buildable.is_empty() else ""
+	hud.set_selected_turret(_selected_turret)
+
+
+func _on_turret_selected(id: String) -> void:
+	_selected_turret = id
+	hud.set_selected_turret(id)
+
+
+func _on_pause_toggled() -> void:
+	GameClock.toggle_pause()
+	hud.refresh()
+
+
+func _on_speed_toggled() -> void:
+	GameClock.cycle_speed()
+	hud.refresh()
+
+
+func _on_restart_requested() -> void:
+	Events.screen_requested.emit("game", _params)
+
+
+func _on_menu_requested() -> void:
+	Events.screen_requested.emit("menu", {})
+
+
+func _on_match_finished(victory: bool) -> void:
+	GameClock.set_paused(true)
+	hud.show_result(victory)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var key := (event as InputEventKey).keycode
+		if key == KEY_SPACE:
+			_on_pause_toggled()
+			get_viewport().set_input_as_handled()
+			return
+		if key == KEY_ESCAPE:
+			if _selected_turret != "":
+				_selected_turret = ""
+				hud.set_selected_turret("")
+			else:
+				_on_pause_toggled()
+			get_viewport().set_input_as_handled()
+			return
+		if key == KEY_F:
+			_on_speed_toggled()
+			get_viewport().set_input_as_handled()
+			return
+		if key >= KEY_1 and key <= KEY_9:
+			var index := key - KEY_1
+			var buildable := DataRegistry.buildable_turrets()
+			if index < buildable.size():
+				_on_turret_selected(buildable[index])
+				get_viewport().set_input_as_handled()
+			return
+
+	if event is InputEventMouseButton and event.pressed:
+		var mouse := event as InputEventMouseButton
+		if mouse.button_index == MOUSE_BUTTON_RIGHT:
+			_selected_turret = ""
+			hud.set_selected_turret("")
+			get_viewport().set_input_as_handled()
+			return
+		if mouse.button_index == MOUSE_BUTTON_LEFT:
+			if _selected_turret == "":
+				return
+			var position := get_global_mouse_position()
+			if world.build_turret(_selected_turret, position):
+				hud.refresh()
+			get_viewport().set_input_as_handled()

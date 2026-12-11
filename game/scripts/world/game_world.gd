@@ -1,0 +1,272 @@
+extends Node2D
+## Игровой мир: дорога, база, враги, турели, снаряды и волны.
+## Владеет сущностями и вызывает их simulate(dt) по тику GameClock.
+
+const RoadScript := preload("res://scripts/core/road.gd")
+const WaveDirectorScript := preload("res://scripts/core/wave_director.gd")
+const EnemyScript := preload("res://scripts/entities/enemy.gd")
+const TurretScript := preload("res://scripts/entities/turret.gd")
+const ProjectileScript := preload("res://scripts/entities/projectile.gd")
+
+const MAP_RECT := Rect2(8.0, 8.0, 704.0, 464.0)
+const MIN_ROAD_DISTANCE := 20.0
+const MIN_TURRET_DISTANCE := 26.0
+const MIN_BASE_DISTANCE := 34.0
+
+var map_id := "map1"
+var map_name := ""
+var base_position := Vector2.ZERO
+var waypoints := PackedVector2Array()
+
+var enemies: Array = []
+var turrets: Array = []
+var projectiles: Array = []
+
+var _road: RoadPath
+var _wave: WaveDirector
+var _enemy_layer: Node2D
+var _turret_layer: Node2D
+var _projectile_layer: Node2D
+
+
+func _ready() -> void:
+	_road = RoadScript.new()
+	_road.name = "Road"
+	_road.z_index = 0
+	add_child(_road)
+
+	_turret_layer = Node2D.new()
+	_turret_layer.name = "Turrets"
+	_turret_layer.z_index = 10
+	add_child(_turret_layer)
+
+	_enemy_layer = Node2D.new()
+	_enemy_layer.name = "Enemies"
+	_enemy_layer.z_index = 20
+	add_child(_enemy_layer)
+
+	_projectile_layer = Node2D.new()
+	_projectile_layer.name = "Projectiles"
+	_projectile_layer.z_index = 30
+	add_child(_projectile_layer)
+
+	_wave = WaveDirectorScript.new()
+	_wave.name = "WaveDirector"
+	add_child(_wave)
+
+
+func setup(params: Dictionary = {}) -> void:
+	map_id = GameState.map_id
+	var map: Dictionary = DataRegistry.get_map(map_id)
+	map_name = String(map.get("name", map_id))
+	var base: Variant = map.get("base", {})
+	if typeof(base) == TYPE_DICTIONARY:
+		base_position = Vector2(float(base.get("x", 360.0)), float(base.get("y", 240.0)))
+
+	var points: Variant = map.get("waypoints", [])
+	waypoints = _parse_points(points)
+	_road.setup(waypoints, 28.0, Color("#b2855b"))
+	queue_redraw()
+
+	var wave_config := _wave_config(params)
+	_wave.setup(self, GameState.difficulty, wave_config)
+
+
+func _parse_points(source: Variant) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	if typeof(source) != TYPE_ARRAY:
+		return out
+	for item in source:
+		if typeof(item) == TYPE_DICTIONARY:
+			out.append(Vector2(float(item.get("x", 0.0)), float(item.get("y", 0.0))))
+		elif typeof(item) == TYPE_VECTOR2:
+			out.append(item)
+	return out
+
+
+## Параметры волн для челленджей (wavesize/wavespeed) или обычной игры.
+func _wave_config(_params: Dictionary) -> Dictionary:
+	var config: Dictionary = {}
+	var challenge := GameState.challenge
+	if typeof(challenge) == TYPE_DICTIONARY and not challenge.is_empty():
+		var size := _first_int(String(challenge.get("wavesize", "")), -1)
+		if size > 0:
+			config["wave_size"] = size
+		var speed := _first_int(String(challenge.get("wavespeed", "")), -1)
+		if speed > 0:
+			config["speed"] = float(speed)
+	return config
+
+
+func _first_int(text: String, fallback: int) -> int:
+	var first := text.split(",")[0].strip_edges()
+	return int(first) if first.is_valid_int() else fallback
+
+
+func simulate(dt: float) -> void:
+	if GameState.game_over:
+		return
+	if dt <= 0.0:
+		return
+
+	_wave.simulate(dt)
+
+	for enemy in enemies:
+		if is_instance_valid(enemy) and enemy.alive:
+			enemy.simulate(dt)
+
+	for turret in turrets:
+		if is_instance_valid(turret):
+			turret.simulate(dt)
+
+	for projectile in projectiles:
+		if is_instance_valid(projectile) and projectile.alive:
+			projectile.simulate(dt)
+
+	GameState.tick(dt)
+	_prune_dead()
+
+	# Победа по лимиту волн — только после зачистки поля.
+	if GameState.wave_limit_reached() and enemy_count() == 0:
+		GameState.finish_match(true)
+
+
+func _prune_dead() -> void:
+	for i in range(enemies.size() - 1, -1, -1):
+		var enemy = enemies[i]
+		if not is_instance_valid(enemy) or not enemy.alive:
+			enemies.remove_at(i)
+			if is_instance_valid(enemy):
+				enemy.queue_free()
+
+	for i in range(projectiles.size() - 1, -1, -1):
+		var projectile = projectiles[i]
+		if not is_instance_valid(projectile) or not projectile.alive:
+			projectiles.remove_at(i)
+			if is_instance_valid(projectile):
+				projectile.queue_free()
+
+
+func enemy_count() -> int:
+	var count := 0
+	for enemy in enemies:
+		if is_instance_valid(enemy) and enemy.alive:
+			count += 1
+	return count
+
+
+func spawn_enemy(type_index: int, hp: float, speed: float, bounty: int) -> Enemy:
+	var enemy: Enemy = EnemyScript.new()
+	_enemy_layer.add_child(enemy)
+	enemy.setup(type_index, hp, speed, bounty, waypoints)
+	enemy.died.connect(_on_enemy_died)
+	enemy.reached_base.connect(_on_enemy_reached_base)
+	enemies.append(enemy)
+	return enemy
+
+
+func _on_enemy_died(enemy) -> void:
+	Audio.play("AttackerDead", enemy.global_position)
+	GameState.register_kill(int(enemy.bounty))
+
+
+func _on_enemy_reached_base(enemy) -> void:
+	Audio.play("BaseHit", enemy.global_position)
+	GameState.lose_life(1)
+	enemy.alive = false
+
+
+func find_target(position: Vector2, range: float, current: Enemy = null):
+	var range_sq := range * range
+
+	# Пока цель жива и в радиусе — держим её (targetAvailableOrAcquire).
+	if current != null and is_instance_valid(current) and current.alive:
+		if position.distance_squared_to(current.global_position) <= range_sq:
+			return current
+
+	var best: Enemy = null
+	var best_dist := INF
+	for enemy in enemies:
+		if not is_instance_valid(enemy) or not enemy.alive:
+			continue
+		var dist := position.distance_squared_to(enemy.global_position)
+		if dist <= range_sq and dist < best_dist:
+			best_dist = dist
+			best = enemy
+	return best
+
+
+func spawn_projectile(turret, target, damage: float, def: Dictionary) -> void:
+	var projectile := ProjectileScript.new()
+	_projectile_layer.add_child(projectile)
+	projectile.setup(turret.global_position, target, damage, def)
+	projectiles.append(projectile)
+
+
+func can_place(position: Vector2) -> bool:
+	if not MAP_RECT.has_point(position):
+		return false
+	if _road != null and _road.get_total_length() > 0.0:
+		if _road.distance_to_path(position) < MIN_ROAD_DISTANCE:
+			return false
+	if base_position.distance_to(position) < MIN_BASE_DISTANCE:
+		return false
+	for turret in turrets:
+		if is_instance_valid(turret) and turret.global_position.distance_to(position) < MIN_TURRET_DISTANCE:
+			return false
+	return true
+
+
+func build_turret(id: String, position: Vector2) -> bool:
+	var def: Dictionary = DataRegistry.get_turret(id)
+	if def.is_empty():
+		return false
+	if GameState.turret_limit > 0 and GameState.turret_count >= GameState.turret_limit:
+		Events.toast_requested.emit("Turret limit reached")
+		return false
+	if not can_place(position):
+		Events.toast_requested.emit("Cannot build here")
+		return false
+	if not GameState.can_afford(int(def.get("cost", 0))):
+		Events.toast_requested.emit("Not enough cash")
+		return false
+	if not GameState.spend(int(def.get("cost", 0))):
+		return false
+
+	var turret: Turret = TurretScript.new()
+	_turret_layer.add_child(turret)
+	turret.global_position = position
+	turret.setup(def, self)
+	turrets.append(turret)
+	GameState.register_turret()
+	Audio.play("Build", position)
+	return true
+
+
+func select_turret(turret) -> void:
+	for other in turrets:
+		if is_instance_valid(other):
+			other.selected = false
+			other.queue_redraw()
+	if is_instance_valid(turret):
+		turret.selected = true
+		turret.queue_redraw()
+
+
+func clear_selection() -> void:
+	for turret in turrets:
+		if is_instance_valid(turret):
+			turret.selected = false
+			turret.queue_redraw()
+
+
+func _draw() -> void:
+	# База игрока: простая площадка с кольцом.
+	if base_position == Vector2.ZERO:
+		return
+	var base_color := Color("#7fd1c8")
+	draw_circle(base_position, 22.0, Color(base_color.r, base_color.g, base_color.b, 0.18))
+	draw_arc(base_position, 22.0, 0.0, TAU, 32, base_color, 2.0, true)
+	draw_circle(base_position, 6.0, base_color)
+	draw_string(ThemeDB.fallback_font, base_position + Vector2(-14.0, 36.0), "BASE",
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 10, base_color)

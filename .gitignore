@@ -9,3 +9,6 @@ tools/.cache/
 game/.godot/
 game/export/
 *.tmp
+
+# Ассеты регенерируются tools/decompile.sh + tools/build_assets.py
+game/assets/

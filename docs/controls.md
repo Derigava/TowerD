@@ -19,7 +19,8 @@
 - `Campaign` — обычная игра с выбранной сложностью и картой.
 - `Challenges`, `Sandbox`, `Tutorial` — соответствующие режимы.
 - `Settings` — звук, громкость, дым, следование волне, качество.
-- `Map Editor` / `Mods` — в разработке (M6/M7).
+- `Map Editor` — редактор карт: Add/Insert/Delete/Move/Base, Save/Load/Delete/Play Test.
+- `Mods` — в разработке (M7).
 
 ## HUD
 

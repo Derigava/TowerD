@@ -15,6 +15,7 @@ extends Node2D
 
 ## Ссылка на скрипт оружия по weapon_type.
 const WeaponFactoryScript := preload("res://scripts/weapons/weapon_factory.gd")
+const CompositeViewScript := preload("res://scripts/visual/turret_composite_view.gd")
 
 signal upgraded(upgrade_type: String, level: int)
 signal sold(value: int)
@@ -46,6 +47,7 @@ var weapon_script: Script = null
 var _world: Node = null
 var _base_color := Color("#9aa4b2")
 var _barrel_color := Color("#e8e8e8")
+var _composite = null
 
 ## Аура модификаторов (TurretModify.as).
 ## Ключ — instance_id источника, значение — {"source": Object, "stats": Dictionary}.
@@ -82,8 +84,24 @@ func setup(p_def: Dictionary, p_world: Node) -> void:
 	_modifier_sources.clear()
 	_modifier_targets.clear()
 	_recompute_modifiers()
+	_apply_composite()
 	_sync_weapon()
 	queue_redraw()
+
+
+## Композитный спрайт (база/тело/ноги/ствол). Если ассетов нет — процедурный.
+func _apply_composite() -> void:
+	var id := String(def.get("id", ""))
+	if id == "":
+		return
+	var view = CompositeViewScript.new()
+	add_child(view)
+	if view.setup(id):
+		_composite = view
+		view.set_aim(angle)
+		view.set_selected(selected)
+	else:
+		view.queue_free()
 
 
 func _sync_weapon() -> void:
@@ -421,7 +439,10 @@ func simulate(dt: float) -> void:
 
 	if target != null and is_instance_valid(target) and target.alive:
 		angle = (target.global_position - global_position).angle()
-		rotation = angle
+		if _composite != null:
+			_composite.set_aim(angle)
+		else:
+			rotation = angle
 	else:
 		target = null
 		return
@@ -451,6 +472,9 @@ func _parse_color(value: Variant, fallback: Color) -> Color:
 
 
 func _draw() -> void:
+	if _composite != null:
+		_composite.set_selected(selected)
+
 	# Радиус действия — только у выбранной башни.
 	if selected:
 		var range := get_effective_range()
@@ -459,9 +483,22 @@ func _draw() -> void:
 			draw_circle(Vector2.ZERO, range, fill)
 			draw_arc(Vector2.ZERO, range, 0.0, TAU, 64, Color(_base_color.r, _base_color.g, _base_color.b, 0.55), 1.5, true)
 
-	# Основание.
+	if _composite != null:
+		# Индикатор уровней: три точки (damage/range/rate).
+		var levels := [damage_level, range_level, rate_level]
+		for i in levels.size():
+			var dot := Color("#e0a33e") if int(levels[i]) > 0 else Color(1, 1, 1, 0.25)
+			draw_circle(Vector2(-8.0 + i * 8.0, 18.0), 2.0, dot)
+		return
+
+	# Fallback без ассетов: процедурная турель.
 	draw_circle(Vector2.ZERO, 12.0, _base_color)
 	draw_arc(Vector2.ZERO, 12.0, 0.0, TAU, 24, Color(0.05, 0.05, 0.07, 0.9), 2.0, true)
 	draw_circle(Vector2.ZERO, 4.0, _base_color.lightened(0.35))
-	# Ствол смотрит по локальной оси +X, узел повёрнут на angle.
 	draw_line(Vector2.ZERO, Vector2(18.0, 0.0), _barrel_color, 4.0, true)
+
+	# Индикатор уровней: три точки (damage/range/rate).
+	var levels := [damage_level, range_level, rate_level]
+	for i in levels.size():
+		var color := Color("#e0a33e") if int(levels[i]) > 0 else Color(1, 1, 1, 0.25)
+		draw_circle(Vector2(-8.0 + i * 8.0, 16.0), 2.0, color)

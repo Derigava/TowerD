@@ -250,7 +250,8 @@ func _on_tutorial() -> void:
 
 
 func _on_map_editor() -> void:
-	_show_info("Map Editor is coming in milestone M6.")
+	_clear_info()
+	Events.screen_requested.emit("mapping", {})
 
 
 func _on_mods() -> void:

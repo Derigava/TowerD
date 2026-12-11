@@ -255,7 +255,7 @@ func _on_map_editor() -> void:
 
 
 func _on_mods() -> void:
-	_show_info("Mods are coming in milestone M7.")
+	Events.screen_requested.emit("modselect", {})
 
 
 func _on_settings() -> void:

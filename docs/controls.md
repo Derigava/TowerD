@@ -21,7 +21,7 @@
 - `Challenges`, `Sandbox`, `Tutorial` — соответствующие режимы.
 - `Settings` — звук, громкость, дым, следование волне, качество.
 - `Map Editor` — редактор карт: Add/Insert/Delete/Move/Base, Save/Load/Delete/Play Test.
-- `Mods` — ядро модов готово, экран интерфейса в разработке (M7).
+- `Mods` — редактор JSON, apply/clear/import/export; оверрайды применяются к игре.
 
 ## HUD
 

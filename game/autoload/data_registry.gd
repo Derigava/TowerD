@@ -151,7 +151,45 @@ func turret_costs() -> Dictionary:
 ## Данные комбо из mods.json (combo_defaults): recharge/damage/cluster/...
 func combo_defs() -> Dictionary:
 	var value: Variant = mods.get("combo_defaults", {})
-	return value.duplicate(true) if typeof(value) == TYPE_DICTIONARY else {}
+	if typeof(value) != TYPE_DICTIONARY:
+		return {}
+	var out: Dictionary = value.duplicate(true)
+	_apply_combo_mods(out)
+	return out
+
+
+## Активный Mods-автолоад (или null, если его нет).
+func _mods_autoload() -> Node:
+	return get_node_or_null("/root/Mods")
+
+
+func _mod_has(item: String, asset: String) -> bool:
+	var mods_node := _mods_autoload()
+	if mods_node == null or not mods_node.has_method("has_override"):
+		return false
+	return bool(mods_node.has_override(item, asset))
+
+
+func _mod_get(item: String, asset: String, fallback: Variant) -> Variant:
+	var mods_node := _mods_autoload()
+	if mods_node == null or not mods_node.has_method("get_value"):
+		return fallback
+	return mods_node.get_value(item, asset, fallback)
+
+
+## Runtime-оверрайды комбо из модов (Combo_<type>).
+func _apply_combo_mods(combo_map: Dictionary) -> void:
+	var mods_node := _mods_autoload()
+	if mods_node == null or not mods_node.has_method("is_active") or not bool(mods_node.is_active()):
+		return
+	for combo_type in combo_map.keys():
+		var entry: Variant = combo_map[combo_type]
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var item := "Combo_" + String(combo_type)
+		for asset in entry.keys():
+			if _mod_has(item, String(asset)):
+				entry[asset] = _mod_get(item, String(asset), entry[asset])
 
 
 func get_turret(id: String) -> Dictionary:
@@ -159,7 +197,50 @@ func get_turret(id: String) -> Dictionary:
 	var raw: Variant = defs.get(id, FALLBACK_TURRETS.get(id, {}))
 	if typeof(raw) != TYPE_DICTIONARY:
 		return {}
-	return _normalize_turret(id, raw)
+	var normalized := _normalize_turret(id, raw)
+	_apply_turret_mods(id, normalized)
+	return normalized
+
+
+## Runtime-оверрайды статов турели из модов (Turret<id>).
+func _apply_turret_mods(id: String, def: Dictionary) -> void:
+	var mods_node := _mods_autoload()
+	if mods_node == null or not mods_node.has_method("is_active") or not bool(mods_node.is_active()):
+		return
+	var item := "Turret" + id
+	if _mod_has(item, "turret_cost"):
+		def["cost"] = int(_mod_get(item, "turret_cost", def.get("cost", 0)))
+	if _mod_has(item, "weapon_damage"):
+		def["damage"] = float(_mod_get(item, "weapon_damage", def.get("damage", 0.0)))
+	if _mod_has(item, "weapon_range"):
+		def["range"] = float(_mod_get(item, "weapon_range", def.get("range", 0.0)))
+	if _mod_has(item, "weapon_rate"):
+		def["rate"] = float(_mod_get(item, "weapon_rate", def.get("rate", 0.0)))
+
+	var upgrades: Dictionary = def.get("upgrades", {}) if typeof(def.get("upgrades")) == TYPE_DICTIONARY else {}
+	for upgrade_type in ["damage", "range", "rate"]:
+		var asset: String = "upgrade_" + String(upgrade_type)
+		if _mod_has(item, asset):
+			var value: Variant = _mod_get(item, asset, null)
+			if typeof(value) == TYPE_DICTIONARY:
+				var entry: Dictionary = (value as Dictionary).duplicate(true)
+				if entry.has("cost") and entry.has("amount"):
+					upgrades[upgrade_type] = entry
+	def["upgrades"] = upgrades
+
+	var flags: Dictionary = def.get("flags", {}) if typeof(def.get("flags")) == TYPE_DICTIONARY else {}
+	for asset in ["combo_capable", "combo_never", "modify_possible", "join_possible"]:
+		if _mod_has(item, asset):
+			flags[asset] = bool(_mod_get(item, asset, flags.get(asset, false)))
+	def["flags"] = flags
+
+	var freakout: Dictionary = def.get("freakout", {}) if typeof(def.get("freakout")) == TYPE_DICTIONARY else {}
+	for asset in ["freak_capable", "freak_length", "freak_space", "freak_damage_mult",
+			"freak_range_mult", "freak_rate_mult", "freak_level_damage",
+			"freak_level_range", "freak_level_rate"]:
+		if _mod_has(item, asset):
+			freakout[asset] = _mod_get(item, asset, freakout.get(asset, 0))
+	def["freakout"] = freakout
 
 
 func _normalize_turret(id: String, raw: Dictionary) -> Dictionary:

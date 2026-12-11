@@ -8,6 +8,7 @@ const SCREEN_SCENES := {
 	"settings": "res://scenes/screens/Settings.tscn",
 	"gamesselect": "res://scenes/screens/GameSelect.tscn",
 	"challengeselect": "res://scenes/screens/ChallengeSelect.tscn",
+	"modselect": "res://scenes/screens/ModSelect.tscn",
 	"mapping": "res://scenes/screens/MappingEditor.tscn",
 	"game": "res://scenes/Game.tscn",
 }

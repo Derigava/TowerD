@@ -83,7 +83,8 @@ func set_turret(id: String) -> void:
 
 	var config: Variant = TURRETS.get(turret_id, null)
 	if typeof(config) != TYPE_DICTIONARY:
-		push_warning("TurretCompositeView: неизвестная турель: " + id)
+		# Продвинутые турели (Sniper/Railgun/модификаторы/Fusion/...) пока
+		# рисуются процедурным fallback в Turret.gd — без спама в логе.
 		return
 
 	var cfg: Dictionary = config

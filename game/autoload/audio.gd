@@ -509,13 +509,23 @@ func active_voice_count() -> int:
 func stop_all() -> void:
 	for player in _players:
 		player.stop()
+		player.stream = null
 	for player in _ui_players:
 		player.stop()
+		player.stream = null
 
 
 ## Освободить загруженные потоки (например, перед выходом/сменой сцены).
 func clear_stream_cache() -> void:
 	_stream_cache.clear()
+
+
+func _notification(what: int) -> void:
+	# Перед выходом отпускаем потоки, иначе Godot пишет
+	# "resources still in use at exit" (headless/CI).
+	if what == NOTIFICATION_PREDELETE or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		stop_all()
+		clear_stream_cache()
 
 
 # ---------------------------------------------------------------------------

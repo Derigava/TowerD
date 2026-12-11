@@ -53,29 +53,37 @@ func default_data() -> Dictionary:
 func load_game() -> void:
 	data = default_data()
 
-	if not FileAccess.file_exists(SAVE_PATH):
-		# Первый запуск: создаём дефолтный сейв.
+	if FileAccess.file_exists(SAVE_PATH):
+		var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+		if file != null:
+			var text := file.get_as_text()
+			var parsed: Variant = JSON.parse_string(text)
+			if typeof(parsed) == TYPE_DICTIONARY:
+				_merge_defaults(data, parsed)
+				_migrate()
+			else:
+				var backup := SAVE_PATH + ".bak"
+				var backup_file := FileAccess.open(backup, FileAccess.WRITE)
+				if backup_file != null:
+					backup_file.store_string(text)
+				push_warning("SaveGame: повреждённый сейв, бэкап: %s" % backup)
+		else:
+			push_warning("SaveGame: не удалось открыть %s" % SAVE_PATH)
+	else:
 		save_game()
-		return
 
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if file == null:
-		push_warning("SaveGame: не удалось открыть %s, остаёмся на дефолтах" % SAVE_PATH)
-		return
-	var text := file.get_as_text()
-	var parsed: Variant = JSON.parse_string(text)
-	if typeof(parsed) != TYPE_DICTIONARY:
-		# Не затираем потенциально ценные данные: сохраняем бэкап.
-		var backup := SAVE_PATH + ".bak"
-		var backup_file := FileAccess.open(backup, FileAccess.WRITE)
-		if backup_file != null:
-			backup_file.store_string(text)
-		push_warning("SaveGame: повреждённый сейв, бэкап: %s" % backup)
-		return
-
-	_merge_defaults(data, parsed)
-	_migrate()
+	_register_custom_maps()
 	save_game()
+
+
+func _register_custom_maps() -> void:
+	if not has_node("/root/DataRegistry"):
+		return
+	var custom: Variant = data.get("custom_maps", {})
+	if typeof(custom) == TYPE_DICTIONARY:
+		for id in custom.keys():
+			if typeof(custom[id]) == TYPE_DICTIONARY:
+				DataRegistry.register_custom_map(String(id), custom[id])
 
 
 func _migrate() -> void:
@@ -149,3 +157,40 @@ func set_best(key: String, value: Variant) -> void:
 
 func get_best(key: String, fallback: Variant = null) -> Variant:
 	return data.get("best", {}).get(key, fallback)
+
+
+# ------------------------------------------------------------ custom maps ---
+
+func save_custom_map(id: String, map_data: Dictionary) -> void:
+	if id.is_empty() or typeof(map_data) != TYPE_DICTIONARY:
+		return
+	var stored: Dictionary = map_data.duplicate(true)
+	stored["id"] = id
+	data["custom_maps"][id] = stored
+	if has_node("/root/DataRegistry"):
+		DataRegistry.register_custom_map(id, stored)
+	queue_save()
+
+
+func get_custom_map(id: String) -> Dictionary:
+	var stored: Variant = data.get("custom_maps", {}).get(id, null)
+	return stored if typeof(stored) == TYPE_DICTIONARY else {}
+
+
+func delete_custom_map(id: String) -> void:
+	data.get("custom_maps", {}).erase(id)
+	if has_node("/root/DataRegistry"):
+		DataRegistry.unregister_custom_map(id)
+	queue_save()
+
+
+func list_custom_maps() -> Array:
+	var out: Array = []
+	var maps: Variant = data.get("custom_maps", {})
+	if typeof(maps) != TYPE_DICTIONARY:
+		return out
+	for id in maps.keys():
+		if typeof(maps[id]) == TYPE_DICTIONARY:
+			out.append({"id": String(id), "name": String(maps[id].get("name", id))})
+	out.sort_custom(func(a, b): return String(a["name"]) < String(b["name"]))
+	return out

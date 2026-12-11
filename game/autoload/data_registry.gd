@@ -57,6 +57,8 @@ var mods: Dictionary = {}
 var constants: Dictionary = {}
 var sounds: Dictionary = {}
 var strings: Dictionary = {}
+## Пользовательские карты (редактор), не входят в извлечённый JSON.
+var custom_maps: Dictionary = {}
 
 var _loaded := false
 
@@ -189,6 +191,10 @@ func buildable_turrets() -> Array[String]:
 
 
 func get_map(id: String) -> Dictionary:
+	# Пользовательские карты имеют приоритет над встроенными.
+	if custom_maps.has(id) and typeof(custom_maps[id]) == TYPE_DICTIONARY:
+		return _normalize_map(id, custom_maps[id])
+
 	var map_id := id
 	var aliases: Variant = maps.get("aliases", {})
 	if typeof(aliases) == TYPE_DICTIONARY and aliases.has(id):
@@ -243,8 +249,29 @@ func map_list() -> Array[Dictionary]:
 
 	if out.is_empty():
 		out.append({"id": "map1", "name": "Classic"})
+	for key in custom_maps.keys():
+		if typeof(custom_maps[key]) == TYPE_DICTIONARY:
+			var data: Dictionary = custom_maps[key]
+			out.append({"id": String(key), "name": String(data.get("name", key)), "custom": true})
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a["name"]) < String(b["name"]))
 	return out
+
+
+## Редактор карт: зарегистрировать пользовательскую карту на время сессии.
+func register_custom_map(id: String, data: Dictionary) -> void:
+	if id.is_empty() or typeof(data) != TYPE_DICTIONARY:
+		return
+	var stored: Dictionary = data.duplicate(true)
+	stored["id"] = id
+	custom_maps[id] = stored
+
+
+func unregister_custom_map(id: String) -> void:
+	custom_maps.erase(id)
+
+
+func is_custom_map(id: String) -> bool:
+	return custom_maps.has(id)
 
 
 func constant(key: String, fallback: Variant = null) -> Variant:

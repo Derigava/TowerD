@@ -22,6 +22,7 @@ var _points := PackedVector2Array()
 var _cumulative := PackedFloat32Array()
 var _total := 0.0
 var _tint := Color("#d05a5a")
+var _sprite: AnimatedSprite2D = null
 
 
 func setup(p_type_index: int, p_hp: float, p_speed: float, p_bounty: int, p_waypoints) -> void:
@@ -35,9 +36,27 @@ func setup(p_type_index: int, p_hp: float, p_speed: float, p_bounty: int, p_wayp
 	_points = _parse_points(p_waypoints)
 	_build_lengths()
 	_tint = _type_color(type_index)
+	_apply_sprite()
 	if not _points.is_empty():
 		global_position = _points[0]
 	queue_redraw()
+
+
+## Спрайт врага из манифеста (Attacker0..8). Если символа нет — рисуем круг.
+func _apply_sprite() -> void:
+	var symbol := "Attacker%d" % type_index
+	var frames: SpriteFrames = SpriteLibrary.get_frames(symbol)
+	if frames == null or frames.get_frame_count("default") == 0:
+		if _sprite != null:
+			_sprite.queue_free()
+			_sprite = null
+		return
+	if _sprite == null:
+		_sprite = AnimatedSprite2D.new()
+		_sprite.centered = true
+		add_child(_sprite)
+	_sprite.sprite_frames = frames
+	_sprite.play("default")
 
 
 func _parse_points(source) -> PackedVector2Array:
@@ -142,13 +161,14 @@ func _type_color(index: int) -> Color:
 
 
 func _draw() -> void:
-	# Тело.
-	draw_circle(Vector2.ZERO, 7.0, _tint)
-	draw_arc(Vector2.ZERO, 7.0, 0.0, TAU, 14, Color(0.08, 0.08, 0.1, 0.9), 1.5, true)
-	# Полоска здоровья над юнитом.
+	# При наличии спрайта рисуем только полоску здоровья.
+	if _sprite == null:
+		draw_circle(Vector2.ZERO, 7.0, _tint)
+		draw_arc(Vector2.ZERO, 7.0, 0.0, TAU, 14, Color(0.08, 0.08, 0.1, 0.9), 1.5, true)
 	if max_hp > 0.0:
 		var ratio := clampf(hp / max_hp, 0.0, 1.0)
-		var bar := Rect2(-8.0, -14.0, 16.0, 3.0)
+		var bar_y := -14.0 if _sprite == null else -20.0
+		var bar := Rect2(-8.0, bar_y, 16.0, 3.0)
 		draw_rect(bar, Color(0.05, 0.05, 0.06, 0.75))
 		var fill_color := Color(0.85, 0.25, 0.25).lerp(Color(0.3, 0.85, 0.35), ratio)
-		draw_rect(Rect2(-8.0, -14.0, 16.0 * ratio, 3.0), fill_color)
+		draw_rect(Rect2(-8.0, bar_y, 16.0 * ratio, 3.0), fill_color)

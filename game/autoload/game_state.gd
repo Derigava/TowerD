@@ -113,6 +113,10 @@ func register_turret() -> void:
 	turret_count += 1
 
 
+func unregister_turret() -> void:
+	turret_count = maxi(0, turret_count - 1)
+
+
 func finish_match(is_victory: bool) -> void:
 	if game_over:
 		return

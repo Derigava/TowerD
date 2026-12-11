@@ -7,6 +7,8 @@ const WaveDirectorScript := preload("res://scripts/core/wave_director.gd")
 const EnemyScript := preload("res://scripts/entities/enemy.gd")
 const TurretScript := preload("res://scripts/entities/turret.gd")
 const ProjectileScript := preload("res://scripts/entities/projectile.gd")
+const BeamEffectScript := preload("res://scripts/weapons/beam_effect.gd")
+const WeaponFactoryScript := preload("res://scripts/weapons/weapon_factory.gd")
 
 const MAP_RECT := Rect2(8.0, 8.0, 704.0, 464.0)
 const MIN_ROAD_DISTANCE := 20.0
@@ -21,12 +23,16 @@ var waypoints := PackedVector2Array()
 var enemies: Array = []
 var turrets: Array = []
 var projectiles: Array = []
+## Мгновенные визуалы (луч/искра): урон уже нанесён, узлы гаснут сами.
+var effects: Array = []
 
 var _road: RoadPath
 var _wave: WaveDirector
 var _enemy_layer: Node2D
 var _turret_layer: Node2D
 var _projectile_layer: Node2D
+var _effect_layer: Node2D
+var _base_sprite: AnimatedSprite2D = null
 
 
 func _ready() -> void:
@@ -49,6 +55,11 @@ func _ready() -> void:
 	_projectile_layer.name = "Projectiles"
 	_projectile_layer.z_index = 30
 	add_child(_projectile_layer)
+
+	_effect_layer = Node2D.new()
+	_effect_layer.name = "Effects"
+	_effect_layer.z_index = 32
+	add_child(_effect_layer)
 
 	_wave = WaveDirectorScript.new()
 	_wave.name = "WaveDirector"
@@ -75,6 +86,7 @@ func setup(params: Dictionary = {}) -> void:
 	var points: Variant = map.get("waypoints", [])
 	waypoints = _parse_points(points)
 	_road.setup(waypoints, 28.0, Color("#b2855b"))
+	_apply_base_sprite()
 	queue_redraw()
 
 	var wave_config := _wave_config(params)
@@ -91,6 +103,22 @@ func _parse_points(source: Variant) -> PackedVector2Array:
 		elif typeof(item) == TYPE_VECTOR2:
 			out.append(item)
 	return out
+
+
+## Спрайт базы игрока (PlayerBase) поверх процедурного маркера.
+func _apply_base_sprite() -> void:
+	var frames: SpriteFrames = SpriteLibrary.get_frames("PlayerBase")
+	if frames == null or frames.get_frame_count("default") == 0:
+		return
+	if _base_sprite == null:
+		_base_sprite = AnimatedSprite2D.new()
+		_base_sprite.name = "BaseSprite"
+		_base_sprite.centered = true
+		_base_sprite.z_index = 5
+		add_child(_base_sprite)
+	_base_sprite.sprite_frames = frames
+	_base_sprite.global_position = base_position
+	_base_sprite.play("default")
 
 
 ## Параметры волн для челленджей (wavesize/wavespeed) или обычной игры.
@@ -132,6 +160,10 @@ func simulate(dt: float) -> void:
 		if is_instance_valid(projectile) and projectile.alive:
 			projectile.simulate(dt)
 
+	for effect in effects:
+		if is_instance_valid(effect) and effect.alive:
+			effect.simulate(dt)
+
 	GameState.tick(dt)
 	_prune_dead()
 
@@ -155,6 +187,13 @@ func _prune_dead() -> void:
 			projectiles.remove_at(i)
 			if is_instance_valid(projectile):
 				projectile.queue_free()
+
+	for i in range(effects.size() - 1, -1, -1):
+		var effect = effects[i]
+		if not is_instance_valid(effect) or not effect.alive:
+			effects.remove_at(i)
+			if is_instance_valid(effect):
+				effect.queue_free()
 
 
 func enemy_count() -> int:
@@ -206,11 +245,59 @@ func find_target(position: Vector2, range: float, current: Enemy = null):
 	return best
 
 
+## Выстрел башни. Мгновенное оружие (лазер/искра) наносит урон в setup()
+## и живёт в effects; остальное летит в projectiles.
+func fire_weapon(turret, target, damage: float, def: Dictionary, weapon_script: Script = null) -> Projectile:
+	var script: Script = weapon_script
+	if script == null:
+		script = WeaponFactoryScript.script_for(String(def.get("weapon_type", "Bullet")))
+	var weapon := script.new() as Projectile
+	if weapon == null:
+		push_error("GameWorld.fire_weapon: некорректный скрипт оружия")
+		return null
+
+	var layer: Node2D = _effect_layer if weapon.is_instant() else _projectile_layer
+	if layer == null:
+		layer = self
+	layer.add_child(weapon)
+	weapon.setup(turret.global_position, target, damage, def)
+	if weapon.is_instant():
+		effects.append(weapon)
+	else:
+		projectiles.append(weapon)
+	return weapon
+
+
+## Устаревший путь: сохранён для совместимости с внешним кодом и тестами.
 func spawn_projectile(turret, target, damage: float, def: Dictionary) -> void:
-	var projectile := ProjectileScript.new()
-	_projectile_layer.add_child(projectile)
-	projectile.setup(turret.global_position, target, damage, def)
-	projectiles.append(projectile)
+	fire_weapon(turret, target, damage, def)
+
+
+## Продажа башни: возвращает cash (ceil 70% от вложенного) и удаляет её.
+func sell_turret(turret) -> int:
+	if not is_instance_valid(turret):
+		return 0
+	var index := turrets.find(turret)
+	if index < 0:
+		return 0
+
+	var value: int = turret.get_sell_value() if turret.has_method("get_sell_value") else 0
+	turrets.remove_at(index)
+	GameState.unregister_turret()
+	GameState.add_cash(value)
+	Audio.play("Sell", turret.global_position)
+	if turret.has_signal("sold"):
+		turret.sold.emit(value)
+	turret.selected = false
+	turret.queue_free()
+	return value
+
+
+## Луч для мгновенного оружия (Laser/Spark/Rail).
+func spawn_beam(from: Vector2, to: Vector2, color: Color, duration: float = 0.12, width: float = 3.0) -> void:
+	var beam := BeamEffectScript.new()
+	_effect_layer.add_child(beam)
+	beam.setup(from, to, color, duration, width)
 
 
 func can_place(position: Vector2) -> bool:

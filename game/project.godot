@@ -1,11 +1,11 @@
 ; Engine configuration file.
-; TowerD — Godot 4.8 port of Onslaught 2 (AS2).
+; Yggdrasil — Godot 4.8 port (AS2).
 config_version=5
 
 [application]
 
-config/name="TowerD"
-config/description="Godot port of Onslaught 2"
+config/name="Yggdrasil"
+config/description="Godot port of Yggdrasil"
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 

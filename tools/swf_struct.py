@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SWF structure parser for Onslaught 2 (stdlib only).
+"""SWF structure parser for Yggdrasil (stdlib only).
 
 Decompresses CWS/FWS (and best-effort ZWS) SWF files, walks all tags,
 and writes a structural dump of every DefineSprite to
@@ -903,7 +903,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "swf",
         nargs="?",
-        default="Onslaught2.1_playr.swf",
+        default="Yggdrasil.swf",
         help="path to the SWF file",
     )
     ap.add_argument(

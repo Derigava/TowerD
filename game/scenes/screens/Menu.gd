@@ -50,7 +50,7 @@ func _build_ui() -> void:
 	box.add_theme_constant_override("separation", 7)
 	panel.add_child(box)
 
-	var title := UITheme.make_label("ONSLAUGHT 2 — TowerD", 32, UITheme.TEXT)
+	var title := UITheme.make_label("YGGDRASIL", 32, UITheme.TEXT)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 

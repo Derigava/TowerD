@@ -1,4 +1,4 @@
-# Комбо, Join, Link и Fusion (Onslaught 2) — игровая спека
+# Комбо, Join, Link и Fusion (Yggdrasil) — игровая спека
 
 Статус: draft для M3. Источник истины — AS2 (`reference/as2/__Packages/...`) и экстракция (`game/data/*.json`).
 Все числа ниже взяты из AS2 буквально; где число не найдено — стоит «уточнить».

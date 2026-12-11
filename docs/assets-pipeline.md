@@ -1,9 +1,9 @@
 # Assets & decompilation reference
 
 This document describes the reproducible decompilation/asset pipeline for
-**Onslaught 2 (v2.1, AS2, Flash 8)** and the resulting Godot-ready assets.
+**Yggdrasil (v2.1, AS2, Flash 8)** and the resulting Godot-ready assets.
 
-Source binary: `Onslaught2.1_playr.swf` — `CWS`, SWF v8, 720×535 px,
+Source binary: `Yggdrasil.swf` — `CWS`, SWF v8, 720×535 px,
 31 fps, 51 timeline frames.
 
 The reference export and the Godot asset tree are generated, never edited by

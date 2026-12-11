@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# decompile.sh - reproducible decompilation / asset export for Onslaught 2 (AS2).
+# decompile.sh - reproducible decompilation / asset export for Yggdrasil (AS2).
 #
 # Pins JPEXS Free Flash Decompiler 26.6.0 into tools/.cache/ffdec (downloaded
 # on first use) and exports the SWF into reference/:
@@ -30,7 +30,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SWF="${ROOT}/Onslaught2.1_playr.swf"
+SWF="${ROOT}/Yggdrasil.swf"
 CACHE_DIR="${ROOT}/tools/.cache"
 FFDEC_DIR="${CACHE_DIR}/ffdec"
 FFDEC_JAR="${FFDEC_DIR}/ffdec-cli.jar"

@@ -183,7 +183,7 @@
   "game_status_defaults": {
     "debug_mode": false,
     "domain_check": true,
-    "domain_check_for": "onslaught.playr.co.uk",
+    "domain_check_for": "yggdrasil.playr.co.uk",
     "freak_now_cost_sec": 250,
     "game_area_x": 720,
     "game_area_y": 480,
@@ -197,7 +197,7 @@
     "game_speed": 100,
     "game_type": "normal",
     "game_xray": false,
-    "gamegum_game": "Onslaught",
+    "gamegum_game": "Yggdrasil",
     "gamegum_mode": false,
     "gamegum_pass": "",
     "gamegum_user": "",
@@ -227,8 +227,8 @@
     "turret_info_y": 30,
     "tutorial_panel_x": 270,
     "tutorial_panel_y": 30,
-    "url_map_rate": "http://onslaught.playr.co.uk/map.rate.php",
-    "url_map_share": "http://onslaught.playr.co.uk"
+    "url_map_rate": "http://yggdrasil.playr.co.uk/map.rate.php",
+    "url_map_share": "http://yggdrasil.playr.co.uk"
   },
   "keybindings": [
     {
@@ -518,8 +518,8 @@
       "message": "Excellent work!  400 waves in medium mode has unlocked the sandbox.  Congrats!"
     },
     "storage": {
-      "ModesAvailable": "SharedObject 'onslaught'.data.ModesAvailable[mode] == MD5('98230192'+mode+'912837123')",
-      "ModesComplete": "SharedObject 'onslaught'.data.ModesComplete[mode] == MD5('98230192'+mode+'912837123')",
+      "ModesAvailable": "SharedObject 'yggdrasil'.data.ModesAvailable[mode] == MD5('98230192'+mode+'912837123')",
+      "ModesComplete": "SharedObject 'yggdrasil'.data.ModesComplete[mode] == MD5('98230192'+mode+'912837123')",
       "salt_prefix": "98230192",
       "salt_suffix": "912837123"
     }
@@ -567,6 +567,6 @@
     "sound_pan_max": 1.6,
     "sound_volume": 80
   },
-  "source": "reference/as2/__Packages/GameStatus.as, GameManager.as, PrefData.as, GameSettings.as, TurretManager.as, KeyboardManager.as, OnslaughtVersion.as",
+  "source": "reference/as2/__Packages/GameStatus.as, GameManager.as, PrefData.as, GameSettings.as, TurretManager.as, KeyboardManager.as, YggdrasilVersion.as",
   "version": "2221-nyehi"
 }

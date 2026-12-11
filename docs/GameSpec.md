@@ -1,7 +1,7 @@
-# Onslaught 2 — игровая спецификация (реверс AS2)
+# Yggdrasil — игровая спецификация (реверс AS2)
 
 Документ описывает игровую логику оригинального Flash-ролика
-`Onslaught2.1_playr.swf` (Flash 8 / ActionScript 2, 720×535, 31 fps) по
+`Yggdrasil.swf` (Flash 8 / ActionScript 2, 720×535, 31 fps) по
 декомпилированному исходнику в `reference/as2/`. Все числа взяты из кода, а не
 из визуальных наблюдений. Машиночитаемые данные лежат в `reference/data/*.json`
 и генерируются скриптом `tools/extract_data.py`.
@@ -362,7 +362,7 @@ cost   = upgrade_<kind>_cost[level]
 
 ## 9. Разблокировки и режимы
 
-Проверки хранятся в `SharedObject "onslaught"`:
+Проверки хранятся в `SharedObject "yggdrasil"`:
 
 ```
 ModesAvailable[mode] == MD5("98230192" + mode + "912837123")
@@ -451,7 +451,7 @@ timelimit, turretlimit, wavesize, wavespeed. В нём есть исходные
 - Типы (`mods.ModManager`): `MOD_BOOLEAN="boolean"`, `MOD_STRING="string"`,
   `MOD_NUMBER="number"`, `MOD_INT="integer"`, `MOD_ARRAY="array"`,
   `MOD_ARRAY_INDEXED="arrayIndexed"`.
-- Правки модов хранятся в `SharedObject "onslaught".data.mods[mod_name]`
+- Правки модов хранятся в `SharedObject "yggdrasil".data.mods[mod_name]`
   как дельты; `ModManager.modObject` применяет только реально изменённые
   поля (сравнение с дефолтом).
 - `GameManager.resetGame` при `GameStatus.mod_active` подменяет
@@ -463,7 +463,7 @@ timelimit, turretlimit, wavesize, wavespeed. В нём есть исходные
 
 ## 12. Сохранения и настройки
 
-`SharedObject.getLocal("onslaught").data`:
+`SharedObject.getLocal("yggdrasil").data`:
 
 - `PrefPlayerName`, `PrefLeagueID`, `PrefLeaguePass`, `PrefLeagueSubmit`,
   `PrefAccountLogin`, `PrefAccountPass`, `PrefWaveSpace`,
@@ -539,8 +539,8 @@ PrefQuality="high", PrefTimeScale=100; строки пустые; `ModesAvailabl
 11. **UI-тексты из таймлайна**: статические надписи, лежащие в символах
     (не в AS2-классах), в `strings.json` не входят; там только строки из
     AS2. Часть подписей может быть в `reference/as2/*.as` symbol-скриптах.
-12. **OnslaughtObject** находится в `reference/as2/DoInitAction_7.as`
-    (symbol script), а не в `__Packages/OnslaughtObject.as`
+12. **YggdrasilObject** находится в `reference/as2/DoInitAction_7.as`
+    (symbol script), а не в `__Packages/YggdrasilObject.as`
     (там лежит `com.nesium.Trazzle`).
 13. **mine_points** считаются в `roadBuild()`, а не в `layoutBuild()`;
     в задании упоминался `layoutBuild`, но логика именно в `roadBuild`.

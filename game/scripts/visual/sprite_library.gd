@@ -1,6 +1,6 @@
 class_name SpriteLibrary
 extends RefCounted
-## Каталог нарезанных SWF-спрайтов Onslaught 2.
+## Каталог нарезанных SWF-спрайтов Yggdrasil.
 ##
 ## Источник — `res://assets/sprites/manifest.json`, собранный
 ## `tools/build_assets.py`. Манифест содержит записи вида:

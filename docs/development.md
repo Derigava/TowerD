@@ -10,7 +10,7 @@
 ## Пайплайн данных и ассетов
 
 ```
-Onslaught2.1_playr.swf
+Yggdrasil.swf
   └─ tools/decompile.sh        → reference/as2, reference/assets
   └─ tools/extract_data.py     → reference/data/*.json
   └─ tools/sync_data.sh        → game/data/*.json

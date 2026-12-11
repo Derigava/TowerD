@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""extract_data.py - deterministic gameplay-data extractor for Onslaught 2 (AS2).
+"""extract_data.py - deterministic gameplay-data extractor for Yggdrasil (AS2).
 
 Reads the decompiled ActionScript 2 sources under ``reference/as2`` and writes
 machine-readable JSON into ``reference/data``:
@@ -1172,8 +1172,8 @@ def extract_constants() -> Dict[str, Any]:
             "message": "Well done, you have completed the tutorial mode.  You have unlocked the challenge mode.",
         },
         "storage": {
-            "ModesAvailable": "SharedObject 'onslaught'.data.ModesAvailable[mode] == MD5('98230192'+mode+'912837123')",
-            "ModesComplete": "SharedObject 'onslaught'.data.ModesComplete[mode] == MD5('98230192'+mode+'912837123')",
+            "ModesAvailable": "SharedObject 'yggdrasil'.data.ModesAvailable[mode] == MD5('98230192'+mode+'912837123')",
+            "ModesComplete": "SharedObject 'yggdrasil'.data.ModesComplete[mode] == MD5('98230192'+mode+'912837123')",
             "salt_prefix": "98230192",
             "salt_suffix": "912837123",
         },
@@ -1182,7 +1182,7 @@ def extract_constants() -> Dict[str, Any]:
     return {
         "source": "reference/as2/__Packages/GameStatus.as, GameManager.as, "
                   "PrefData.as, GameSettings.as, TurretManager.as, "
-                  "KeyboardManager.as, OnslaughtVersion.as",
+                  "KeyboardManager.as, YggdrasilVersion.as",
         "version": "2221-nyehi",
         "game_status_defaults": game_status,
         "game_manager": {
@@ -1382,7 +1382,7 @@ def extract_strings() -> Dict[str, Any]:
         "source": "reference/as2/__Packages/**/*.as + symbol scripts",
     }
 
-    # --- target modes (OnslaughtObject symbol init script) -----------------
+    # --- target modes (YggdrasilObject symbol init script) -----------------
     target_src = read(AS2 / "DoInitAction_7.as")
     modes = []
     for m in re.finditer(r'_loc3_\.mode = "([^"]*)";\s*\n\s*_loc3_\.title = "([^"]*)";', target_src):

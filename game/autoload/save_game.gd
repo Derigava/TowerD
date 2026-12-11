@@ -1,5 +1,5 @@
 extends Node
-## Сохранения и настройки. Заменяет Flash SharedObject "onslaught".
+## Сохранения и настройки. Заменяет Flash SharedObject "yggdrasil".
 ## Файл: user://save.json (та же логическая схема полей, что в оригинале).
 
 const SAVE_PATH := "user://save.json"

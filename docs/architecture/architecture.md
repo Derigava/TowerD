@@ -72,7 +72,7 @@ Main.tscn (Main.gd)                 экранный роутер (menu / settin
 ## 6. Сохранения
 
 - `user://save.json`, `version: 1`, debounce 0.5 с, бэкап `.bak` при повреждении.
-- Поля: `settings`, `unlocks`, `completed`, `best`, `custom_maps`, `player_name` — смысловой аналог Flash SharedObject `onslaught`.
+- Поля: `settings`, `unlocks`, `completed`, `best`, `custom_maps`, `player_name` — смысловой аналог Flash SharedObject `yggdrasil`.
 - Частые изменения (ползунки) пишутся отложенно; при закрытии окна — принудительный save.
 
 ## 7. Ассеты

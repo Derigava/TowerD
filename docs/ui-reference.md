@@ -6,7 +6,7 @@
 
 - Ruffle 0.6/0.8 запускается, ввод (XTest/XWarp) работает, но экран меню остаётся невидимым/пустым;
 - предположительно игра ждёт `mochiDone` от рекламного сервера (`GameStatus.local_mode == false`);
-- спуфинг URL `onslaught.playr.co.uk` не помогает.
+- спуфинг URL `yggdrasil.playr.co.uk` не помогает.
 
 Поэтому эталон UI берём из двух источников:
 
@@ -18,9 +18,9 @@
 ```bash
 # скачать nightly linux x86_64, распаковать в tools/.cache/ruffle
 tools/.cache/ruffle/ruffle --width 720 --height 535 \
-  --spoof-url http://onslaught.playr.co.uk/Onslaught2.1_playr.swf \
+  --spoof-url http://yggdrasil.playr.co.uk/Yggdrasil.swf \
   --save-directory /tmp/opencode/ruffle_save \
-  Onslaught2.1_playr.swf
+  Yggdrasil.swf
 ```
 
 Если меню не появляется — это ограничение preloader/рекламы, а не сборки порта. Для скриншотов UI используйте файлы спрайтов: `game/assets/sprites/GameSelectMode/0001.png` и соседние.

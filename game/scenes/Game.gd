@@ -21,6 +21,8 @@ func _fallback_setup() -> void:
 
 
 func setup(params: Dictionary) -> void:
+	if _initialized:
+		return
 	_initialized = true
 	_params = params.duplicate(true)
 
@@ -45,6 +47,8 @@ func _exit_tree() -> void:
 		GameClock.tick.disconnect(_on_tick)
 	if GameState.match_finished.is_connected(_on_match_finished):
 		GameState.match_finished.disconnect(_on_match_finished)
+	GameState.running = false
+	GameClock.reset()
 
 
 func _connect_hud() -> void:
@@ -62,7 +66,6 @@ func _connect_hud() -> void:
 
 func _on_tick(dt: float) -> void:
 	world.simulate(dt)
-	hud.refresh()
 
 
 func _select_default_turret() -> void:
@@ -100,6 +103,8 @@ func _on_match_finished(victory: bool) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if GameState.game_over:
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key := (event as InputEventKey).keycode
 		if key == KEY_SPACE:
@@ -136,7 +141,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if mouse.button_index == MOUSE_BUTTON_LEFT:
 			if _selected_turret == "":
 				return
-			var position := get_global_mouse_position()
-			if world.build_turret(_selected_turret, position):
+			var world_position := get_global_mouse_position()
+			if world.build_turret(_selected_turret, world_position):
 				hud.refresh()
 			get_viewport().set_input_as_handled()

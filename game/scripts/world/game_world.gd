@@ -56,7 +56,16 @@ func _ready() -> void:
 
 
 func setup(params: Dictionary = {}) -> void:
-	map_id = GameState.map_id
+	assert(is_node_ready(), "GameWorld.setup() должен вызываться после add_child()")
+	if not enemies.is_empty() or not turrets.is_empty() or not projectiles.is_empty():
+		for node in enemies + turrets + projectiles:
+			if is_instance_valid(node):
+				node.queue_free()
+		enemies.clear()
+		turrets.clear()
+		projectiles.clear()
+
+	map_id = String(params.get("map_id", GameState.map_id))
 	var map: Dictionary = DataRegistry.get_map(map_id)
 	map_name = String(map.get("name", map_id))
 	var base: Variant = map.get("base", {})
@@ -126,8 +135,9 @@ func simulate(dt: float) -> void:
 	GameState.tick(dt)
 	_prune_dead()
 
-	# Победа по лимиту волн — только после зачистки поля.
-	if GameState.wave_limit_reached() and enemy_count() == 0:
+	# Победа по лимиту волн — только когда последняя волна уже полностью
+	# отправлена и поле зачищено (иначе засчитается до первого спавна).
+	if GameState.wave_limit_reached() and _wave.spawn_left == 0 and enemy_count() == 0:
 		GameState.finish_match(true)
 
 

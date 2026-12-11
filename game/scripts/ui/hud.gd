@@ -13,6 +13,7 @@ signal menu_requested
 var _controller: Node = null
 var _built := false
 var _selected_turret := ""
+var _map_name := ""
 
 var _map_label: Label
 var _cash_label: Label
@@ -40,6 +41,7 @@ func _ready() -> void:
 
 func setup(controller: Node) -> void:
 	_controller = controller
+	_map_name = String(DataRegistry.get_map(GameState.map_id).get("name", GameState.map_id))
 	if not _built:
 		_build_ui()
 		_built = true
@@ -51,8 +53,7 @@ func refresh() -> void:
 	if not _built:
 		return
 
-	var map_id := String(GameState.map_id)
-	var map_name := String(DataRegistry.get_map(map_id).get("name", map_id))
+	var map_name := _map_name
 	_map_label.text = "Map: %s" % map_name
 	_cash_label.text = "Cash: $%d" % GameState.cash
 	_lives_label.text = "Lives: %d" % GameState.lives
@@ -312,14 +313,27 @@ func _connect_game_signals() -> void:
 		GameState.wave_changed.connect(_on_int_state_changed)
 	if not GameState.kills_changed.is_connected(_on_int_state_changed):
 		GameState.kills_changed.connect(_on_int_state_changed)
-	if not GameState.match_finished.is_connected(_on_match_finished):
-		GameState.match_finished.connect(_on_match_finished)
-	if not Events.match_finished.is_connected(_on_match_finished):
-		Events.match_finished.connect(_on_match_finished)
 	if not GameClock.paused_changed.is_connected(_on_paused_changed):
 		GameClock.paused_changed.connect(_on_paused_changed)
 	if not GameClock.speed_changed.is_connected(_on_speed_changed):
 		GameClock.speed_changed.connect(_on_speed_changed)
+
+
+## Симметрично setup(): снимаем подписки с автолоадов до освобождения HUD,
+## чтобы старый экран не получал сигналы нового матча.
+func _exit_tree() -> void:
+	if GameState.cash_changed.is_connected(_on_int_state_changed):
+		GameState.cash_changed.disconnect(_on_int_state_changed)
+	if GameState.lives_changed.is_connected(_on_int_state_changed):
+		GameState.lives_changed.disconnect(_on_int_state_changed)
+	if GameState.wave_changed.is_connected(_on_int_state_changed):
+		GameState.wave_changed.disconnect(_on_int_state_changed)
+	if GameState.kills_changed.is_connected(_on_int_state_changed):
+		GameState.kills_changed.disconnect(_on_int_state_changed)
+	if GameClock.paused_changed.is_connected(_on_paused_changed):
+		GameClock.paused_changed.disconnect(_on_paused_changed)
+	if GameClock.speed_changed.is_connected(_on_speed_changed):
+		GameClock.speed_changed.disconnect(_on_speed_changed)
 
 
 func _on_int_state_changed(_value: int) -> void:

@@ -12,3 +12,5 @@ game/export/
 
 # Ассеты регенерируются tools/decompile.sh + tools/build_assets.py
 game/assets/
+
+tools/__pycache__/

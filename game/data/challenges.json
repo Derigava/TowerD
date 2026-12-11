@@ -1,5 +1,20 @@
 {
   "count": 15,
+  "custom": {
+    "default_form": {
+      "cash": 30,
+      "difficulty": "easy",
+      "objective": null,
+      "timelimit": null,
+      "turretlimit": null,
+      "wavesize": "10",
+      "wavespeed": "60"
+    },
+    "name": "Custom challenge",
+    "note": "challengeGet builds the object from the seven selectors and then compares challengeEncode() with every preset; on a match the preset name is used and preset becomes true.",
+    "preset": false,
+    "source": "GameSelectChallenge.challengeGet()"
+  },
   "encoding": {
     "best_game": {
       "better_rule": "kill-target challenges compare kills, otherwise compare score",

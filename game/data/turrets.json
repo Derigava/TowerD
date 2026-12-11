@@ -142,7 +142,7 @@
       "game_cost": 10,
       "id": "Blue",
       "is_base_class": false,
-      "line": null,
+      "line": 3,
       "parameters": {
         "active": true,
         "cash_value": 0,
@@ -226,6 +226,7 @@
       },
       "source": "reference/as2/__Packages/turrets/TurretBlue.as",
       "source_lines": {
+        "class": 3,
         "display_name": 23,
         "turret_cost": 22,
         "upgrade_damage_amount": 66,
@@ -367,7 +368,7 @@
       "game_cost": 15,
       "id": "Green",
       "is_base_class": false,
-      "line": null,
+      "line": 3,
       "parameters": {
         "active": true,
         "cash_value": 0,
@@ -451,6 +452,7 @@
       },
       "source": "reference/as2/__Packages/turrets/TurretGreen.as",
       "source_lines": {
+        "class": 3,
         "display_name": 21,
         "turret_cost": 20,
         "upgrade_damage_amount": 53,
@@ -597,7 +599,7 @@
       "game_cost": 20,
       "id": "Red",
       "is_base_class": false,
-      "line": null,
+      "line": 3,
       "parameters": {
         "active": true,
         "cash_value": 0,
@@ -684,6 +686,7 @@
       },
       "source": "reference/as2/__Packages/turrets/TurretRed.as",
       "source_lines": {
+        "class": 3,
         "display_name": 22,
         "turret_cost": 21,
         "upgrade_damage_amount": 57,
@@ -835,7 +838,7 @@
       "game_cost": 50,
       "id": "Yellow",
       "is_base_class": false,
-      "line": null,
+      "line": 3,
       "parameters": {
         "active": true,
         "cash_value": 0,
@@ -927,6 +930,7 @@
       },
       "source": "reference/as2/__Packages/turrets/TurretYellow.as",
       "source_lines": {
+        "class": 3,
         "display_name": 21,
         "turret_cost": 20,
         "upgrade_damage_amount": 64,
@@ -1044,7 +1048,7 @@
       "game_cost": 12000,
       "id": "Sniper",
       "is_base_class": false,
-      "line": null,
+      "line": 3,
       "parameters": {
         "active": true,
         "cash_value": 0,
@@ -1128,6 +1132,7 @@
       },
       "source": "reference/as2/__Packages/turrets/TurretSniper.as",
       "source_lines": {
+        "class": 3,
         "display_name": 29,
         "turret_cost": 28,
         "upgrade_damage_amount": 53,
@@ -1221,7 +1226,7 @@
       "game_cost": 12000,
       "id": "Railgun",
       "is_base_class": false,
-      "line": null,
+      "line": 3,
       "parameters": {
         "active": true,
         "cash_value": 0,
@@ -1305,6 +1310,7 @@
       },
       "source": "reference/as2/__Packages/turrets/TurretRailgun.as",
       "source_lines": {
+        "class": 3,
         "display_name": 22,
         "turret_cost": 21,
         "upgrade_damage_amount": 46,
@@ -1398,7 +1404,7 @@
       "game_cost": 12000,
       "id": "Fusion",
       "is_base_class": false,
-      "line": null,
+      "line": 3,
       "parameters": {
         "active": true,
         "cash_value": 0,
@@ -1491,6 +1497,7 @@
       },
       "source": "reference/as2/__Packages/turrets/TurretFusion.as",
       "source_lines": {
+        "class": 3,
         "display_name": 30,
         "turret_cost": 29,
         "upgrade_damage_amount": 64,
@@ -1584,7 +1591,7 @@
       "game_cost": 5000,
       "id": "Combonly",
       "is_base_class": false,
-      "line": null,
+      "line": 3,
       "parameters": {
         "active": true,
         "cash_value": 0,
@@ -1674,6 +1681,7 @@
       },
       "source": "reference/as2/__Packages/turrets/TurretCombonly.as",
       "source_lines": {
+        "class": 3,
         "display_name": 38,
         "turret_cost": 35,
         "weapon_damage": 54
@@ -1733,7 +1741,7 @@
       "game_cost": 1400,
       "id": "Targeter",
       "is_base_class": false,
-      "line": null,
+      "line": 3,
       "parameters": {
         "active": true,
         "cash_value": 0,
@@ -1818,6 +1826,7 @@
       },
       "source": "reference/as2/__Packages/turrets/TurretTargeter.as",
       "source_lines": {
+        "class": 3,
         "display_name": 29,
         "turret_cost": 28,
         "weapon_damage": 41
@@ -1853,7 +1862,7 @@
         "weapon_damage": 0,
         "weapon_must_face": true,
         "weapon_poison": 0,
-        "weapon_range": 0,
+        "weapon_range": 80,
         "weapon_rate": 0,
         "weapon_rotate": 270,
         "weapon_type": "Bullet"
@@ -1867,14 +1876,15 @@
       "file": "reference/as2/__Packages/turrets/TurretRangeUp.as",
       "flags": {
         "combo_capable": false,
-        "combo_never": false,
+        "combo_never": true,
         "fusion_capable": false,
         "holding_pattern": false,
-        "join_possible": true,
+        "join_possible": false,
         "link_capable": false,
         "link_offered": false,
         "link_wanted": false,
-        "modify_possible": true,
+        "modify_possible": false,
+        "target_angle_available": false,
         "target_reacquire": false
       },
       "freakout": {
@@ -1892,7 +1902,7 @@
       "game_cost": 2000,
       "id": "RangeUp",
       "is_base_class": false,
-      "line": null,
+      "line": 3,
       "parameters": {
         "active": true,
         "cash_value": 0,
@@ -1904,8 +1914,8 @@
         "combo_holes_set": false,
         "combo_kill_count": 0,
         "combo_mines_set": false,
-        "combo_never": false,
-        "combo_range": 70,
+        "combo_never": true,
+        "combo_range": 0,
         "combo_rate": 7,
         "combo_rate_msec": 8000,
         "frame_space": 70,
@@ -1924,7 +1934,7 @@
         "holding_pattern": false,
         "holding_round": false,
         "join_max": 3,
-        "join_possible": true,
+        "join_possible": false,
         "join_visible": false,
         "link_assist_count": 0,
         "link_capable": false,
@@ -1939,13 +1949,19 @@
         "modify_damage_mult": 1,
         "modify_poison_added": 0,
         "modify_poison_mult": 1,
-        "modify_possible": true,
+        "modify_possible": false,
         "modify_range_added": 0,
         "modify_range_mult": 1,
         "modify_rate_added": 0,
         "modify_rate_mult": 1,
+        "modify_up_damage": 0,
+        "modify_up_damage_mult": 0,
         "modify_up_range": 100,
+        "modify_up_range_mult": 0,
+        "modify_up_rate": 0,
+        "modify_up_rate_mult": 0,
         "pre_setup": false,
+        "target_angle_available": false,
         "target_bear_ignore": false,
         "target_box_built": false,
         "target_box_static": true,
@@ -1953,7 +1969,7 @@
         "target_type": "near",
         "target_type_num": 0,
         "turret_cost": 2000,
-        "turret_subtype": "weapon",
+        "turret_subtype": "modifier",
         "turret_type": "RangeUp",
         "upgrade_damage_level": 0,
         "upgrade_range_level": 0,
@@ -1966,7 +1982,7 @@
         "weapon_must_face": true,
         "weapon_poison": 0,
         "weapon_poison_effective": 0,
-        "weapon_range": 0,
+        "weapon_range": 80,
         "weapon_range_effective": 1,
         "weapon_rate": 0,
         "weapon_rate_effective": 1,
@@ -1976,13 +1992,23 @@
       },
       "source": "reference/as2/__Packages/turrets/TurretRangeUp.as",
       "source_lines": {
+        "class": 3,
         "display_name": 7,
         "turret_cost": 5
       },
-      "turret_subtype": "weapon",
+      "turret_subtype": "modifier",
       "turret_type": "RangeUp",
       "upgrade_bullet_chain": [],
-      "upgrades": {},
+      "upgrades": {
+        "range": {
+          "amount": [
+            130
+          ],
+          "cost": [
+            1500
+          ]
+        }
+      },
       "weapon_chain": [
         "Bullet"
       ]
@@ -1995,7 +2021,7 @@
         "weapon_damage": 0,
         "weapon_must_face": true,
         "weapon_poison": 0,
-        "weapon_range": 0,
+        "weapon_range": 80,
         "weapon_rate": 0,
         "weapon_rotate": 270,
         "weapon_type": "Bullet"
@@ -2009,14 +2035,15 @@
       "file": "reference/as2/__Packages/turrets/TurretDamageUp.as",
       "flags": {
         "combo_capable": false,
-        "combo_never": false,
+        "combo_never": true,
         "fusion_capable": false,
         "holding_pattern": false,
-        "join_possible": true,
+        "join_possible": false,
         "link_capable": false,
         "link_offered": false,
         "link_wanted": false,
-        "modify_possible": true,
+        "modify_possible": false,
+        "target_angle_available": false,
         "target_reacquire": false
       },
       "freakout": {
@@ -2034,7 +2061,7 @@
       "game_cost": 5000,
       "id": "DamageUp",
       "is_base_class": false,
-      "line": null,
+      "line": 3,
       "parameters": {
         "active": true,
         "cash_value": 0,
@@ -2046,8 +2073,8 @@
         "combo_holes_set": false,
         "combo_kill_count": 0,
         "combo_mines_set": false,
-        "combo_never": false,
-        "combo_range": 70,
+        "combo_never": true,
+        "combo_range": 0,
         "combo_rate": 7,
         "combo_rate_msec": 8000,
         "frame_space": 70,
@@ -2066,7 +2093,7 @@
         "holding_pattern": false,
         "holding_round": false,
         "join_max": 3,
-        "join_possible": true,
+        "join_possible": false,
         "join_visible": false,
         "link_assist_count": 0,
         "link_capable": false,
@@ -2081,13 +2108,19 @@
         "modify_damage_mult": 1,
         "modify_poison_added": 0,
         "modify_poison_mult": 1,
-        "modify_possible": true,
+        "modify_possible": false,
         "modify_range_added": 0,
         "modify_range_mult": 1,
         "modify_rate_added": 0,
         "modify_rate_mult": 1,
+        "modify_up_damage": 0,
         "modify_up_damage_mult": 0.4,
+        "modify_up_range": 0,
+        "modify_up_range_mult": 0,
+        "modify_up_rate": 0,
+        "modify_up_rate_mult": 0,
         "pre_setup": false,
+        "target_angle_available": false,
         "target_bear_ignore": false,
         "target_box_built": false,
         "target_box_static": true,
@@ -2095,7 +2128,7 @@
         "target_type": "near",
         "target_type_num": 0,
         "turret_cost": 5000,
-        "turret_subtype": "weapon",
+        "turret_subtype": "modifier",
         "turret_type": "DamageUp",
         "upgrade_damage_level": 0,
         "upgrade_range_level": 0,
@@ -2108,7 +2141,7 @@
         "weapon_must_face": true,
         "weapon_poison": 0,
         "weapon_poison_effective": 0,
-        "weapon_range": 0,
+        "weapon_range": 80,
         "weapon_range_effective": 1,
         "weapon_rate": 0,
         "weapon_rate_effective": 1,
@@ -2118,13 +2151,23 @@
       },
       "source": "reference/as2/__Packages/turrets/TurretDamageUp.as",
       "source_lines": {
+        "class": 3,
         "display_name": 7,
         "turret_cost": 5
       },
-      "turret_subtype": "weapon",
+      "turret_subtype": "modifier",
       "turret_type": "DamageUp",
       "upgrade_bullet_chain": [],
-      "upgrades": {},
+      "upgrades": {
+        "range": {
+          "amount": [
+            130
+          ],
+          "cost": [
+            1500
+          ]
+        }
+      },
       "weapon_chain": [
         "Bullet"
       ]
@@ -2137,7 +2180,7 @@
         "weapon_damage": 0,
         "weapon_must_face": true,
         "weapon_poison": 0,
-        "weapon_range": 0,
+        "weapon_range": 80,
         "weapon_rate": 0,
         "weapon_rotate": 270,
         "weapon_type": "Bullet"
@@ -2151,14 +2194,15 @@
       "file": "reference/as2/__Packages/turrets/TurretRateUp.as",
       "flags": {
         "combo_capable": false,
-        "combo_never": false,
+        "combo_never": true,
         "fusion_capable": false,
         "holding_pattern": false,
-        "join_possible": true,
+        "join_possible": false,
         "link_capable": false,
         "link_offered": false,
         "link_wanted": false,
-        "modify_possible": true,
+        "modify_possible": false,
+        "target_angle_available": false,
         "target_reacquire": false
       },
       "freakout": {
@@ -2176,7 +2220,7 @@
       "game_cost": 3000,
       "id": "RateUp",
       "is_base_class": false,
-      "line": null,
+      "line": 3,
       "parameters": {
         "active": true,
         "cash_value": 0,
@@ -2188,8 +2232,8 @@
         "combo_holes_set": false,
         "combo_kill_count": 0,
         "combo_mines_set": false,
-        "combo_never": false,
-        "combo_range": 70,
+        "combo_never": true,
+        "combo_range": 0,
         "combo_rate": 7,
         "combo_rate_msec": 8000,
         "frame_space": 70,
@@ -2208,7 +2252,7 @@
         "holding_pattern": false,
         "holding_round": false,
         "join_max": 3,
-        "join_possible": true,
+        "join_possible": false,
         "join_visible": false,
         "link_assist_count": 0,
         "link_capable": false,
@@ -2223,13 +2267,19 @@
         "modify_damage_mult": 1,
         "modify_poison_added": 0,
         "modify_poison_mult": 1,
-        "modify_possible": true,
+        "modify_possible": false,
         "modify_range_added": 0,
         "modify_range_mult": 1,
         "modify_rate_added": 0,
         "modify_rate_mult": 1,
+        "modify_up_damage": 0,
+        "modify_up_damage_mult": 0,
+        "modify_up_range": 0,
+        "modify_up_range_mult": 0,
+        "modify_up_rate": 0,
         "modify_up_rate_mult": 1.2,
         "pre_setup": false,
+        "target_angle_available": false,
         "target_bear_ignore": false,
         "target_box_built": false,
         "target_box_static": true,
@@ -2237,7 +2287,7 @@
         "target_type": "near",
         "target_type_num": 0,
         "turret_cost": 3000,
-        "turret_subtype": "weapon",
+        "turret_subtype": "modifier",
         "turret_type": "RateUp",
         "upgrade_damage_level": 0,
         "upgrade_range_level": 0,
@@ -2250,7 +2300,7 @@
         "weapon_must_face": true,
         "weapon_poison": 0,
         "weapon_poison_effective": 0,
-        "weapon_range": 0,
+        "weapon_range": 80,
         "weapon_range_effective": 1,
         "weapon_rate": 0,
         "weapon_rate_effective": 1,
@@ -2260,13 +2310,23 @@
       },
       "source": "reference/as2/__Packages/turrets/TurretRateUp.as",
       "source_lines": {
+        "class": 3,
         "display_name": 7,
         "turret_cost": 5
       },
-      "turret_subtype": "weapon",
+      "turret_subtype": "modifier",
       "turret_type": "RateUp",
       "upgrade_bullet_chain": [],
-      "upgrades": {},
+      "upgrades": {
+        "range": {
+          "amount": [
+            130
+          ],
+          "cost": [
+            1500
+          ]
+        }
+      },
       "weapon_chain": [
         "Bullet"
       ]
@@ -2279,7 +2339,7 @@
         "weapon_damage": 0,
         "weapon_must_face": true,
         "weapon_poison": 0,
-        "weapon_range": 0,
+        "weapon_range": 80,
         "weapon_rate": 0,
         "weapon_rotate": 270,
         "weapon_type": "Bullet"
@@ -2293,14 +2353,15 @@
       "file": "reference/as2/__Packages/turrets/TurretRangeUpExchange.as",
       "flags": {
         "combo_capable": false,
-        "combo_never": false,
+        "combo_never": true,
         "fusion_capable": false,
         "holding_pattern": false,
-        "join_possible": true,
+        "join_possible": false,
         "link_capable": false,
         "link_offered": false,
         "link_wanted": false,
-        "modify_possible": true,
+        "modify_possible": false,
+        "target_angle_available": false,
         "target_reacquire": false
       },
       "freakout": {
@@ -2318,7 +2379,7 @@
       "game_cost": 1000,
       "id": "RangeUpExchange",
       "is_base_class": false,
-      "line": null,
+      "line": 3,
       "parameters": {
         "active": true,
         "cash_value": 0,
@@ -2330,8 +2391,8 @@
         "combo_holes_set": false,
         "combo_kill_count": 0,
         "combo_mines_set": false,
-        "combo_never": false,
-        "combo_range": 70,
+        "combo_never": true,
+        "combo_range": 0,
         "combo_rate": 7,
         "combo_rate_msec": 8000,
         "frame_space": 70,
@@ -2350,7 +2411,7 @@
         "holding_pattern": false,
         "holding_round": false,
         "join_max": 3,
-        "join_possible": true,
+        "join_possible": false,
         "join_visible": false,
         "link_assist_count": 0,
         "link_capable": false,
@@ -2365,14 +2426,19 @@
         "modify_damage_mult": 1,
         "modify_poison_added": 0,
         "modify_poison_mult": 1,
-        "modify_possible": true,
+        "modify_possible": false,
         "modify_range_added": 0,
         "modify_range_mult": 1,
         "modify_rate_added": 0,
         "modify_rate_mult": 1,
+        "modify_up_damage": 0,
+        "modify_up_damage_mult": 0,
         "modify_up_range": 100,
+        "modify_up_range_mult": 0,
+        "modify_up_rate": 0,
         "modify_up_rate_mult": -0.25,
         "pre_setup": false,
+        "target_angle_available": false,
         "target_bear_ignore": false,
         "target_box_built": false,
         "target_box_static": true,
@@ -2380,7 +2446,7 @@
         "target_type": "near",
         "target_type_num": 0,
         "turret_cost": 1000,
-        "turret_subtype": "weapon",
+        "turret_subtype": "modifier",
         "turret_type": "RangeUpExchange",
         "upgrade_damage_level": 0,
         "upgrade_range_level": 0,
@@ -2393,7 +2459,7 @@
         "weapon_must_face": true,
         "weapon_poison": 0,
         "weapon_poison_effective": 0,
-        "weapon_range": 0,
+        "weapon_range": 80,
         "weapon_range_effective": 1,
         "weapon_rate": 0,
         "weapon_rate_effective": 1,
@@ -2403,13 +2469,23 @@
       },
       "source": "reference/as2/__Packages/turrets/TurretRangeUpExchange.as",
       "source_lines": {
+        "class": 3,
         "display_name": 7,
         "turret_cost": 5
       },
-      "turret_subtype": "weapon",
+      "turret_subtype": "modifier",
       "turret_type": "RangeUpExchange",
       "upgrade_bullet_chain": [],
-      "upgrades": {},
+      "upgrades": {
+        "range": {
+          "amount": [
+            130
+          ],
+          "cost": [
+            1500
+          ]
+        }
+      },
       "weapon_chain": [
         "Bullet"
       ]
@@ -2422,7 +2498,7 @@
         "weapon_damage": 0,
         "weapon_must_face": true,
         "weapon_poison": 0,
-        "weapon_range": 0,
+        "weapon_range": 80,
         "weapon_rate": 0,
         "weapon_rotate": 270,
         "weapon_type": "Bullet"
@@ -2436,14 +2512,15 @@
       "file": "reference/as2/__Packages/turrets/TurretRateUpExchange.as",
       "flags": {
         "combo_capable": false,
-        "combo_never": false,
+        "combo_never": true,
         "fusion_capable": false,
         "holding_pattern": false,
-        "join_possible": true,
+        "join_possible": false,
         "link_capable": false,
         "link_offered": false,
         "link_wanted": false,
-        "modify_possible": true,
+        "modify_possible": false,
+        "target_angle_available": false,
         "target_reacquire": false
       },
       "freakout": {
@@ -2461,7 +2538,7 @@
       "game_cost": 1200,
       "id": "RateUpExchange",
       "is_base_class": false,
-      "line": null,
+      "line": 3,
       "parameters": {
         "active": true,
         "cash_value": 0,
@@ -2473,8 +2550,8 @@
         "combo_holes_set": false,
         "combo_kill_count": 0,
         "combo_mines_set": false,
-        "combo_never": false,
-        "combo_range": 70,
+        "combo_never": true,
+        "combo_range": 0,
         "combo_rate": 7,
         "combo_rate_msec": 8000,
         "frame_space": 70,
@@ -2493,7 +2570,7 @@
         "holding_pattern": false,
         "holding_round": false,
         "join_max": 3,
-        "join_possible": true,
+        "join_possible": false,
         "join_visible": false,
         "link_assist_count": 0,
         "link_capable": false,
@@ -2508,15 +2585,19 @@
         "modify_damage_mult": 1,
         "modify_poison_added": 0,
         "modify_poison_mult": 1,
-        "modify_possible": true,
+        "modify_possible": false,
         "modify_range_added": 0,
         "modify_range_mult": 1,
         "modify_rate_added": 0,
         "modify_rate_mult": 1,
+        "modify_up_damage": 0,
         "modify_up_damage_mult": -0.4,
+        "modify_up_range": 0,
         "modify_up_range_mult": -0.1,
+        "modify_up_rate": 0,
         "modify_up_rate_mult": 0.6,
         "pre_setup": false,
+        "target_angle_available": false,
         "target_bear_ignore": false,
         "target_box_built": false,
         "target_box_static": true,
@@ -2524,7 +2605,7 @@
         "target_type": "near",
         "target_type_num": 0,
         "turret_cost": 1200,
-        "turret_subtype": "weapon",
+        "turret_subtype": "modifier",
         "turret_type": "RateUpExchange",
         "upgrade_damage_level": 0,
         "upgrade_range_level": 0,
@@ -2537,7 +2618,7 @@
         "weapon_must_face": true,
         "weapon_poison": 0,
         "weapon_poison_effective": 0,
-        "weapon_range": 0,
+        "weapon_range": 80,
         "weapon_range_effective": 1,
         "weapon_rate": 0,
         "weapon_rate_effective": 1,
@@ -2547,13 +2628,23 @@
       },
       "source": "reference/as2/__Packages/turrets/TurretRateUpExchange.as",
       "source_lines": {
+        "class": 3,
         "display_name": 7,
         "turret_cost": 5
       },
-      "turret_subtype": "weapon",
+      "turret_subtype": "modifier",
       "turret_type": "RateUpExchange",
       "upgrade_bullet_chain": [],
-      "upgrades": {},
+      "upgrades": {
+        "range": {
+          "amount": [
+            130
+          ],
+          "cost": [
+            1500
+          ]
+        }
+      },
       "weapon_chain": [
         "Bullet"
       ]
@@ -2566,7 +2657,7 @@
         "weapon_damage": 0,
         "weapon_must_face": true,
         "weapon_poison": 0,
-        "weapon_range": 0,
+        "weapon_range": 80,
         "weapon_rate": 0,
         "weapon_rotate": 270,
         "weapon_type": "Bullet"
@@ -2580,14 +2671,15 @@
       "file": "reference/as2/__Packages/turrets/TurretDamageUpBig.as",
       "flags": {
         "combo_capable": false,
-        "combo_never": false,
+        "combo_never": true,
         "fusion_capable": false,
         "holding_pattern": false,
-        "join_possible": true,
+        "join_possible": false,
         "link_capable": false,
         "link_offered": false,
         "link_wanted": false,
-        "modify_possible": true,
+        "modify_possible": false,
+        "target_angle_available": false,
         "target_reacquire": false
       },
       "freakout": {
@@ -2605,7 +2697,7 @@
       "game_cost": 8500,
       "id": "DamageUpBig",
       "is_base_class": false,
-      "line": null,
+      "line": 3,
       "parameters": {
         "active": true,
         "cash_value": 0,
@@ -2617,8 +2709,8 @@
         "combo_holes_set": false,
         "combo_kill_count": 0,
         "combo_mines_set": false,
-        "combo_never": false,
-        "combo_range": 70,
+        "combo_never": true,
+        "combo_range": 0,
         "combo_rate": 7,
         "combo_rate_msec": 8000,
         "frame_space": 70,
@@ -2637,7 +2729,7 @@
         "holding_pattern": false,
         "holding_round": false,
         "join_max": 3,
-        "join_possible": true,
+        "join_possible": false,
         "join_visible": false,
         "link_assist_count": 0,
         "link_capable": false,
@@ -2652,13 +2744,19 @@
         "modify_damage_mult": 1,
         "modify_poison_added": 0,
         "modify_poison_mult": 1,
-        "modify_possible": true,
+        "modify_possible": false,
         "modify_range_added": 0,
         "modify_range_mult": 1,
         "modify_rate_added": 0,
         "modify_rate_mult": 1,
+        "modify_up_damage": 0,
         "modify_up_damage_mult": 1,
+        "modify_up_range": 0,
+        "modify_up_range_mult": 0,
+        "modify_up_rate": 0,
+        "modify_up_rate_mult": 0,
         "pre_setup": false,
+        "target_angle_available": false,
         "target_bear_ignore": false,
         "target_box_built": false,
         "target_box_static": true,
@@ -2666,7 +2764,7 @@
         "target_type": "near",
         "target_type_num": 0,
         "turret_cost": 85000,
-        "turret_subtype": "weapon",
+        "turret_subtype": "modifier",
         "turret_type": "DamageUpBig",
         "upgrade_damage_level": 0,
         "upgrade_range_level": 0,
@@ -2679,7 +2777,7 @@
         "weapon_must_face": true,
         "weapon_poison": 0,
         "weapon_poison_effective": 0,
-        "weapon_range": 0,
+        "weapon_range": 80,
         "weapon_range_effective": 1,
         "weapon_rate": 0,
         "weapon_rate_effective": 1,
@@ -2689,13 +2787,23 @@
       },
       "source": "reference/as2/__Packages/turrets/TurretDamageUpBig.as",
       "source_lines": {
+        "class": 3,
         "display_name": 7,
         "turret_cost": 5
       },
-      "turret_subtype": "weapon",
+      "turret_subtype": "modifier",
       "turret_type": "DamageUpBig",
       "upgrade_bullet_chain": [],
-      "upgrades": {},
+      "upgrades": {
+        "range": {
+          "amount": [
+            130
+          ],
+          "cost": [
+            1500
+          ]
+        }
+      },
       "weapon_chain": [
         "Bullet"
       ]
@@ -2708,7 +2816,7 @@
         "weapon_damage": 0,
         "weapon_must_face": true,
         "weapon_poison": 0,
-        "weapon_range": 0,
+        "weapon_range": 80,
         "weapon_rate": 0,
         "weapon_rotate": 270,
         "weapon_type": "Bullet"
@@ -2722,14 +2830,15 @@
       "file": "reference/as2/__Packages/turrets/TurretDamageUpBigExchange.as",
       "flags": {
         "combo_capable": false,
-        "combo_never": false,
+        "combo_never": true,
         "fusion_capable": false,
         "holding_pattern": false,
-        "join_possible": true,
+        "join_possible": false,
         "link_capable": false,
         "link_offered": false,
         "link_wanted": false,
-        "modify_possible": true,
+        "modify_possible": false,
+        "target_angle_available": false,
         "target_reacquire": false
       },
       "freakout": {
@@ -2747,7 +2856,7 @@
       "game_cost": 3500,
       "id": "DamageUpBigExchange",
       "is_base_class": false,
-      "line": null,
+      "line": 3,
       "parameters": {
         "active": true,
         "cash_value": 0,
@@ -2759,8 +2868,8 @@
         "combo_holes_set": false,
         "combo_kill_count": 0,
         "combo_mines_set": false,
-        "combo_never": false,
-        "combo_range": 70,
+        "combo_never": true,
+        "combo_range": 0,
         "combo_rate": 7,
         "combo_rate_msec": 8000,
         "frame_space": 70,
@@ -2779,7 +2888,7 @@
         "holding_pattern": false,
         "holding_round": false,
         "join_max": 3,
-        "join_possible": true,
+        "join_possible": false,
         "join_visible": false,
         "link_assist_count": 0,
         "link_capable": false,
@@ -2794,15 +2903,19 @@
         "modify_damage_mult": 1,
         "modify_poison_added": 0,
         "modify_poison_mult": 1,
-        "modify_possible": true,
+        "modify_possible": false,
         "modify_range_added": 0,
         "modify_range_mult": 1,
         "modify_rate_added": 0,
         "modify_rate_mult": 1,
+        "modify_up_damage": 0,
         "modify_up_damage_mult": 1,
+        "modify_up_range": 0,
         "modify_up_range_mult": -0.3,
+        "modify_up_rate": 0,
         "modify_up_rate_mult": -0.3,
         "pre_setup": false,
+        "target_angle_available": false,
         "target_bear_ignore": false,
         "target_box_built": false,
         "target_box_static": true,
@@ -2810,7 +2923,7 @@
         "target_type": "near",
         "target_type_num": 0,
         "turret_cost": 3500,
-        "turret_subtype": "weapon",
+        "turret_subtype": "modifier",
         "turret_type": "DamageUpBigExchange",
         "upgrade_damage_level": 0,
         "upgrade_range_level": 0,
@@ -2823,7 +2936,7 @@
         "weapon_must_face": true,
         "weapon_poison": 0,
         "weapon_poison_effective": 0,
-        "weapon_range": 0,
+        "weapon_range": 80,
         "weapon_range_effective": 1,
         "weapon_rate": 0,
         "weapon_rate_effective": 1,
@@ -2833,13 +2946,23 @@
       },
       "source": "reference/as2/__Packages/turrets/TurretDamageUpBigExchange.as",
       "source_lines": {
+        "class": 3,
         "display_name": 7,
         "turret_cost": 5
       },
-      "turret_subtype": "weapon",
+      "turret_subtype": "modifier",
       "turret_type": "DamageUpBigExchange",
       "upgrade_bullet_chain": [],
-      "upgrades": {},
+      "upgrades": {
+        "range": {
+          "amount": [
+            130
+          ],
+          "cost": [
+            1500
+          ]
+        }
+      },
       "weapon_chain": [
         "Bullet"
       ]
@@ -2891,7 +3014,7 @@
       "game_cost": null,
       "id": "Generic",
       "is_base_class": true,
-      "line": null,
+      "line": 3,
       "parameters": {
         "active": true,
         "cash_value": 0,
@@ -2973,6 +3096,7 @@
       },
       "source": "reference/as2/__Packages/turrets/Turret.as",
       "source_lines": {
+        "class": 3,
         "display_name": 73,
         "weapon_damage": 565
       },
@@ -3032,7 +3156,7 @@
       "game_cost": null,
       "id": "Modify",
       "is_base_class": false,
-      "line": null,
+      "line": 3,
       "parameters": {
         "active": true,
         "cash_value": 0,
@@ -3121,6 +3245,7 @@
       },
       "source": "reference/as2/__Packages/turrets/TurretModify.as",
       "source_lines": {
+        "class": 3,
         "display_name": 13
       },
       "turret_subtype": "modifier",

@@ -3,8 +3,10 @@ extends Control
 ## Весь UI строится кодом; сцена HUD.tscn — только корневой Control.
 
 const UITheme = preload("res://scripts/ui/ui_theme.gd")
+const TurretInfoScene := preload("res://scenes/ui/TurretInfo.tscn")
 
 signal turret_selected(id: String)
+signal turret_info_closed
 signal pause_toggled
 signal speed_toggled
 signal restart_requested
@@ -14,6 +16,8 @@ var _controller: Node = null
 var _built := false
 var _selected_turret := ""
 var _map_name := ""
+var _turret_info = null
+var _info_turret = null
 
 var _map_label: Label
 var _cash_label: Label
@@ -63,6 +67,38 @@ func refresh() -> void:
 	_speed_button.text = _format_speed(GameClock.speed)
 	_pause_button.text = "Resume" if GameClock.paused else "Pause"
 
+	refresh_turret_info()
+
+
+## Панель выбранной турели. Инстанцируется один раз в _build_ui().
+func show_turret_info(turret: Node) -> void:
+	if not _built or _turret_info == null:
+		return
+	if not is_instance_valid(turret):
+		hide_turret_info()
+		return
+	_info_turret = turret
+	_turret_info.show_turret(turret)
+
+
+func hide_turret_info() -> void:
+	_info_turret = null
+	if _turret_info != null:
+		_turret_info.hide_info()
+
+
+func refresh_turret_info() -> void:
+	if _turret_info == null:
+		return
+	if _info_turret != null and is_instance_valid(_info_turret):
+		_turret_info.refresh()
+	else:
+		_turret_info.hide_info()
+
+
+func has_turret_info() -> bool:
+	return _turret_info != null and _turret_info.has_turret()
+
 
 func set_selected_turret(id: String) -> void:
 	_selected_turret = id
@@ -74,6 +110,7 @@ func set_selected_turret(id: String) -> void:
 func show_result(victory: bool) -> void:
 	if not _built:
 		return
+	hide_turret_info()
 	_result_title.text = "VICTORY" if victory else "GAME OVER"
 	_result_title.add_theme_color_override("font_color", UITheme.ACCENT if victory else UITheme.DANGER)
 	_result_stats.text = "Kills: %d\nWave: %d\nCash: $%d" % [
@@ -97,7 +134,29 @@ func _build_ui() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_top_bar()
 	_build_bottom_bar()
+	_build_turret_info()
 	_build_result_overlay()
+
+
+## Панель живёт под оверлеем результата: он перекрывает её при победе/поражении.
+func _build_turret_info() -> void:
+	_turret_info = TurretInfoScene.instantiate()
+	_turret_info.name = "TurretInfo"
+	add_child(_turret_info)
+	_turret_info.setup(_resolve_world())
+	if _turret_info.has_signal("closed"):
+		_turret_info.closed.connect(_on_turret_info_closed)
+
+
+## HUD получает controller (Game) или напрямую GameWorld (тесты).
+func _resolve_world():
+	if _controller == null:
+		return null
+	if _controller.has_method("sell_turret"):
+		return _controller
+	if "world" in _controller:
+		return _controller.get("world")
+	return null
 
 
 func _build_top_bar() -> void:
@@ -286,6 +345,13 @@ func _format_speed(value: float) -> String:
 func _on_turret_pressed(id: String) -> void:
 	set_selected_turret(id)
 	turret_selected.emit(id)
+
+
+## Панель закрыта сама (крестик/Esc/продажа) — сообщаем Game, чтобы снять
+## подсветку радиуса у турели.
+func _on_turret_info_closed() -> void:
+	_info_turret = null
+	turret_info_closed.emit()
 
 
 func _style_turret_buttons() -> void:

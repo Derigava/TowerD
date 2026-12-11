@@ -54,6 +54,8 @@ func _exit_tree() -> void:
 func _connect_hud() -> void:
 	if not hud.turret_selected.is_connected(_on_turret_selected):
 		hud.turret_selected.connect(_on_turret_selected)
+	if not hud.turret_info_closed.is_connected(_on_turret_info_closed):
+		hud.turret_info_closed.connect(_on_turret_info_closed)
 	if not hud.pause_toggled.is_connected(_on_pause_toggled):
 		hud.pause_toggled.connect(_on_pause_toggled)
 	if not hud.speed_toggled.is_connected(_on_speed_toggled):
@@ -77,6 +79,42 @@ func _select_default_turret() -> void:
 func _on_turret_selected(id: String) -> void:
 	_selected_turret = id
 	hud.set_selected_turret(id)
+
+
+## Панель закрылась сама (крестик/продажа) — снимаем подсветку радиуса.
+func _on_turret_info_closed() -> void:
+	if world != null and world.has_method("clear_selection"):
+		world.clear_selection()
+
+
+## Выбор/снятие выбранной (уже построенной) турели и панели инфо.
+func _select_placed_turret(turret) -> void:
+	if world == null or not world.has_method("select_turret"):
+		return
+	world.select_turret(turret)
+	hud.show_turret_info(turret)
+
+
+func _clear_placed_turret() -> void:
+	hud.hide_turret_info()
+	if world != null and world.has_method("clear_selection"):
+		world.clear_selection()
+
+
+## Ближайшая турель в радиусе клика (18 px, как радиус хитбокса башни).
+func _find_turret_at(position: Vector2):
+	if world == null or not ("turrets" in world):
+		return null
+	var best = null
+	var best_distance := 18.0 * 18.0
+	for turret in world.turrets:
+		if not is_instance_valid(turret):
+			continue
+		var distance: float = turret.global_position.distance_squared_to(position)
+		if distance <= best_distance:
+			best_distance = distance
+			best = turret
+	return best
 
 
 func _on_pause_toggled() -> void:
@@ -112,7 +150,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if key == KEY_ESCAPE:
-			if _selected_turret != "":
+			# Esc сначала закрывает панель/снимает выбор, и только потом пауза.
+			if hud.has_turret_info() or _selected_turret != "":
+				_clear_placed_turret()
 				_selected_turret = ""
 				hud.set_selected_turret("")
 			else:
@@ -134,14 +174,24 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		var mouse := event as InputEventMouseButton
 		if mouse.button_index == MOUSE_BUTTON_RIGHT:
+			_clear_placed_turret()
 			_selected_turret = ""
 			hud.set_selected_turret("")
 			get_viewport().set_input_as_handled()
 			return
 		if mouse.button_index == MOUSE_BUTTON_LEFT:
+			var world_position := get_global_mouse_position()
+			# Приоритет: клик по существующей турели -> панель инфо/апгрейды.
+			var clicked = _find_turret_at(world_position)
+			if clicked != null:
+				_select_placed_turret(clicked)
+				get_viewport().set_input_as_handled()
+				return
+
+			# Клик по пустому полю снимает выбор с построенной турели.
+			_clear_placed_turret()
 			if _selected_turret == "":
 				return
-			var world_position := get_global_mouse_position()
 			if world.build_turret(_selected_turret, world_position):
 				hud.refresh()
 			get_viewport().set_input_as_handled()

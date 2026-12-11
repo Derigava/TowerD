@@ -37,6 +37,8 @@ func setup(params: Dictionary) -> void:
 		GameClock.tick.connect(_on_tick)
 	if not GameState.match_finished.is_connected(_on_match_finished):
 		GameState.match_finished.connect(_on_match_finished)
+	if GameState.has_signal("turrets_changed") and not GameState.turrets_changed.is_connected(_on_turrets_changed):
+		GameState.turrets_changed.connect(_on_turrets_changed)
 
 	_select_default_turret()
 	hud.refresh()
@@ -47,6 +49,8 @@ func _exit_tree() -> void:
 		GameClock.tick.disconnect(_on_tick)
 	if GameState.match_finished.is_connected(_on_match_finished):
 		GameState.match_finished.disconnect(_on_match_finished)
+	if GameState.has_signal("turrets_changed") and GameState.turrets_changed.is_connected(_on_turrets_changed):
+		GameState.turrets_changed.disconnect(_on_turrets_changed)
 	GameState.running = false
 	GameClock.reset()
 
@@ -71,9 +75,16 @@ func _on_tick(dt: float) -> void:
 
 
 func _select_default_turret() -> void:
-	var buildable := DataRegistry.buildable_turrets()
+	var buildable := GameState.available_turrets() if GameState.has_method("available_turrets") else DataRegistry.buildable_turrets()
 	_selected_turret = buildable[0] if not buildable.is_empty() else ""
 	hud.set_selected_turret(_selected_turret)
+
+
+func _on_turrets_changed() -> void:
+	if _selected_turret == "" or not GameState.is_turret_available(_selected_turret):
+		var buildable := GameState.available_turrets()
+		_selected_turret = buildable[0] if not buildable.is_empty() else ""
+		hud.set_selected_turret(_selected_turret)
 
 
 func _on_turret_selected(id: String) -> void:
@@ -165,7 +176,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if key >= KEY_1 and key <= KEY_9:
 			var index := key - KEY_1
-			var buildable := DataRegistry.buildable_turrets()
+			var buildable := GameState.available_turrets()
 			if index < buildable.size():
 				_on_turret_selected(buildable[index])
 				get_viewport().set_input_as_handled()

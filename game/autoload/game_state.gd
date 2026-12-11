@@ -5,7 +5,16 @@ signal cash_changed(value: int)
 signal lives_changed(value: int)
 signal wave_changed(value: int)
 signal kills_changed(value: int)
+signal turrets_changed
 signal match_finished(victory: bool)
+
+## Порядок турелей в магазине (как turrets_cost в GameManager.as).
+const TURRET_ORDER: Array[String] = [
+	"Blue", "Green", "Red", "Yellow",
+	"RangeUp", "DamageUp", "RateUpExchange", "RangeUpExchange",
+	"RateUp", "DamageUpBig", "DamageUpBigExchange",
+	"Targeter", "Sniper", "Fusion", "Railgun", "Combonly",
+]
 
 var mode := "normal"          # normal / challenge / sandbox / tutorial / mapping
 var difficulty := "easy"
@@ -29,6 +38,8 @@ var turret_count := 0
 var game_over := false
 var victory := false
 var running := false
+## Доступные турели текущего матча (id -> bool), как turrets_available в AS2.
+var turrets_available: Dictionary = {}
 
 
 func start_match(params: Dictionary) -> void:
@@ -53,6 +64,7 @@ func start_match(params: Dictionary) -> void:
 	game_over = false
 	victory = false
 	running = true
+	_init_turrets()
 	_emit_all()
 
 
@@ -61,6 +73,64 @@ func _emit_all() -> void:
 	lives_changed.emit(lives)
 	wave_changed.emit(wave)
 	kills_changed.emit(total_kills)
+	turrets_changed.emit()
+
+
+## turrets_available по умолчанию + разблокировки режима (Debug/Sandbox).
+func _init_turrets() -> void:
+	turrets_available.clear()
+	var defaults: Dictionary = DataRegistry.turrets_available_default()
+	for id in TURRET_ORDER:
+		turrets_available[id] = bool(defaults.get(id, false))
+
+	match mode:
+		"debug", "sandbox2":
+			for id in TURRET_ORDER:
+				turrets_available[id] = true
+		"sandbox":
+			# Sandbox в оригинале открывает модификаторы и Targeter,
+			# но не Sniper/Fusion/Railgun/Combonly (они в sandbox2).
+			for id in TURRET_ORDER:
+				turrets_available[id] = id not in ["Sniper", "Fusion", "Railgun", "Combonly"]
+
+
+## Доступные для постройки турели в порядке магазина.
+func available_turrets() -> Array[String]:
+	var defs: Dictionary = DataRegistry.turret_defs()
+	var out: Array[String] = []
+	for id in TURRET_ORDER:
+		if bool(turrets_available.get(id, false)) and defs.has(id):
+			out.append(id)
+	# На случай турелей вне фиксированного порядка (моды/кастом).
+	for id in defs.keys():
+		if bool(turrets_available.get(String(id), false)) and not out.has(String(id)):
+			out.append(String(id))
+	return out
+
+
+func is_turret_available(id: String) -> bool:
+	return bool(turrets_available.get(id, false))
+
+
+## Разблокировка по количеству убийств (turrets_unlock_by_kills в AS2).
+func _check_turret_unlocks() -> void:
+	var table: Dictionary = DataRegistry.turrets_unlock_by_kills()
+	if table.is_empty():
+		return
+	var entry: Variant = table.get(str(total_kills), table.get(total_kills, null))
+	if typeof(entry) != TYPE_ARRAY:
+		return
+	var unlocked: Array[String] = []
+	for id in entry:
+		var turret_id := String(id)
+		if not bool(turrets_available.get(turret_id, false)):
+			turrets_available[turret_id] = true
+			unlocked.append(turret_id)
+	if unlocked.is_empty():
+		return
+	turrets_changed.emit()
+	for turret_id in unlocked:
+		Events.toast_requested.emit("Turret unlocked: %s" % turret_id)
 
 
 func add_cash(amount: int) -> void:
@@ -94,6 +164,7 @@ func register_kill(bounty: int) -> void:
 	total_kills += 1
 	add_cash(bounty)
 	kills_changed.emit(total_kills)
+	_check_turret_unlocks()
 	if kill_target > 0 and total_kills >= kill_target:
 		finish_match(true)
 

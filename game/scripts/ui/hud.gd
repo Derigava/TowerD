@@ -28,6 +28,7 @@ var _speed_button: Button
 var _pause_button: Button
 
 var _turret_buttons: Dictionary = {}
+var _turret_row: HBoxContainer = null
 
 var _result_overlay: Control
 var _result_title: Label
@@ -230,17 +231,30 @@ func _build_bottom_bar() -> void:
 	row.add_theme_constant_override("separation", 6)
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
 	bar.add_child(row)
+	_turret_row = row
+	_populate_turret_row()
 
-	for id in DataRegistry.buildable_turrets():
-		var definition := DataRegistry.get_turret(id)
+
+## Пересобирает кнопки магазина из доступных турелей (учёт разблокировок).
+func _populate_turret_row() -> void:
+	if _turret_row == null:
+		return
+	for child in _turret_row.get_children():
+		child.queue_free()
+	_turret_buttons.clear()
+
+	var ids: Array = GameState.available_turrets() if GameState.has_method("available_turrets") else DataRegistry.buildable_turrets()
+	for id in ids:
+		var turret_id := String(id)
+		var definition := DataRegistry.get_turret(turret_id)
 		var button := Button.new()
-		button.name = "Turret_%s" % id
+		button.name = "Turret_%s" % turret_id
 		button.text = "%s (%d)" % [
-			String(definition.get("display_name", id)),
+			String(definition.get("display_name", turret_id)),
 			int(definition.get("cost", 0)),
 		]
 		button.tooltip_text = "%s — $%d" % [
-			String(definition.get("display_name", id)),
+			String(definition.get("display_name", turret_id)),
 			int(definition.get("cost", 0)),
 		]
 		button.custom_minimum_size = Vector2(84.0, 36.0)
@@ -248,25 +262,27 @@ func _build_bottom_bar() -> void:
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		button.focus_mode = Control.FOCUS_ALL
 		button.add_theme_font_size_override("font_size", 12)
-		button.set_meta("turret_id", id)
+		button.set_meta("turret_id", turret_id)
 		UITheme.style_button(button)
-		button.pressed.connect(_on_turret_pressed.bind(id))
-		row.add_child(button)
-		_turret_buttons[id] = button
+		button.pressed.connect(_on_turret_pressed.bind(turret_id))
+		_turret_row.add_child(button)
+		_turret_buttons[turret_id] = button
 
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(spacer)
+	_turret_row.add_child(spacer)
 
 	var hint := UITheme.make_label(
-		"Esc: cancel • Space: pause • 1-4: select turret",
+		"Esc: cancel • Space: pause • 1-9: select turret",
 		10,
 		UITheme.MUTED
 	)
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(hint)
+	_turret_row.add_child(hint)
+
+	_style_turret_buttons()
 
 
 func _build_result_overlay() -> void:
@@ -383,6 +399,13 @@ func _connect_game_signals() -> void:
 		GameClock.paused_changed.connect(_on_paused_changed)
 	if not GameClock.speed_changed.is_connected(_on_speed_changed):
 		GameClock.speed_changed.connect(_on_speed_changed)
+	if GameState.has_signal("turrets_changed") and not GameState.turrets_changed.is_connected(_on_turrets_changed):
+		GameState.turrets_changed.connect(_on_turrets_changed)
+
+
+func _on_turrets_changed() -> void:
+	_populate_turret_row()
+	refresh()
 
 
 ## Симметрично setup(): снимаем подписки с автолоадов до освобождения HUD,
@@ -400,6 +423,8 @@ func _exit_tree() -> void:
 		GameClock.paused_changed.disconnect(_on_paused_changed)
 	if GameClock.speed_changed.is_connected(_on_speed_changed):
 		GameClock.speed_changed.disconnect(_on_speed_changed)
+	if GameState.has_signal("turrets_changed") and GameState.turrets_changed.is_connected(_on_turrets_changed):
+		GameState.turrets_changed.disconnect(_on_turrets_changed)
 
 
 func _on_int_state_changed(_value: int) -> void:

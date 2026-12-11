@@ -321,6 +321,9 @@ func can_place(position: Vector2) -> bool:
 
 
 func build_turret(id: String, position: Vector2) -> bool:
+	if GameState.has_method("is_turret_available") and not GameState.is_turret_available(id):
+		Events.toast_requested.emit("Turret is locked")
+		return false
 	var def: Dictionary = DataRegistry.get_turret(id)
 	if def.is_empty():
 		return false

@@ -126,6 +126,28 @@ func turret_defs() -> Dictionary:
 	return out
 
 
+## turrets_available из GameManager.as (по умолчанию открыты 4 базовые).
+func turrets_available_default() -> Dictionary:
+	var gm: Dictionary = constants.get("game_manager", {}) if typeof(constants.get("game_manager")) == TYPE_DICTIONARY else {}
+	var value: Variant = gm.get("turrets_available_default", {})
+	if typeof(value) == TYPE_DICTIONARY:
+		return value
+	return {"Blue": true, "Green": true, "Red": true, "Yellow": true}
+
+
+## turrets_unlock_by_kills: { "300": ["RangeUp"], ... }.
+func turrets_unlock_by_kills() -> Dictionary:
+	var gm: Dictionary = constants.get("game_manager", {}) if typeof(constants.get("game_manager")) == TYPE_DICTIONARY else {}
+	var value: Variant = gm.get("turrets_unlock_by_kills", {})
+	return value if typeof(value) == TYPE_DICTIONARY else {}
+
+
+func turret_costs() -> Dictionary:
+	var gm: Dictionary = constants.get("game_manager", {}) if typeof(constants.get("game_manager")) == TYPE_DICTIONARY else {}
+	var value: Variant = gm.get("turret_costs", {})
+	return value if typeof(value) == TYPE_DICTIONARY else {}
+
+
 func get_turret(id: String) -> Dictionary:
 	var defs := turret_defs()
 	var raw: Variant = defs.get(id, FALLBACK_TURRETS.get(id, {}))

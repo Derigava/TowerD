@@ -4,28 +4,30 @@
 
 > Оригинальный SWF и восстановленные из него ассеты не публикуются: репозиторий содержит только код, данные и инструменты. Сборка игры требует наличия `Onslaught2.1_playr.swf` в корне.
 
+## Что уже работает
+
+- Кампания на 13 картах (12 + туториал), выбор сложности, челленджи, sandbox/sandbox2, туториал.
+- Турели: Cannon/Laser/Rocket/Tazer, Sniper, Railgun, модификаторы (Damage/Range/Rate + exchange), апгрейды, продажа 70%, разблокировки по убийствам.
+- Враги Attacker0–8 с анимациями, волны и скейлинг по сложности, экономика, жизни, победа/поражение.
+- Композитные визуалы турелей (база/тело/ноги/вращающийся ствол), спрайты снарядов/врагов/базы.
+- HUD: верхняя панель, скроллящийся магазин, панель турели с апгрейдами и продажей, пауза, результат.
+- Редактор карт: waypoints/base, сохранение/загрузка/удаление, Play Test; кастомные карты играются.
+- Сохранения и настройки в `user://save.json`, звук на шинах Master/SFX/UI.
+- В работе: комбо/join/слияние, система модов, пауза-меню.
+
 ## Быстрый старт
 
 Требования: Godot 4.8, Python 3, Java (для FFDec), ImageMagick (`magick`) и `ffmpeg` для сборки ассетов.
 
 ```bash
-# 1. Восстановить исходник и ассеты из SWF (FFDec 26.6)
-./tools/decompile.sh
-
-# 2. Извлечь игровые данные в JSON
-python3 tools/extract_data.py
-
-# 3. Скопировать данные в Godot-проект
-./tools/sync_data.sh
-
-# 4. Собрать ассеты для Godot (PNG-кадры, OGG, шрифты)
-./tools/build_assets.py
-
-# 5. Запустить игру
-./tools/run.sh
+./tools/decompile.sh          # 1. восстановить AS2 и ассеты из SWF (FFDec 26.6)
+python3 tools/extract_data.py # 2. извлечь игровые данные в JSON
+./tools/sync_data.sh          # 3. скопировать данные в Godot-проект
+./tools/build_assets.py       # 4. собрать PNG-кадры, OGG, шрифты
+./tools/run.sh                # 5. запустить игру
 ```
 
-Альтернатива: открыть `game/project.godot` в Godot 4.8. Godot автоматически скачивается в `tools/.cache/godot` скриптом `tools/godot.sh` (или задайте `GODOT=/path/to/godot`).
+Альтернатива: открыть `game/project.godot` в Godot 4.8. Godot скачивается в `tools/.cache/godot` скриптом `tools/godot.sh` (или задайте `GODOT=/path/to/godot`).
 
 ## Проверка
 
@@ -33,13 +35,12 @@ python3 tools/extract_data.py
 ./tools/test.sh
 ```
 
-Скрипт делает импорт проекта и прогоняет тестовые сцены: `game/tests/Smoke.tscn`, `game/tests/TestCombat.tscn`, `game/tests/TestGameFlow.tscn` и другие `Test*.tscn`.
+Импорт проекта + прогон всех `Test*.tscn` и `Smoke.tscn`: бой, апгрейды, оружие, комбо/модификаторы, карты, редактор, сохранения, звук, UI. Сейчас — 15+ сцен, 500+ проверок, всё зелёное.
 
 Отдельный запуск:
 
 ```bash
 tools/godot.sh --headless --path game res://tests/TestCombat.tscn
-tools/godot.sh --headless --path game res://tests/Smoke.tscn
 ```
 
 ## Структура
@@ -48,22 +49,22 @@ tools/godot.sh --headless --path game res://tests/Smoke.tscn
 tools/            декомпиляция, извлечение данных, сборка ассетов, запуск и тесты
 reference/        восстановленный референс (AS2, ассеты, спека) — не коммитится
 game/             Godot-проект
-  autoload/       DataRegistry, Events, SaveGame, GameState, Audio, GameClock
+  autoload/       DataRegistry, Events, SaveGame, GameState, Audio, GameClock (+ Mods)
   data/           извлечённые JSON (турели, враги, карты, челленджи, моды)
-  scenes/         Main, экраны, Game, HUD
-  scripts/        core (road, wave director), entities, world, ui, visual
+  scenes/         Main, экраны, Game, HUD, визуалы
+  scripts/        core, entities, world, weapons, editor, visual, ui
   tests/          headless-тесты
-docs/             GameSpec, архитектура, план, управление, разработка, статус
+docs/             GameSpec, архитектура, план, комбо, визуалы, аудио, статус
 ```
 
 ## Документация
 
 - [`docs/GameSpec.md`](docs/GameSpec.md) — механики, формулы и числа оригинала.
 - [`docs/architecture/architecture.md`](docs/architecture/architecture.md) — архитектура порта.
-- [`docs/planning/milestones.md`](docs/planning/milestones.md) — план M0–M8 и чек-лист паритета.
-- [`docs/controls.md`](docs/controls.md) — управление.
-- [`docs/development.md`](docs/development.md) — как разрабатывать и добавлять контент.
-- [`docs/status.md`](docs/status.md) — текущий статус.
+- [`docs/planning/milestones.md`](docs/planning/milestones.md) — план M0–M8.
+- [`docs/design/combos.md`](docs/design/combos.md) — комбо/join/слияние.
+- [`docs/controls.md`](docs/controls.md), [`docs/development.md`](docs/development.md), [`docs/status.md`](docs/status.md).
+- [`docs/turret-visuals.md`](docs/turret-visuals.md), [`docs/audio.md`](docs/audio.md), [`docs/assets-pipeline.md`](docs/assets-pipeline.md).
 
 ## Лицензия и права
 

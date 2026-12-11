@@ -49,12 +49,10 @@ func _ready() -> void:
 	var on_tick := func(_dt: float): ticks[0] += 1
 	GameClock.tick.connect(on_tick)
 	GameClock.set_paused(true)
-	await get_tree().process_frame
-	await get_tree().process_frame
+	GameClock._process(0.1)
 	var ticks_paused: int = int(ticks[0])
 	GameClock.set_paused(false)
-	await get_tree().process_frame
-	await get_tree().process_frame
+	GameClock._process(0.1)
 	_check("no ticks while paused", ticks_paused == 0, str(ticks_paused))
 	_check("ticks resume after unpause", ticks[0] > 0, str(ticks[0]))
 

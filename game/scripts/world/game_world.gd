@@ -9,6 +9,8 @@ const TurretScript := preload("res://scripts/entities/turret.gd")
 const ProjectileScript := preload("res://scripts/entities/projectile.gd")
 const BeamEffectScript := preload("res://scripts/weapons/beam_effect.gd")
 const WeaponFactoryScript := preload("res://scripts/weapons/weapon_factory.gd")
+const ComboBlastScript := preload("res://scripts/weapons/combo/combo_blast.gd")
+const ComboBlackHoleScript := preload("res://scripts/weapons/combo/combo_blackhole.gd")
 
 const MAP_RECT := Rect2(8.0, 8.0, 704.0, 464.0)
 const MIN_ROAD_DISTANCE := 20.0
@@ -304,6 +306,61 @@ func spawn_beam(from: Vector2, to: Vector2, color: Color, duration: float = 0.12
 	var beam := BeamEffectScript.new()
 	_effect_layer.add_child(beam)
 	beam.setup(from, to, color, duration, width)
+
+
+# ------------------------------------------------------------------ combos ---
+
+## Урон всем живым врагам в радиусе (для AoE/комбо).
+func damage_enemies_in_radius(position: Vector2, radius: float, damage: float) -> int:
+	var hit := 0
+	for enemy in enemies:
+		if not is_instance_valid(enemy) or not enemy.alive:
+			continue
+		if position.distance_to(enemy.global_position) <= radius:
+			enemy.take_damage(damage)
+			hit += 1
+	return hit
+
+
+## AoE-комбо: урон один раз + визуальный взрыв.
+func spawn_combo_blast(position: Vector2, radius: float, damage: float, kind: String = "") -> Node:
+	damage_enemies_in_radius(position, radius, damage)
+	var blast := ComboBlastScript.new()
+	_effect_layer.add_child(blast)
+	blast.setup(position, radius, kind)
+	effects.append(blast)
+	return blast
+
+
+func spawn_combo_blackhole(position: Vector2, radius: float, duration: float, damage: float) -> Node:
+	var hole := ComboBlackHoleScript.new()
+	_effect_layer.add_child(hole)
+	hole.setup(self, position, radius, duration, damage)
+	effects.append(hole)
+	return hole
+
+
+## Запуск комбо Combonly. Числа — из combo_defaults.
+func fire_combo(type: String, origin: Vector2, target) -> Node:
+	var data: Dictionary = DataRegistry.combo_defs().get(type, {})
+	var target_position := origin
+	if target != null and is_instance_valid(target):
+		target_position = target.global_position
+	var blast_damage := float(data.get("blast_damage", data.get("bullet_damage", 0.0)))
+	var kind := type
+
+	if type == "blackhole":
+		var radius := float(data.get("blackhole_radius", 120.0))
+		var duration := float(data.get("blackhole_duration", 3000.0)) / 1000.0
+		return spawn_combo_blackhole(target_position, radius, duration, 0.0)
+
+	if type == "shockwave":
+		return spawn_combo_blast(origin, 100.0, blast_damage, kind)
+
+	if type.begins_with("landmine") or type.begins_with("big_") and type.contains("landmine"):
+		return spawn_combo_blast(target_position, 70.0, blast_damage, kind)
+
+	return spawn_combo_blast(target_position, 70.0, blast_damage, kind)
 
 
 func can_place(position: Vector2) -> bool:

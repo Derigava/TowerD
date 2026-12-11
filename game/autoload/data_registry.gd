@@ -176,15 +176,18 @@ func _normalize_turret(id: String, raw: Dictionary) -> Dictionary:
 	if typeof(out.get("parameters")) == TYPE_DICTIONARY:
 		params = out["parameters"]
 
-	out["display_name"] = String(out.get("display_name", out.get("name", id)))
+	out["display_name"] = _str_or(out.get("display_name", out.get("name")), id)
 	out["cost"] = int(out.get("game_cost", out.get("cost", out.get("class_cost", base.get("cost", 0)))))
 	out["damage"] = float(base.get("weapon_damage", out.get("weapon_damage", params.get("weapon_damage", 0.0))))
 	out["range"] = float(base.get("weapon_range", out.get("weapon_range", params.get("weapon_range", 0.0))))
 	out["rate"] = float(base.get("weapon_rate", out.get("weapon_rate", params.get("weapon_rate", 60.0))))
-	out["weapon_type"] = String(base.get("weapon_type", out.get("weapon_type", "Bullet")))
-	out["target_type"] = String(base.get("target_type", params.get("target_type", "near")))
-	out["turret_subtype"] = String(out.get("turret_subtype", params.get("turret_subtype", "weapon")))
-	out["turret_type"] = String(out.get("turret_type", params.get("turret_type", id)))
+	var weapon_type: Variant = base.get("weapon_type", null)
+	if weapon_type == null:
+		weapon_type = out.get("weapon_type", null)
+	out["weapon_type"] = _str_or(weapon_type, "Bullet")
+	out["target_type"] = _str_or(base.get("target_type", params.get("target_type")), "near")
+	out["turret_subtype"] = _str_or(out.get("turret_subtype", params.get("turret_subtype")), "weapon")
+	out["turret_type"] = _str_or(out.get("turret_type", params.get("turret_type")), id)
 
 	if typeof(out.get("upgrades")) != TYPE_DICTIONARY:
 		out["upgrades"] = {}
@@ -314,6 +317,12 @@ func _number(value: Variant, fallback: float) -> float:
 	return fallback
 
 
+func _str_or(value: Variant, fallback: String) -> String:
+	if value == null:
+		return fallback
+	return String(value)
+
+
 func _integer(value: Variant, fallback: int) -> int:
 	if typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT:
 		return int(value)
@@ -322,7 +331,15 @@ func _integer(value: Variant, fallback: int) -> int:
 	return fallback
 
 
+## Стартовые деньги: сначала активный мод (M7), затем constants/enemies.
 func starting_cash(difficulty: String) -> int:
+	var base := _starting_cash_base(difficulty)
+	if Mods.is_active():
+		return Mods.starting_cash(difficulty, base)
+	return base
+
+
+func _starting_cash_base(difficulty: String) -> int:
 	var gm: Dictionary = constants.get("game_manager", {}) if typeof(constants.get("game_manager")) == TYPE_DICTIONARY else {}
 	var levels: Variant = gm.get("starting_cash_levels", constants.get("starting_cash_levels", constants.get("starting_cash", null)))
 	if typeof(levels) == TYPE_DICTIONARY and levels.has(difficulty):
@@ -338,13 +355,29 @@ func starting_cash(difficulty: String) -> int:
 			return 30
 
 
+## Жизни: мод (если в mods.json появится player_lives), затем constants.
 func player_lives() -> int:
+	var base := _player_lives_base()
+	if Mods.is_active():
+		return Mods.player_lives(base)
+	return base
+
+
+func _player_lives_base() -> int:
 	var gm: Dictionary = constants.get("game_manager", {}) if typeof(constants.get("game_manager")) == TYPE_DICTIONARY else {}
 	return _integer(gm.get("player_lives", constants.get("player_lives")), 10)
 
 
+## Скорость атакующих для сложности: мод, затем enemies.difficulty, затем constants.
 func difficulty_speed(difficulty: String = "") -> float:
 	var key := difficulty if difficulty != "" else "easy"
+	var base := _difficulty_speed_base(key)
+	if Mods.is_active():
+		return Mods.difficulty_speed(key, base)
+	return base
+
+
+func _difficulty_speed_base(key: String) -> float:
 	var diff: Variant = enemies.get("difficulty", null)
 	if typeof(diff) == TYPE_DICTIONARY and typeof(diff.get(key)) == TYPE_DICTIONARY:
 		return _number(diff[key].get("speed"), 60.0)
@@ -352,7 +385,17 @@ func difficulty_speed(difficulty: String = "") -> float:
 	return _number(gm.get("attacker_speed"), 60.0)
 
 
+## Таблица роста HP по волнам (wave -> rate): мод, затем enemies.
+## Если у мода есть оверрайд для сложности — он заменяет таблицу целиком.
 func enemy_scaling(difficulty: String) -> Dictionary:
+	if Mods.is_active():
+		var table: Dictionary = Mods.hp_rate_table(difficulty)
+		if not table.is_empty():
+			return table
+	return _enemy_scaling_base(difficulty)
+
+
+func _enemy_scaling_base(difficulty: String) -> Dictionary:
 	var diff: Variant = enemies.get("difficulty", null)
 	if typeof(diff) == TYPE_DICTIONARY and typeof(diff.get(difficulty)) == TYPE_DICTIONARY:
 		var data: Dictionary = diff[difficulty]
@@ -383,11 +426,43 @@ func challenge_list(include_debug: bool = false) -> Array:
 	return out
 
 
+## Энергия (HP) юнита на старте: мод, затем enemies.wave_generation.
+func attacker_energy() -> float:
+	var base := _attacker_energy_base()
+	if Mods.is_active():
+		return Mods.attacker_energy(base)
+	return base
+
+
+func _attacker_energy_base() -> float:
+	var value: Variant = wave_generation().get("attacker_energy", null)
+	if value == null:
+		var gm: Dictionary = constants.get("game_manager", {}) if typeof(constants.get("game_manager")) == TYPE_DICTIONARY else {}
+		value = gm.get("attacker_energy", 10)
+	return _number(value, 10.0)
+
+
+## Размер волны: мод, затем enemies.wave_generation.
 func wave_size() -> int:
-	return _integer(enemies.get("wave_generation", {}).get("wave_size", 10), 10)
+	var base := _wave_size_base()
+	if Mods.is_active():
+		return Mods.wave_size(base)
+	return base
+
+
+func _wave_size_base() -> int:
+	return _integer(wave_generation().get("wave_size", 10), 10)
 
 
 ## Интервал между врагами в секундах (AS2 хранит миллисекунды).
+## Сначала мод, затем constants.game_manager.
 func attacker_spacing() -> float:
+	var base_ms := _attacker_spacing_ms_base()
+	if Mods.is_active():
+		return float(Mods.attacker_spacing_ms(int(base_ms))) / 1000.0
+	return base_ms / 1000.0
+
+
+func _attacker_spacing_ms_base() -> float:
 	var gm: Dictionary = constants.get("game_manager", {}) if typeof(constants.get("game_manager")) == TYPE_DICTIONARY else {}
-	return _number(gm.get("attacker_spacing"), 700.0) / 1000.0
+	return _number(gm.get("attacker_spacing"), 700.0)

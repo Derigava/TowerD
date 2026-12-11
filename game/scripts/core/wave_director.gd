@@ -39,13 +39,24 @@ func setup(p_world: Node, p_difficulty: String, p_config: Dictionary = {}) -> vo
 	_config = p_config.duplicate(true) if typeof(p_config) == TYPE_DICTIONARY else {}
 
 	var registry := get_node_or_null("/root/DataRegistry")
-	var default_size := DataRegistry.wave_size() if registry != null else 10
+	# Дефолты берём из DataRegistry (он уже учитывает активный мод M7);
+	# конфиг челленджа/мира по-прежнему перекрывает их выше.
+	var default_size := 10
+	var default_hp := 10.0
+	var default_spacing := 0.7
+	var default_speed := _default_speed(p_difficulty)
+	if registry != null:
+		default_size = DataRegistry.wave_size()
+		default_hp = DataRegistry.attacker_energy()
+		default_spacing = DataRegistry.attacker_spacing()
+		default_speed = DataRegistry.difficulty_speed(p_difficulty)
+
 	wave_size = int(_config.get("wave_size", default_size))
-	spawn_interval = float(_config.get("spawn_interval", 0.7))
+	spawn_interval = float(_config.get("spawn_interval", default_spacing))
 	interwave_delay = float(_config.get("interwave", 3.0))
-	wave_hp = float(_config.get("hp", _config.get("energy", 10.0)))
+	wave_hp = float(_config.get("hp", _config.get("energy", default_hp)))
 	wave_bounty = int(_config.get("bounty", 1))
-	wave_speed = float(_config.get("speed", _default_speed(p_difficulty)))
+	wave_speed = float(_config.get("speed", default_speed))
 	if registry != null and registry.has_method("enemy_scaling"):
 		_scaling = registry.enemy_scaling(p_difficulty)
 	else:

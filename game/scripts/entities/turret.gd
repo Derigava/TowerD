@@ -67,6 +67,27 @@ var _mod_rate_mult := 0.0
 ## Turret.as: modifyStat отсекает множитель снизу на 0.2.
 const MODIFIER_MULT_MIN := 0.2
 
+## Join (TurretTargeter/TurretJoiner): до 3 турелей в небольшом радиусе.
+@export var join_range := 70.0
+@export var join_max := 3
+## Combonly (TurretCombonly): скан цветов и перезарядка комбо.
+@export var combo_scan_interval := 0.2
+var combo_range := 70.0
+## Результат последнего comboScan: Blue/Green/Red/Yellow -> количество.
+var combo_counts: Dictionary = {"Blue": 0, "Green": 0, "Red": 0, "Yellow": 0}
+## Выбранный тип комбо ("none", если набора нет).
+var combo_type := "none"
+## Локальные часы комбо в секундах (не GameClock: тесты симулируют вручную).
+var combo_next := 0.0
+
+## Связи Targeter -> турели. joined_by — обратная ссылка у связанной турели.
+var joined: Array[Turret] = []
+var joined_by: Turret = null
+
+var _combo_clock := 0.0
+var _combo_scan_timer := 0.0
+var _combo_rate_msec := 8000
+
 
 func setup(p_def: Dictionary, p_world: Node) -> void:
 	def = p_def.duplicate(true) if typeof(p_def) == TYPE_DICTIONARY else {}
@@ -83,6 +104,20 @@ func setup(p_def: Dictionary, p_world: Node) -> void:
 	_barrel_color = _base_color.lightened(0.45)
 	_modifier_sources.clear()
 	_modifier_targets.clear()
+
+	var params := _parameters()
+	join_max = int(params.get("join_max", join_max))
+	combo_range = float(params.get("combo_range", combo_range))
+	_combo_rate_msec = int(params.get("combo_rate_msec", _combo_rate_msec))
+	joined.clear()
+	joined_by = null
+	combo_type = "none"
+	combo_counts = {"Blue": 0, "Green": 0, "Red": 0, "Yellow": 0}
+	_combo_clock = 0.0
+	combo_next = 0.0
+	# Первый simulate сразу сканирует цвета, не дожидаясь 200 мс.
+	_combo_scan_timer = combo_scan_interval
+
 	_recompute_modifiers()
 	_apply_composite()
 	_sync_weapon()
@@ -134,6 +169,223 @@ func get_effective_rate() -> float:
 ## true для аурных башен (DamageUp/RangeUp/RateUp и их Exchange-версий).
 func is_modifier() -> bool:
 	return String(def.get("turret_subtype", "")) == "modifier"
+
+
+func _parameters() -> Dictionary:
+	var params: Variant = def.get("parameters", {})
+	return params if typeof(params) == TYPE_DICTIONARY else {}
+
+
+func _turret_type() -> String:
+	return String(def.get("turret_type", def.get("id", "")))
+
+
+func is_targeter() -> bool:
+	return _turret_type() == "Targeter"
+
+
+func is_combonly() -> bool:
+	return _turret_type() == "Combonly"
+
+
+## flags.join_possible; для базовых турелей без flags считаем join доступным.
+func is_join_possible() -> bool:
+	var flags: Variant = def.get("flags", {})
+	if typeof(flags) == TYPE_DICTIONARY and (flags as Dictionary).has("join_possible"):
+		return bool((flags as Dictionary).get("join_possible", false))
+	return not is_modifier() and not is_targeter()
+
+
+## --- Join (TurretTargeter / TurretJoiner) --------------------------------
+
+## Пересобрать список связанных турелей Targeter'а (до join_max).
+func _update_joins() -> void:
+	if _world == null:
+		_release_joined()
+		return
+	var all_turrets: Variant = _world.get("turrets")
+	if typeof(all_turrets) != TYPE_ARRAY:
+		_release_joined()
+		return
+
+	var candidates: Array[Turret] = []
+	for node in all_turrets:
+		if node == self or not is_instance_valid(node) or not (node is Turret):
+			continue
+		var other := node as Turret
+		if other.is_modifier() or other.is_targeter():
+			continue
+		if not other.is_join_possible():
+			continue
+		if global_position.distance_to(other.global_position) > join_range:
+			continue
+		# Одна турель может быть связана только с одним Targeter.
+		if other.joined_by != null and other.joined_by != self and is_instance_valid(other.joined_by):
+			continue
+		candidates.append(other)
+
+	# Сначала сохраняем уже установленные связи, затем добираем ближайших.
+	var new_joined: Array[Turret] = []
+	for old in joined:
+		if is_instance_valid(old) and candidates.has(old) and new_joined.size() < join_max:
+			new_joined.append(old)
+	var rest: Array[Turret] = []
+	for other in candidates:
+		if not new_joined.has(other):
+			rest.append(other)
+	rest.sort_custom(func(a: Turret, b: Turret) -> bool:
+		return global_position.distance_squared_to(a.global_position) \
+			< global_position.distance_squared_to(b.global_position))
+
+	for other in rest:
+		if new_joined.size() >= join_max:
+			break
+		new_joined.append(other)
+
+	# Отпускаем тех, кто вышел из радиуса или не влез в лимит.
+	for old in joined:
+		if is_instance_valid(old) and not new_joined.has(old) and old.joined_by == self:
+			old.joined_by = null
+	joined = new_joined
+	for other in joined:
+		other.joined_by = self
+	queue_redraw()
+
+
+func _release_joined() -> void:
+	for other in joined:
+		if is_instance_valid(other) and other.joined_by == self:
+			other.joined_by = null
+	joined.clear()
+	queue_redraw()
+
+
+func _remove_join(other: Turret) -> void:
+	joined.erase(other)
+	if is_instance_valid(other) and other.joined_by == self:
+		other.joined_by = null
+	queue_redraw()
+
+
+func _detach_from_leader() -> void:
+	if joined_by != null and is_instance_valid(joined_by):
+		joined_by._remove_join(self)
+	joined_by = null
+
+
+## --- Combonly (TurretCombonly) -------------------------------------------
+
+## Скан цветов базовых турелей в combo_range и выбор комбо по таблице.
+func _scan_combos() -> void:
+	var counts := {"Blue": 0, "Green": 0, "Red": 0, "Yellow": 0}
+	if _world != null:
+		var all_turrets: Variant = _world.get("turrets")
+		if typeof(all_turrets) == TYPE_ARRAY:
+			for node in all_turrets:
+				if node == self or not is_instance_valid(node) or not (node is Turret):
+					continue
+				var other := node as Turret
+				if other.is_modifier() or other.is_targeter():
+					continue
+				var colour := other._turret_type()
+				if not counts.has(colour):
+					continue
+				if global_position.distance_to(other.global_position) <= combo_range:
+					counts[colour] = int(counts[colour]) + 1
+	combo_counts = counts
+	combo_type = _choose_combo(counts)
+
+
+## Приоритетная таблица первого этапа. Порядок важен: более специфичные
+## наборы проверяются раньше общих (clusterbomb/landmine).
+## Отклонение от списка задачи: red+2blue и 2red+blue неразличимы по составу;
+## принята AS2-семантика 2 red + 1 blue -> big_clusterbomb, поэтому
+## 2 blue + 1 red -> clusterbomb (как в docs/design/combos.md и тестах).
+func _choose_combo(counts: Dictionary) -> String:
+	var blue := int(counts.get("Blue", 0))
+	var green := int(counts.get("Green", 0))
+	var red := int(counts.get("Red", 0))
+	var yellow := int(counts.get("Yellow", 0))
+
+	if red >= 2 and blue >= 2:
+		return "big_cluster_landmine"
+	if red >= 2 and yellow >= 1 and blue >= 1:
+		return "napalm"
+	if yellow >= 1 and blue >= 2 and red >= 1:
+		return "shockwave"
+	if red >= 1 and green >= 1 and blue >= 1:
+		return "laser_clusterbomb"
+	if red >= 1 and yellow >= 1 and blue >= 1:
+		return "tazer_bfg"
+	if red >= 2 and blue >= 1:
+		return "big_clusterbomb"
+	if yellow >= 3 and green >= 1:
+		return "blackhole"
+	if red >= 1 and blue >= 1:
+		return "clusterbomb"
+	if green >= 1 and red >= 1:
+		return "laser_rocket"
+	if yellow >= 1 and red >= 1:
+		return "tazer_rocket"
+	if blue >= 2:
+		return "landmine"
+	return "none"
+
+
+func _combo_recharge_seconds() -> float:
+	var entries: Dictionary = DataRegistry.combo_defs()
+	var data: Variant = entries.get(combo_type, {})
+	if typeof(data) == TYPE_DICTIONARY:
+		return maxf(float((data as Dictionary).get("recharge", _combo_rate_msec)) / 1000.0, 0.0)
+	return maxf(float(_combo_rate_msec) / 1000.0, 0.0)
+
+
+func _simulate_targeter(dt: float) -> void:
+	if _world != null and _world.has_method("find_target"):
+		target = _world.find_target(global_position, get_effective_range(), target)
+	else:
+		target = null
+	_update_joins()
+	if target != null and is_instance_valid(target) and target.alive:
+		angle = (target.global_position - global_position).angle()
+		if _composite != null:
+			_composite.set_aim(angle)
+		else:
+			rotation = angle
+	else:
+		target = null
+	queue_redraw()
+	if dt <= 0.0:
+		return
+
+
+func _simulate_combonly(dt: float) -> void:
+	_combo_clock += maxf(dt, 0.0)
+	_combo_scan_timer += maxf(dt, 0.0)
+	if _combo_scan_timer >= combo_scan_interval:
+		_combo_scan_timer = 0.0
+		_scan_combos()
+
+	if _world != null and _world.has_method("find_target"):
+		target = _world.find_target(global_position, get_effective_range(), target)
+	else:
+		target = null
+
+	if target != null and is_instance_valid(target) and target.alive:
+		angle = (target.global_position - global_position).angle()
+		if _composite != null:
+			_composite.set_aim(angle)
+		else:
+			rotation = angle
+	else:
+		target = null
+		return
+
+	if combo_type == "none" or _combo_clock < combo_next:
+		return
+	combo_next = _combo_clock + _combo_recharge_seconds()
+	if _world != null and _world.has_method("fire_combo"):
+		_world.fire_combo(combo_type, global_position, target)
 
 
 ## Может ли эта турель принимать ауру (flags.modify_possible в AS2).
@@ -263,10 +515,16 @@ func _release_modifier_targets() -> void:
 ## Вызывается GameWorld при продаже/удалении (до queue_free).
 func on_removed() -> void:
 	_release_modifier_targets()
+	if is_targeter():
+		_release_joined()
+	_detach_from_leader()
 
 
 func _exit_tree() -> void:
 	_release_modifier_targets()
+	if is_targeter():
+		_release_joined()
+	_detach_from_leader()
 
 
 ## Интервал между выстрелами в секундах: AS2 weapon_rate_msec = 1000 / (rate / 60).
@@ -430,12 +688,28 @@ func simulate(dt: float) -> void:
 		_simulate_modifier()
 		return
 
+	# Targeter не стреляет: назначает цель и связи, Combonly запускает комбо.
+	if is_targeter():
+		_simulate_targeter(dt)
+		return
+	if is_combonly():
+		_simulate_combonly(dt)
+		return
+
 	cooldown -= dt
 
 	if _world == null or not _world.has_method("find_target"):
 		return
 
 	target = _world.find_target(global_position, get_effective_range(), target)
+
+	# Связанная турель использует цель Targeter'а, если своей цели нет
+	# (find_target уже отбрасывает цель вне радиуса).
+	if target == null and joined_by != null and is_instance_valid(joined_by) \
+			and joined_by.is_targeter():
+		var shared = joined_by.target
+		if shared != null and is_instance_valid(shared) and shared.alive:
+			target = shared
 
 	if target != null and is_instance_valid(target) and target.alive:
 		angle = (target.global_position - global_position).angle()
@@ -482,6 +756,13 @@ func _draw() -> void:
 			var fill := Color(_base_color.r, _base_color.g, _base_color.b, 0.15)
 			draw_circle(Vector2.ZERO, range, fill)
 			draw_arc(Vector2.ZERO, range, 0.0, TAU, 64, Color(_base_color.r, _base_color.g, _base_color.b, 0.55), 1.5, true)
+
+	# Targeter: линии к связанным турелям (TurretTargeter.joinShow).
+	if is_targeter():
+		for other in joined:
+			if is_instance_valid(other):
+				draw_line(Vector2.ZERO, to_local(other.global_position),
+					Color("#ffb020"), 2.0, true)
 
 	if _composite != null:
 		# Индикатор уровней: три точки (damage/range/rate).

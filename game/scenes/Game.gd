@@ -3,6 +3,7 @@ extends Node2D
 
 @onready var world = $World
 @onready var hud = $UI/HUD
+@onready var pause_menu = $PauseLayer/PauseMenu
 
 var _params: Dictionary = {}
 var _selected_turret := ""
@@ -12,6 +13,7 @@ var _initialized := false
 func _ready() -> void:
 	# Позволяет открыть сцену напрямую (headless/отладка) без Main.
 	call_deferred("_fallback_setup")
+	_connect_pause_menu()
 
 
 func _fallback_setup() -> void:
@@ -39,6 +41,8 @@ func setup(params: Dictionary) -> void:
 		GameState.match_finished.connect(_on_match_finished)
 	if GameState.has_signal("turrets_changed") and not GameState.turrets_changed.is_connected(_on_turrets_changed):
 		GameState.turrets_changed.connect(_on_turrets_changed)
+	if not GameClock.paused_changed.is_connected(_on_clock_paused_changed):
+		GameClock.paused_changed.connect(_on_clock_paused_changed)
 
 	_select_default_turret()
 	hud.refresh()
@@ -51,6 +55,8 @@ func _exit_tree() -> void:
 		GameState.match_finished.disconnect(_on_match_finished)
 	if GameState.has_signal("turrets_changed") and GameState.turrets_changed.is_connected(_on_turrets_changed):
 		GameState.turrets_changed.disconnect(_on_turrets_changed)
+	if GameClock.paused_changed.is_connected(_on_clock_paused_changed):
+		GameClock.paused_changed.disconnect(_on_clock_paused_changed)
 	GameState.running = false
 	GameClock.reset()
 
@@ -68,6 +74,17 @@ func _connect_hud() -> void:
 		hud.restart_requested.connect(_on_restart_requested)
 	if not hud.menu_requested.is_connected(_on_menu_requested):
 		hud.menu_requested.connect(_on_menu_requested)
+
+
+func _connect_pause_menu() -> void:
+	if pause_menu == null:
+		return
+	if not pause_menu.resume_requested.is_connected(_on_pause_resume_requested):
+		pause_menu.resume_requested.connect(_on_pause_resume_requested)
+	if not pause_menu.restart_requested.is_connected(_on_pause_restart_requested):
+		pause_menu.restart_requested.connect(_on_pause_restart_requested)
+	if not pause_menu.menu_requested.is_connected(_on_pause_menu_requested):
+		pause_menu.menu_requested.connect(_on_pause_menu_requested)
 
 
 func _on_tick(dt: float) -> void:
@@ -128,6 +145,57 @@ func _find_turret_at(position: Vector2):
 	return best
 
 
+## ------------------------------------------------------------- pause menu ---
+
+func is_pause_open() -> bool:
+	return pause_menu != null and pause_menu.is_open()
+
+
+## Открыть меню паузы: скрыть панель турели, снять фокус, остановить симуляцию.
+func open_pause() -> void:
+	if GameState.game_over or not GameState.running:
+		return
+	# Панель турели несовместима с модальным меню — закрываем её (и подсветку).
+	_clear_placed_turret()
+	get_viewport().gui_release_focus()
+	GameClock.set_paused(true)
+	pause_menu.open()
+	hud.refresh()
+
+
+## Закрыть меню и снять логическую паузу.
+func close_pause() -> void:
+	if pause_menu != null:
+		pause_menu.close()
+	GameClock.set_paused(false)
+	hud.refresh()
+
+
+func _on_pause_resume_requested() -> void:
+	close_pause()
+
+
+func _on_pause_restart_requested() -> void:
+	if pause_menu != null:
+		pause_menu.close()
+	GameClock.set_paused(false)
+	Events.screen_requested.emit("game", _params.duplicate(true))
+
+
+func _on_pause_menu_requested() -> void:
+	if pause_menu != null:
+		pause_menu.close()
+	GameClock.set_paused(false)
+	Events.screen_requested.emit("menu", {})
+
+
+## Внешняя пауза (HUD/GameClock) должна закрывать меню, чтобы состояние не
+## разъезжалось: меню открыто ⇔ симуляция на паузе.
+func _on_clock_paused_changed(paused: bool) -> void:
+	if not paused and pause_menu != null and pause_menu.is_open():
+		pause_menu.close()
+
+
 func _on_pause_toggled() -> void:
 	GameClock.toggle_pause()
 	hud.refresh()
@@ -147,6 +215,8 @@ func _on_menu_requested() -> void:
 
 
 func _on_match_finished(victory: bool) -> void:
+	if pause_menu != null:
+		pause_menu.close()
 	GameClock.set_paused(true)
 	hud.show_result(victory)
 
@@ -156,18 +226,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key := (event as InputEventKey).keycode
-		if key == KEY_SPACE:
-			_on_pause_toggled()
+		if key == KEY_ESCAPE:
+			_handle_escape()
 			get_viewport().set_input_as_handled()
 			return
-		if key == KEY_ESCAPE:
-			# Esc сначала закрывает панель/снимает выбор, и только потом пауза.
-			if hud.has_turret_info() or _selected_turret != "":
-				_clear_placed_turret()
-				_selected_turret = ""
-				hud.set_selected_turret("")
-			else:
-				_on_pause_toggled()
+		if is_pause_open():
+			# Меню модально: пока оно открыто, игровые клавиши не работают.
+			# Space возвращает в матч только с главной страницы (на странице
+			# настроек он принадлежит сфокусированному контролу).
+			if key == KEY_SPACE and not pause_menu.is_on_settings_page():
+				close_pause()
+				get_viewport().set_input_as_handled()
+			return
+		if key == KEY_SPACE:
+			_on_pause_toggled()
 			get_viewport().set_input_as_handled()
 			return
 		if key == KEY_F:
@@ -183,6 +255,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 	if event is InputEventMouseButton and event.pressed:
+		# Пока пауза открыта, затемнение (STOP) съедает клики раньше нас;
+		# страховка на случай нестандартного mouse_filter.
+		if is_pause_open():
+			return
 		var mouse := event as InputEventMouseButton
 		if mouse.button_index == MOUSE_BUTTON_RIGHT:
 			_clear_placed_turret()
@@ -206,3 +282,21 @@ func _unhandled_input(event: InputEvent) -> void:
 			if world.build_turret(_selected_turret, world_position):
 				hud.refresh()
 			get_viewport().set_input_as_handled()
+
+
+## Esc: страница настроек -> назад; панель турели -> закрыть; пауза -> Resume;
+## иначе открыть меню паузы.
+func _handle_escape() -> void:
+	if is_pause_open():
+		if pause_menu.is_on_settings_page():
+			pause_menu.back_to_pause()
+		else:
+			close_pause()
+		return
+	if hud.has_turret_info():
+		_clear_placed_turret()
+		return
+	if GameClock.paused:
+		close_pause()
+		return
+	open_pause()

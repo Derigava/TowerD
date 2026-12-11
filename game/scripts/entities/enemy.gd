@@ -9,6 +9,8 @@ signal died(enemy)
 signal reached_base(enemy)
 
 var alive := true
+## Удерживается комбо (чёрная дыра): путь не двигает юнита, пока эффект активен.
+var held := false
 ## Пройденное расстояние в пикселях (для таргетинга "first").
 var progress := 0.0
 
@@ -90,6 +92,8 @@ func _build_lengths() -> void:
 ## Движение по маршруту. progress — пройденные пиксели.
 func simulate(dt: float) -> void:
 	if not alive:
+		return
+	if held:
 		return
 	if _points.is_empty():
 		_reach_base()

@@ -66,6 +66,10 @@ func _initialize() -> void:
 	cfg.save(path)
 	var store := Journal.new(path)
 	check(store.combos.size()==3 and store.combos.has("TC") and store.combos.has("FIY") and store.combos.has("YI"),"migrate and deduplicate")
+	store.unlock("BB")
+	var saved := ConfigFile.new()
+	check(saved.load(path)==OK and "FD" in saved.get_value("journal","combos",[]),"retired entries preserved on disk")
+	check(Journal.new(path).combos.size()==4,"legacy codes stay hidden after save")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	var road := [Vector2i(0,1),Vector2i(1,1),Vector2i(2,1)]
 	var a := Vector2(1.2,0.5)

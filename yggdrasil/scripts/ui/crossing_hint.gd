@@ -7,7 +7,8 @@ static func draw(h) -> void:
 	var id: String = h._drag_type if h._drag_on else (h._build_type if ghost else h.sim.towers.get(cell,{}).get("id",""))
 	if not Crossing.PARTNER.has(id): return
 	if ghost and (not h._in_board(cell) or not h.sim.buildable(cell)): return
-	var gate := Crossing.preview(h.sim,cell,id)
+	var gate := Crossing.preview(h.sim,cell,id,true)
+	if gate.is_empty(): gate = Crossing.preview(h.sim,cell,id)
 	if gate.is_empty(): return
 	var a: Vector2 = h._w2s(gate.from)
 	var b: Vector2 = h._w2s(gate.to)

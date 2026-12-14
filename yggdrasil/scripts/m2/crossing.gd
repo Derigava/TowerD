@@ -4,6 +4,8 @@ const Geo := preload("res://scripts/m2/placement.gd")
 const SPAN := 2.65
 const PAIRS := {"BB":"Поперечная растяжка","TT":"Захват с двух сторон","GF":"Огненная черта"}
 const PARTNER := {"turret":"turret","tentacles":"tentacles","laser":"fire","fire":"laser"}
+const CODE := {"turret":"BB","tentacles":"TT","laser":"GF","fire":"GF"}
+const REACH := {"BB":0.26,"TT":1.05,"GF":0.34}
 const EPS := 0.0001
 
 static func cut(routes: Array,a: Vector2,b: Vector2) -> Dictionary:
@@ -59,7 +61,7 @@ static func preview(s,c: Vector2i,id: String,ready := false) -> Dictionary:
 		var gate := between(s,c,other)
 		if gate.is_empty(): continue
 		gate.partner = other
-		gate.code = {"turret":"BB","tentacles":"TT","laser":"GF","fire":"GF"}[id]
+		gate.code = CODE[id]
 		best = gate
 		distance = d
 	return best
@@ -68,7 +70,7 @@ static func contact(s,a: Dictionary,dt: float) -> void:
 	var gate: Dictionary = a.gate
 	a.p = gate.point
 	# Wait for first contact, but expire before the next group charge.
-	var reach: float = {"BB":0.26,"TT":1.05,"GF":0.34}[a.code]
+	var reach: float = REACH[a.code]
 	for e in s.enemies:
 		var arm: int = e.get("arm",0)
 		if e.hp<=0 or not gate.arms.has(arm): continue
@@ -96,4 +98,3 @@ static func contact(s,a: Dictionary,dt: float) -> void:
 				s.Roles.kindle(s,e)
 				s._damage(e,a.power*0.46)
 				s.volley.flash("flare",gate.point,gate.point,0.25)
-

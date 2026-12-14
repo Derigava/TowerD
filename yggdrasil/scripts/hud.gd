@@ -1,4 +1,11 @@
 extends Control
+const Terrain := preload("res://scripts/ui/terrain_layer.gd")
+const SupplyArt := preload("res://scripts/ui/supply_layer.gd")
+const Shots := preload("res://scripts/ui/shot_layer.gd")
+const Trails := preload("res://scripts/ui/impact_layer.gd")
+const Ghost := preload("res://scripts/ui/placement_layer.gd")
+const WaveBar := preload("res://scripts/ui/wave_bar.gd")
+const Info := preload("res://scripts/ui/enemy_info.gd")
 ## Yggdrasil — HUD (board + controls).
 ##
 ## Contract: extends Control, standalone full-rect. The controller calls
@@ -1728,36 +1735,7 @@ func _chaos_desc(kind: String) -> String:
 
 
 func _enemy_text(e: Dictionary) -> String:
-	var lines: Array[String] = []
-	if e.has("warden"):
-		lines.append(String(e.warden))
-		lines.append("Победа +2 к целостности · Прорыв −4")
-	else:
-		lines.append(_chaos_name(String(e.get("kind", "normal"))))
-	if e.get("merge_count",1)>1:
-		lines.append("В одном теле — %d. Здоровье и награда сложены." % e.merge_count)
-		if e.get("merge_waves",[]).size()>1:
-			var nums := PackedStringArray()
-			for num in e.merge_waves:
-				nums.append(str(num))
-			lines.append("Волны " + ", ".join(nums))
-	var hp: float = float(e.get("hp", 0.0))
-	var mhp: float = maxf(1.0, float(e.get("max_hp", 1.0)))
-	lines.append("Здоровье: %d / %d" % [int(round(hp)), int(round(mhp))])
-	var st: Array[String] = []
-	if float(e.get("poison", 0.0)) > 0.0:
-		st.append("отравление %.1f с" % float(e.get("poison", 0.0)))
-	if float(e.get("slow", 0.0)) > 0.0:
-		st.append("замедление %d%%" % int(round(float(e.get("slow", 0.0)) * 100.0)))
-	if _ok() and sim.has_method("enemy_position"):
-		for tag in _enemy_marks(e):
-			if tag not in ["poison","slow","crown"]:
-				st.append(_statuses.NAMES[_statuses.KINDS.find(tag)].to_lower())
-	elif float(e.get("speed_mult", 1.0)) > 1.001:
-		st.append("ускорение")
-	lines.append("Статусы: " + ("нет" if st.is_empty() else ", ".join(st)))
-	return "\n".join(lines)
-
+	return Info.enemy_text(self, e)
 
 ## Show the info panel for `e`, keeping its live id so statuses stay current.
 func _inspect_enemy(e: Dictionary) -> void:
@@ -3193,146 +3171,10 @@ var _forecast_key := []
 var _forecast_line := ""
 
 func _forecast(flying: bool) -> String:
-	if not sim.has_method("wave_config"):
-		_forecast_detail = sim.wave_preview()
-		return _forecast_detail
-	var n: int = sim.next_wave()
-	var adaptive: bool = sim.has_method("adaptive") and sim.adaptive()
-	var key := [n,sim.map_id,sim.phase,sim.mode,flying,journal.enemies.keys(),_W,sim.memory.pending if adaptive else ""]
-	if key==_forecast_key:
-		return _forecast_line
-	_forecast_key = key
-	_forecast_detail = sim.wave_preview()
-	_forecast_line = _forecast_detail
-	if n<1 or not _forecast_line.begins_with("Волна "):
-		return _forecast_line
-	var cfg: Dictionary = sim.wave_config(n)
-	var traits: Dictionary = cfg.specials.duplicate()
-	if cfg.healers>0:
-		traits["healer"] = cfg.healers
-	var known := PackedStringArray()
-	var hidden := 0
-	for row in CHAOS_TYPES:
-		var id: String = row[0]
-		if not traits.has(id):
-			continue
-		if journal.enemies.has(id):
-			known.append("%s ×%d" % [row[1],traits[id]])
-		else:
-			hidden += traits[id]
-	if hidden>0:
-		known.append("Неизвестные ×%d"%hidden)
-	if not known.is_empty():
-		var caption := "Волна %d · Врагов %d" % [n,cfg.count]
-		if cfg.spike:
-			caption += " · Натиск"
-		var full := caption+" · "+" · ".join(known)
-		_forecast_detail = caption+" · Здоровье %d · Интервал %.2f с"%[roundi(cfg.hp),cfg.interval]
-		for j in range(0,known.size(),3):
-			_forecast_detail += "\n"+" · ".join(known.slice(j,j+3))
-		var free := maxf(100,_W-370)
-		while known.size()>1 and _font_body.get_string_size(full,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x>free:
-			known.resize(known.size()-1)
-			full = caption+" · "+" · ".join(known)+" …"
-		_forecast_line = full
-	if adaptive:
-		var hunt: Dictionary = sim.memory.hunt(n)
-		if not hunt.is_empty():
-			_forecast_line = hunt.name+" · "+_forecast_line
-			_forecast_detail = hunt.name+" · "+Wardens.describe(hunt.profile)+"\n"+_forecast_detail
-		elif not sim.memory.pending.is_empty():
-			_forecast_line = sim.memory.title()+" · "+_forecast_line
-			_forecast_detail = sim.memory.detail()+"\n"+_forecast_detail
-	if flying:
-		_forecast_line = "Далее  ·  "+_forecast_line
-	return _forecast_line
-
+	return WaveBar.forecast(self, flying)
 
 func _update_topbar() -> void:
-	if not _ok():
-		_lbl_mat.text = "МАТЕРИЯ —\nЦЕЛОСТНОСТЬ —"
-		_lbl_int.text = "ЦЕЛОСТНОСТЬ —"
-		_lbl_wave.text = "ВОЛНА —\n—"
-		if _lbl_wave_preview:
-			_lbl_wave_preview.text = "ВОЛНА —"
-		return
-	# Two lines per block: the numbers stay whole at 960×540, where one line of
-	# «МАТЕРИЯ · ЦЕЛОСТНОСТЬ · ВОЛНА · фаза» cannot fit inside the topbar.
-	var integrity_cap := int(sim.integrity_cap()) if sim.has_method("integrity_cap") else int(sim.MAX_INTEGRITY)
-	_lbl_mat.text = "МАТЕРИЯ %d\nЦЕЛОСТНОСТЬ %d/%d" % [int(sim.material), int(sim.integrity), integrity_cap]
-	var phase := String(sim.phase)
-	var phase_ru := _phase_label(phase)
-	var flying: bool = sim.has_method("waves_in_flight") and sim.waves_in_flight()
-	var shown := int(sim.wave) - (1 if flying or phase == "win" or phase == "loss" else 0)
-	var goal := "/%d" % int(_sim_const("CAMPAIGN_WAVES", 50)) if _sim_mode() == "campaign" else ""
-	if expedition_session:
-		goal = "/8"
-	if phase == "active" and not flying:
-		phase_ru = _phase_label("prep")
-	elif phase == "active" and flying:
-		phase_ru = "На пути: %d" % sim.enemies.size()
-	_lbl_wave.text = "ВОЛНА %d%s\n%s" % [maxi(1, shown), goal, phase_ru]
-	var preview := _forecast(flying)
-	if flying and sim.has_method("adaptive") and sim.adaptive():
-		var risk: int = sim.fusion_risk()
-		if risk>=2:
-			preview = "Слияние ×%d · "%risk+preview
-		for foe in sim.enemies:
-			if foe.get("shell",0)>0:
-				preview = "Панцирь ×%d · Убейте свиту, чтобы разрушить панцирь" % foe.merge_count
-				break
-	_btn_wave.tooltip_text = ("" if _mobile else "W · ") + _forecast_detail
-	if _lbl_wave_preview:
-		_lbl_wave_preview.text = preview
-		_lbl_wave_preview.modulate = Color.WHITE
-		if not _warden.is_empty() and flying:
-			var action: String = Wardens.caption(_warden)
-			var hint := "Оковы прервут приём" if not sim.roots_spent else "Оковы потрачены"
-			if sim.roots_left >= _warden.windup:
-				hint = "Приём заблокирован"
-			if _warden.get("interrupted", false) and _warden.windup > 4:
-				hint = "Приём сорван!"
-			_lbl_wave_preview.text = "%s  ·  %d / %d  ·  %s через %.1f с  ·  %s" % [_warden.warden, ceili(_warden.hp), ceili(_warden.max_hp), action, _warden.windup, hint]
-			_lbl_wave_preview.modulate = Color("ffae88") if _warden.windup < Wardens.WARNING else Color("ffe5a3")
-		elif _sim_mode() == "campaign" and sim.has_method("next_wave") and Wardens.NAMES.has(sim.next_wave()) and journal.enemies.has(Wardens.NAMES[sim.next_wave()]):
-			_lbl_wave_preview.text = "Страж: %s   ·   %s" % [Wardens.NAMES[sim.next_wave()], preview]
-	if sim.has_method("cast_roots"):
-		_btn_roots.disabled = not sim.can_cast_roots()
-		_btn_roots.text = "Оковы" if _mobile else "Оковы · R"
-		if sim.has_method("roots_allowed") and not sim.roots_allowed():
-			_btn_roots.text = "Безмолвие"
-		elif sim.roots_left > 0:
-			_btn_roots.text = "Оковы %.1f" % sim.roots_left
-		elif sim.roots_spent:
-			_btn_roots.text = "Нет заряда"
-		_btn_auto.text = "Авто: вкл" if sim.auto_waves else "Авто: выкл"
-		_btn_auto.disabled = expedition_session and (sim.battle_context.get("vows", []) as Array).has("haste")
-		if _btn_auto.disabled:
-			_btn_auto.text = "Авто: обет"
-		if sim.auto_waves and not flying and phase == "active" and sim.can_start():
-			_btn_auto.text = "Старт %d с" % ceili(sim.prep_timer)
-	_btn_pause.text = "Продолжить" if bool(sim.paused) else "Пауза"
-	_btn_speed.text = "×2" if int(sim.speed) == 2 else "×1"
-	var bonus := int(sim.early_start_bonus()) if sim.has_method("early_start_bonus") else 0
-	var ready: bool = sim.can_start() if sim.has_method("can_start") else phase == "prep"
-	_btn_wave.text = "Волна %d · +%d" % [sim.next_wave(),bonus] if ready and bonus > 0 else "Волна"
-	_btn_wave.disabled = not ready or bool(sim.paused) or (flying and bonus == 0)
-	_btn_pause.disabled = phase == "win" or phase == "loss"
-	_btn_speed.disabled = phase == "win" or phase == "loss"
-	_btn_reset.disabled = expedition_session
-	_btn_mode.disabled = expedition_session
-	# M6 game mode: label the active mode; a campaign run shows its goal progress.
-	if _btn_mode:
-		if expedition_session:
-			_btn_mode.text = "Экспедиция"
-			_btn_mode.tooltip_text = "Отдельный поход · обычная кампания и рекорды не изменяются"
-		elif _sim_mode() == "campaign":
-			_btn_mode.text = "Кампания"
-			_btn_mode.tooltip_text = "Кампания: победа после волны %d. Нажмите, чтобы сменить на бесконечный." % int(_sim_const("CAMPAIGN_WAVES", 50))
-		else:
-			_btn_mode.text = "Режим: ∞"
-			_btn_mode.tooltip_text = "Бесконечный режим: без искусственного поражения. Нажмите, чтобы сменить на кампанию."
-
+	WaveBar.update_topbar(self)
 
 func _update_palette() -> void:
 	if _pal_drag_pressed and _palette_blocked():
@@ -3801,46 +3643,22 @@ func _board_backdrop_rect() -> Rect2:
 ## S7 field: art/glade.png across the FULL band — both empty side areas
 ## included, waterfalls untouched, one draw call so there is no seam anywhere.
 func _board_backdrop() -> void:
-	var band := _board_viewport()
-	if GroveUI.field(self, _board_backdrop_rect(), Color(0.94, 0.99, 0.96)):
-		for i in 12:
-			var shade := Color(0.02,0.08,0.05,0.28*pow(1.0-i/12.0,2))
-			draw_rect(Rect2(band.position+Vector2.DOWN*i*2,Vector2(band.size.x,2)),shade)
-			draw_rect(Rect2(band.position+Vector2.DOWN*(band.size.y-2-i*2),Vector2(band.size.x,2)),shade)
-		return
-	# fallback: the carved plate (the S6 language) still fills the band.
-	draw_style_box(_sb_panel, band)
-
+	Terrain.board_backdrop(self)
 
 var _world := preload("res://scripts/ui/living_world.gd").new()
 var _forest := preload("res://scripts/ui/forest_edges.gd").new()
 
 func _draw_board() -> void:
-	if _grid_building():
-		draw_rect(_board.grow(-Placement.RADIUS*_cell),Color(C_GOLD,0.48),false,1.0)
-
+	Terrain.draw_board(self)
 
 ## S7: on the painted glade the grid is a whisper while the player is only
 ## looking at the field, and a clear guide the moment a build / link / attach is
 ## in hand. Same cells, same coordinates — only the contrast changes.
 func _grid_building() -> bool:
-	if _build_type != "" or _drag_on or _drag_type != "":
-		return true
-	if _attach_src.x >= 0:
-		return true
-	return false
-
+	return Terrain.grid_building(self)
 
 func _draw_grid() -> void:
-	var building := _grid_building()
-	var a := 0.13 if building else 0.085
-	var c := Color(C_GRID.r, C_GRID.g, C_GRID.b, a)
-	for x in range(_bw + 1):
-		var px := _origin.x + x * _cell
-		draw_line(Vector2(px, _board.position.y), Vector2(px, _board.end.y), c, 1.0)
-	for y in range(_bh + 1):
-		var py := _origin.y + y * _cell
-		draw_line(Vector2(_board.position.x, py), Vector2(_board.end.x, py), c, 1.0)
+	Terrain.draw_grid(self)
 
 ## Ordered routes the drawn road is built from (S5).
 ##   1. the Sim's actual path (what the primary wave walks);
@@ -3849,307 +3667,29 @@ func _draw_grid() -> void:
 ##   3. every route an enemy really walks (`route_of`) — mock/custom sims that
 ##      carry their own routes without a map catalog.
 ## Duplicates are dropped, so the shared entrance/merge tail is one route.
-func _road_routes() -> Array:
-	var routes: Array = []
-	if not (sim.path as Array).is_empty():
-		routes.append(sim.path)
-	var mid := ""
-	if sim != null and sim is Object:
-		var v: Variant = sim.get("map_id")
-		if v != null:
-			mid = String(v)
-	if mid != "" and Maps.has(mid) and Maps.is_fork(mid):
-		var m: Dictionary = Maps.resolve(mid)
-		for arm in range((m.get("branches", []) as Array).size()):
-			_append_route(routes, Maps.route_for(m, arm))
-	if sim != null and sim.has_method("route_of"):
-		for e in sim.enemies:
-			var r: Variant = sim.route_of(e)
-			if r is Array:
-				_append_route(routes, r as Array)
-	return routes
-
-
-func _append_route(routes: Array, route: Array) -> void:
-	if route.is_empty():
-		return
-	for known in routes:
-		if known == route:
-			return
-	routes.append(route)
-
-
 ## The geometry the draw pass uses — exposed so tests judge the REAL data
 ## (cells, one pass per cell, segments, T-junctions), not a screenshot.
 func _road_layout() -> Dictionary:
-	return RoadLayout.build(_road_routes())
-
+	return Terrain.road_layout(self)
 
 func _road_tiles() -> Array:
-	return RoadLayout.tiles(_road_layout())
-
+	return Terrain.road_tiles(self)
 
 func _draw_path() -> void:
-	# S5: the road is the full set of walkable cells (Sim.route_cells()), not just
-	# sim.path — on a fork the second arm carries enemies and needs its road too.
-	# One tile per cell: a shared entrance or merge tail is drawn exactly once.
-	var layout: Dictionary = _road_layout()
-	_forest.prepare(layout,Vector2(_bw,_bh))
-	_forest.ground(self,_origin,_cell)
-	for t in RoadLayout.tiles(layout):
-		_draw_road_tile(t as Dictionary)
-	if _settings_store.get_bool("effects","shot_effects"):
-		_world.ground(self,_origin,_cell,_reduced_effects)
-	_forest.foliage(self,_origin,_cell,sim.towers,0.0 if _reduced_effects else _anim_t,_grid_building(),_world.feet,_world.pressure)
-	if not bool(layout.get("has_route", false)):
-		return
-	# start / end markers: one entrance, one tree (from the layout, not sim.path).
-	var p0 := _cell_center(layout["entrance"] as Vector2i)
-	var rf: Dictionary = _sprites.rift_draw(p0, _cell)
-	if rf.has("texture"):
-		_world.rift(self,p0,_cell,_reduced_effects)
-		var r: Rect2 = rf.rect
-		r = Rect2(p0+(r.position-p0)*(1+_world.pressure*0.16),r.size*(1+_world.pressure*0.16))
-		draw_texture_rect(rf.texture,r,false,Color.WHITE.lerp(Color("e698ba"),_world.pressure*0.66))
-		_draw_motes(r.get_center(), Color("df9eb5"), true)
-	else:
-		draw_circle(p0, _cell * 0.22, C_PAPER)
-		_text_c(_font_mono, p0, "ВХОД", 11, C_BG)
-	_draw_marker_end(_cell_center(layout["exit"] as Vector2i))
-
+	Terrain.draw_path(self)
 
 ## One road cell. Straight/turn/cross use the road sprites; a T-junction has no
 ## sprite of its own, so it is a straight through-tile plus a stub of exactly the
 ## same width (a cross_4 tile would add a fourth, non-existent branch). Missing
 ## sprites keep the procedural dark-cell fallback.
-func _draw_road_tile(t: Dictionary) -> void:
-	var c: Vector2i = t["cell"] as Vector2i
-	var kind := String(t["kind"])
-	if kind == "":
-		return
-	var base_kind := kind
-	if kind == "t_junction":
-		var axis: Vector2i = t["axis"] as Vector2i
-		base_kind = "horizontal" if axis.x != 0 else "vertical"
-	var rd: Dictionary = _sprites.road_draw(base_kind, _cell_center(c), _cell)
-	if not rd.has("texture"):
-		var r := Rect2(Vector2(c) * _cell + _origin, Vector2(_cell, _cell))
-		draw_rect(r, Color(C_DEEP.r, C_DEEP.g, C_DEEP.b, 0.5), true)
-		return
-	draw_texture_rect(rd["texture"], rd["rect"], false)
-	if kind == "t_junction":
-		_draw_road_stub(_cell_center(c), t["stub"] as Vector2i, t["axis"] as Vector2i)
-
-
 ## T-junction stub: the half of a straight tile's road band that lies outside the
 ## through band, taken from the sprite itself (same width, same texture, and the
 ## cut lands exactly on the through band's edge — no overlap, no extra arm).
-func _draw_road_stub(ctr: Vector2, dir: Vector2i, axis: Vector2i) -> void:
-	if dir == Vector2i.ZERO:
-		return
-	var vertical := absi(dir.y) == 1
-	var probe: Dictionary = _sprites.road_draw("vertical" if vertical else "horizontal", ctr, _cell)
-	if not probe.has("texture"):
-		return
-	var tex: Texture2D = probe["texture"]
-	var rect: Rect2 = probe["rect"]
-	var s := tex.get_size()
-	var edge := RoadLayout.ROAD_EDGE
-	var src := Rect2()
-	var dst := Rect2()
-	if dir == Vector2i(0, -1):
-		src = Rect2(0, 0, s.x, s.y * edge)
-		dst = Rect2(rect.position, Vector2(rect.size.x, rect.size.y * edge))
-	elif dir == Vector2i(0, 1):
-		src = Rect2(0, s.y * (1.0 - edge), s.x, s.y * edge)
-		dst = Rect2(rect.position + Vector2(0, rect.size.y * (1.0 - edge)),
-			Vector2(rect.size.x, rect.size.y * edge))
-	elif dir == Vector2i(1, 0):
-		src = Rect2(s.x * (1.0 - edge), 0, s.x * edge, s.y)
-		dst = Rect2(rect.position + Vector2(rect.size.x * (1.0 - edge), 0),
-			Vector2(rect.size.x * edge, rect.size.y))
-	else:
-		src = Rect2(0, 0, s.x * edge, s.y)
-		dst = Rect2(rect.position, Vector2(rect.size.x * edge, rect.size.y))
-	draw_texture_rect_region(tex, dst, src)
-
-
-func _draw_motes(source: Vector2, tint: Color, rising: bool) -> void:
-	if _reduced_effects:
-		return
-	for i in (11+_world.stage if rising else roundi(_world.health*13)):
-		var seed := i * 2.39996
-		var age := fposmod(seed + _anim_t * (0.20 + sin(seed) * 0.06), 1.0)
-		var offset := Vector2(0.61 * sin(seed) + sin(5 * age + seed) * 0.21, age * 1.65 - 0.68)
-		if rising:
-			offset.y = -age * 1.4 + 0.18
-			offset.x *= 0.73
-		var p := source + offset * _cell
-		var alpha := sin(age * PI)
-		draw_circle(p, _cell * 0.065, Color(tint, 0.16 * alpha))
-		draw_circle(p, _cell * 0.024, Color(tint, alpha))
-
-
-func _draw_marker_end(e: Vector2) -> void:
-	var yg: Dictionary = _sprites.yggdrasil_draw(e, _cell)
-	if yg.has("texture"):
-		_world.tree(self,yg.rect,yg.texture,_cell,_reduced_effects)
-		_draw_motes(yg.rect.get_center(), Color("b86838").lerp(Color("ffda77"),_world.health), false)
-		return
-	var r := _cell * 0.26
-	var col := C_ACCENT
-	# diamond crystal = the tree to defend
-	var pts := PackedVector2Array([e + Vector2(0, -r), e + Vector2(r, 0), e + Vector2(0, r), e + Vector2(-r, 0)])
-	draw_colored_polygon(pts, col)
-	draw_polyline(PackedVector2Array([pts[0], pts[1], pts[2], pts[3], pts[0]]), C_PAPER, 1.5, true)
-
-
 func _draw_ranges() -> void:
-	# range of selected tower, or of the tower type being previewed
-	if _selected.x >= 0 and not _tower_at(_selected).is_empty():
-		_draw_range_ring(_selected, float(sim.tower_range(_selected)), C_ACCENT)
-	elif _drag_on and _settings_store.get_bool("effects","range_hint") and _in_board(_drag_cell):
-		_draw_range_ring(_drag_cell,float(_types().get(_drag_type,{}).get("range",0)),C_ACCENT,true)
-	elif _settings_store.get_bool("effects", "range_hint") and _build_type != "" and _in_board(_hover) and _tower_at(_hover).is_empty():
-		var info: Dictionary = _types().get(_build_type, {})
-		_draw_range_ring(_hover, float(info.get("range", 0.0)), C_ACCENT, true)
-
-
-func _draw_range_ring(c: Vector2i, rng: float, col: Color, ghost: bool = false) -> void:
-	if rng <= 0.0:
-		return
-	var rr := rng * _cell
-	var ctr := _cell_center(c)
-	var gold := Color("ffe29c") if not ghost else Color("c4deb3")
-	draw_circle(ctr,rr,Color(gold,0.043),true,-1,true)
-	for step in 6:
-		draw_arc(ctr,rr-step*1.7,0,TAU,112,Color(gold,0.11*(1.0-step/6.0)),2,true)
-	draw_arc(ctr,rr,0,TAU,120,Color(gold,0.7),1.35,true)
-	var phase := 0.0 if _reduced_effects else _anim_t*0.075
-	for i in 16:
-		var a := TAU*i/16
-		var v := Vector2.from_angle(a)
-		var tangent := v.orthogonal()
-		var p := ctr+v*rr
-		if i%4==0:
-			var gem := PackedVector2Array([p-v*7,p+tangent*4,p+v*7,p-tangent*4])
-			draw_colored_polygon(gem,Color("58391b"))
-			gem.append(gem[0])
-			draw_polyline(gem,gold,1.5,true)
-			draw_circle(p,1.8,C_PAPER)
-		else:
-			draw_line(p-v*3,p+v*2,Color(gold,0.8),1.4,true)
-	for j in 4:
-		var start := phase+j*PI*0.5
-		draw_arc(ctr,rr-5,start,start+0.38,18,Color(gold,0.64),1.4,true)
-
-
-func _exp_texture(path: String) -> Texture2D:
-	if not _exp_tex_cache.has(path):
-		_exp_tex_cache[path] = load(path) if ResourceLoader.exists(path) else null
-	return _exp_tex_cache[path] as Texture2D
-
-func _route_screen_point(route: Array, progress: float) -> Vector2:
-	if route.is_empty():
-		return Vector2.ZERO
-	if progress <= 0.0:
-		return _w2s(Placement.point(route[0]))
-	if progress >= float(route.size() - 1):
-		return _w2s(Placement.point(route[route.size() - 1]))
-	var i: int = int(floor(progress))
-	var f: float = progress - float(i)
-	var a: Vector2 = Placement.point(route[i])
-	var b: Vector2 = Placement.point(route[i + 1])
-	return _w2s(a.lerp(b, f))
-
-func _draw_supply_preview_world() -> void:
-	if not _expedition_field():
-		return
-	var trees: Variant = sim.get("_second_trees")
-	if trees is Array:
-		for tree_value in trees as Array:
-			var tree: Dictionary = tree_value
-			var wp: Vector2 = tree.get("point", Vector2.ZERO)
-			var sp: Vector2 = _w2s(wp)
-			var ttl: float = float(tree.get("ttl", 0.0))
-			draw_arc(sp, _cell * 0.36, 0.0, TAU, 20, Color(0.75, 0.95, 0.45, 0.65), 2.0, true)
-			draw_line(sp + Vector2(0, _cell * 0.22), sp + Vector2(0, -_cell * 0.24), Color(0.84, 0.67, 0.32), 3.0, true)
-			draw_circle(sp + Vector2(0, -_cell * 0.26), _cell * 0.11, Color(0.55, 0.86, 0.42, 0.85))
-			draw_string(_font_mono, sp + Vector2(_cell * 0.42, -_cell * 0.18), "%.1f" % ttl, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, C_PAPER)
-	if _supply_mode == "":
-		return
-	if _supply_mode in ["last_argument_target", "second_tree"] and not _supply_point.is_empty():
-		var route: Array = _supply_point.get("route", [])
-		var progress: float = float(_supply_point.get("progress", 0.0))
-		var span: float = 1.2 if _supply_mode == "last_argument_target" else 0.5
-		if not route.is_empty():
-			var lo: float = clampf(progress - span, 0.0, float(route.size() - 1))
-			var hi: float = clampf(progress + span, 0.0, float(route.size() - 1))
-			var a: Vector2 = _route_screen_point(route, lo)
-			var b: Vector2 = _route_screen_point(route, hi)
-			var col := Color("ffb35c") if _supply_mode == "last_argument_target" else Color("79d76a")
-			draw_line(a, b, Color(col, 0.78), 7.0, true)
-			draw_arc(b, 8.0, 0.0, TAU, 20, col, 2.0, true)
-			var center: Vector2 = _route_screen_point(route, progress)
-			draw_circle(center, 6.0, col)
-			if _supply_mode == "last_argument_target":
-				draw_line(_cell_center(_supply_cell), center, Color("ffcf8a"), 2.0, true)
-				draw_string(_font_mono, center + Vector2(10, -10), "Последний залп", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, C_PAPER)
-	if _supply_mode == "last_argument_cell" or _supply_mode == "last_argument_target":
-		for c in sim.towers:
-			var t: Dictionary = sim.towers[c]
-			if sim.ATTACKERS.has(String(t.get("id", ""))):
-				var p: Vector2 = _cell_center(c)
-				draw_arc(p, _cell * 0.34, 0.0, TAU, 24, Color("ffcf8a") if c == _supply_cell or _supply_mode == "last_argument_cell" else Color("ffe29c66"), 2.0, true)
-		if _supply_cell != Vector2i(-1, -1) and _supply_mode == "last_argument_cell":
-			draw_arc(_cell_center(_supply_cell), _cell * 0.38, 0.0, TAU, 24, Color("ffcf8a"), 3.0, true)
-	if _supply_mode == "second_tree" and not _supply_point.is_empty():
-		pass
-	if _supply_mode == "giant_ashes" and _supply_wave >= 0:
-		for e in sim.enemies:
-			if int(e.get("wave", -1)) == _supply_wave and float(e.get("hp", 0.0)) > 0.0:
-				var ep: Vector2 = _w2s(sim._e_pos(e))
-				draw_arc(ep, _cell * 0.42, 0.0, TAU, 20, Color("c895ff"), 2.0, true)
-	if _supply_mode == "twin_coin_positions":
-		if _supply_coin_source != Vector2i(-1, -1):
-			draw_arc(_cell_center(_supply_coin_source), _cell * 0.42, 0.0, TAU, 28, Color("ffcf6a"), 3.0, true)
-		for pcell in _supply_coin_positions:
-			var sp2: Vector2 = _cell_center(pcell)
-			var anchor: Texture2D = _exp_texture("res://assets/expedition/fx/anchor.svg")
-			if anchor != null:
-				draw_texture_rect(anchor, Rect2(sp2 - Vector2(20, 20), Vector2(40, 40)), false, Color(1.0, 0.86, 0.52, 0.92))
-			else:
-				draw_arc(sp2, _cell * 0.28, 0.0, TAU, 24, Color("ffcf6a"), 2.0, true)
-			draw_circle(sp2, _cell * 0.13, Color(0.85, 0.62, 0.88, 0.7))
+	Terrain.draw_ranges(self)
 
 func _draw_expedition_world() -> void:
-	if not _expedition_field():
-		return
-	var mirror_on: bool = bool(sim.mirror_enabled)
-	if mirror_on and bool(sim.mirror_axis_set):
-		var sa: Vector2 = _w2s(sim.mirror_axis_a)
-		var sb: Vector2 = _w2s(sim.mirror_axis_b)
-		draw_line(sa, sb, Color(0.72, 0.45, 0.96, 0.72), 2.0, true)
-		var axis_tex: Texture2D = _exp_texture("res://assets/expedition/fx/axis.svg")
-		for point in [sa, sb]:
-			if axis_tex != null:
-				draw_texture_rect(axis_tex, Rect2(point - Vector2(18, 18), Vector2(36, 36)), false, Color(0.90, 0.72, 1.0, 0.95))
-			else:
-				draw_circle(point, 6.0, Color("c38bff"))
-		var projections: Dictionary = sim.mirror_projections()
-		for src in projections.keys():
-			var proj: Vector2i = projections[src]
-			var from: Vector2 = _cell_center(src)
-			var to: Vector2 = _cell_center(proj)
-			draw_line(from, to, Color(0.62, 0.39, 0.82, 0.18), 1.0, true)
-			draw_circle(to, _cell * 0.24, Color(0.55, 0.30, 0.72, 0.16))
-			draw_arc(to, _cell * 0.29, 0.0, TAU, 28, Color("b884ff"), 2.0, true)
-			draw_arc(to, _cell * 0.22, 0.0, TAU, 24, Color("e8c56a"), 1.0, true)
-	if _axis_mode and _axis_pending_a != null:
-		var pa: Vector2 = _w2s(_axis_pending_a as Vector2)
-		draw_circle(pa, 7.0, Color("f0c46a"))
-		draw_arc(pa, 13.0, 0.0, TAU, 20, Color("f0c46a"), 2.0, true)
-	_draw_supply_preview_world()
+	SupplyArt.draw_expedition_world(self)
 
 func _draw_links() -> void:
 	if sim.has_signal("formation_fired"):
@@ -4161,175 +3701,36 @@ func _draw_links() -> void:
 
 
 func _draw_combo(event: Dictionary) -> void:
-	if event.code[0] in ["R","T","S","I","B","G","Y","P"]:
-		return # The object on the board carries its own impact.
-	var id: String = Combos.TYPES[event.code[0]]
-	var age: float = event.age
-	var p := _w2s(event.to+PaintedFx.HIT_OFFSET)
-	var start := _w2s(PaintedFx.muzzle(id,event.from,event.to))
-	var onset := 0.0 if _reduced_effects else _bonds.Chorus.IMPACT
-	var t := (age-onset)/0.83
-	if t<=0 or t>=1:
-		return
-	var hits := PackedVector2Array()
-	for i in mini(event.targets.size(),4 if _bonds.quiet else 7):
-		var point: Vector2 = _victim_points.get(event.targets[i],_w2s(event.hits[i]+PaintedFx.HIT_OFFSET))
-		hits.append(point)
-	Magic.combo(self,event,p,start,_cell,t,hits,_reduced_effects)
-
+	Shots.draw_combo(self, event)
 
 func _draw_chorus_names() -> void:
-	# Anchor each caption to the actual group. Do not pile titles onto the same
-	# target, or let them cover the wave strip at the edge of the field.
-	if _reduced_effects or not _settings_store.get_bool("effects","shot_effects"):
-		return
-	var bounds := _board_viewport().grow(-6)
-	var labels := []
-	for event in _bonds.casts:
-		if _bonds.quiet and labels.size()>=2:
-			break
-		var title: String = Combos.TABLE[event.code][0]
-		var width := _font_head.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+12
-		var anchor := _w2s(event.from)
-		for cell in event.members:
-			anchor.y = minf(anchor.y,_cell_center(cell).y)
-		if not bounds.has_point(_w2s(event.from)):
-			continue
-		var orbiting: bool = event.code.begins_with("R")
-		var mid := anchor-Vector2(0,_cell*(1.63 if orbiting else 0.78)+12)
-		mid.x = clampf(mid.x,bounds.position.x+width/2,bounds.end.x-width/2)
-		if mid.y<bounds.position.y+10:
-			mid.y = _w2s(event.from).y+_cell*0.52+12
-		var rect := Rect2(mid-Vector2(width*0.5,10),Vector2(width,20))
-		if labels.any(func(r): return r.intersects(rect)):
-			continue
-		labels.append(rect)
-		var fade := smoothstep(0.1,0.28,event.age)*(1-smoothstep(0.58 if orbiting else 0.92,0.92 if orbiting else 1.36,event.age))
-		_text_c(_font_head,mid,title,14,Color(BondArt.PALE,fade))
-
+	Shots.draw_chorus_names(self)
 
 func _draw_shots() -> void:
-	if not _settings_store.get_bool("effects", "shot_effects"):
-		return
-	# Bounded: only the newest MAX_SHOT_VFX events are drawn so a crowded wave
-	# can never flood the board (1.0.1 "заведомо ограничить визуальные события").
-	var n: int = sim.shots.size()
-	var start: int = maxi(0, n - MAX_SHOT_VFX)
-	_routes.draw(self,_reduced_effects)
-	var legacy: Array = []
-	for i in range(start, n):
-		var s = sim.shots[i]
-		if s.get("kind") in ["satellite","nova"] and sim.has_method("try_combo"):
-			continue
-		if s.get("kind","") in _routes.DURATIONS or s.get("kind","") in ["roots","recipe_roots"]:
-			continue # The persistent ground growth already represents this hit.
-		if s.get("kind","") in ["talent","relay","focus","arc","satellite"]:
-			_draw_talent(s)
-			continue
-		if s.kind == "combo":
-			continue
-		# S7: у видов с рисованной анимацией старой геометрии больше нет.
-		if _should_draw_legacy_marker(s):
-			legacy.append(s)
-	# Старый слой: только особые эффекты, которым текстура не замена
-	# (портал, резонанс, электричество, семена).
-	for ls in legacy:
-		_draw_shot_marker(ls)
-	for p in _shot_fx_primitives(legacy):
-		_draw_fx_primitive(p)
-	# S7: рисованные кадры атак из атласов — вместо прежних линий и кругов.
-	_draw_painted_fx()
-	if sim.has_method("try_combo"):
-		LaserArt.links(self,sim.lasers)
-		VolleyArt.draw(self,sim.volley,_reduced_effects)
-
+	Shots.draw_shots(self)
 
 ## S7: true, если у вида остался старый маркер (особый эффект).
 func _should_draw_legacy_marker(s: Dictionary) -> bool:
-	return s.get("kind","") not in ["roots","recipe_roots"] and not _painted_kind(String(s.get("kind", "")))
-
+	return Shots.should_draw_legacy_marker(self, s)
 
 func _painted_kind(kind: String) -> bool:
-	return PaintedFx.is_painted(kind)
-
+	return Shots.painted_kind(self, kind)
 
 ## S7: игровые часы эффектов. События sim.shots живут 0.09 c, поэтому каждое
 ## ловится один раз и доигрывается; на паузе dt=0 (кадр замирает), на смене
 ## матча (phase=prep) очередь сбрасывается, ускорение боя ускоряет анимацию.
 func _tick_painted(dt: float) -> void:
-	if not _ok():
-		_painted_fx.reset()
-		return
-	if String(sim.phase) == "prep":
-		if not _painted_fx.events.is_empty():
-			_painted_fx.reset()
-		return
-	var speed: float = maxf(1.0, float(sim.get("speed")))
-	var paused := bool(sim.get("paused"))
-	var sdt: float = 0.0 if paused else minf(dt * speed, 0.10)
-	_painted_fx.advance(sdt)
-	if paused or String(sim.phase) != "active":
-		return
-	_painted_fx.observe(sim.shots, {"max_shots": MAX_SHOT_VFX})
-	_painted_fx.aim_lashes(_prev_enemy_pos)
-
+	Shots.tick_painted(self, dt)
 
 ## S7: тестовый хук — поставить все живые эффекты на долю жизни (съёмка фаз).
 ## Работает только на событиях без потока (у лазера своя непрерывная жизнь).
 func _painted_seek(frac: float) -> void:
-	for ev in _painted_fx.events:
-		if bool(ev.get("stream", false)):
-			continue
-		ev["age"] = float(ev["life"]) * clampf(frac, 0.0, 0.999)
-
+	Shots.painted_seek(self, frac)
 
 ## S7: спрайты атак из атласов. Рисуются в экранных координатах с поворотом
 ## вокруг центра кадра (ракета/комета — по касательной траектории).
 func _draw_painted_fx() -> void:
-	var draws: Array = _painted_fx.draw_list({"cell": _cell, "origin": _origin,
-		"reduced": _reduced_effects})
-	if draws.is_empty():
-		return
-	# A stream follows the latest aim of one emitter, including moving targets.
-	for ev in _painted_fx.events:
-		if not ev.stream:
-			continue
-		var a := _w2s(ev.from + PaintedFx.LASER_OFFSET)
-		var b := _w2s(ev.to + PaintedFx.HIT_OFFSET)
-		var alpha := clampf((ev.hold - _painted_fx.clock) / 0.06,0,1)
-		var source := Placement.key(ev.from)
-		var power := 5.0
-		if sim.has_method("try_combo"):
-			if sim.lasers.feeds.has(source) or not sim.towers.has(source):
-				continue
-			power = sim.lasers.power.get(source,5)
-			if sim.volley.mirrors.has(source):
-				var facet := _w2s(sim.volley.mirrors[source]+PaintedFx.HIT_OFFSET)
-				LaserArt.stream(self,a,facet,power,alpha,true)
-				a = facet
-		LaserArt.stream(self,a,b,power,alpha)
-	for d in draws:
-		draw_set_transform(Vector2.ZERO)
-		if d.tag=="tentacle":
-			Tendril.draw(self,d,_cell,_reduced_effects)
-			continue
-		if d.tag=="laser_src":
-			BondArt.light(self,d.center,_cell*0.24,BondArt.ink("laser"),d.alpha)
-			continue
-		if Projectiles.draw(self,d,_cell,_reduced_effects) or Impacts.draw(self,d,_cell,_reduced_effects):
-			continue
-		var tex: Texture2D = PaintedFx.frame_texture(String(d["book"]), int(d["row"]),
-			int(d["col"]))
-		if tex == null:
-			continue
-		var tint: Color = d["tint"]
-		if tint.a <= 0.02:
-			continue
-		var size_v: Vector2 = d["size"]
-		draw_set_transform(d["center"], float(d["rot"]), Vector2.ONE)
-		draw_texture_rect(tex, Rect2(-size_v * 0.5, size_v), false, tint)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
+	Shots.draw_painted_fx(self)
 
 # Place health bars once, after the combat layer.
 var _victim_points := {}
@@ -4349,163 +3750,31 @@ func _get_tooltip(at_position: Vector2) -> String:
 
 ## Один маркер события — ровно то, что HUD рисовал до S6 (1.0.1 effects contract).
 func _draw_shot_marker(s: Dictionary) -> void:
-	var v := _shot_visual(s)
-	var col: Color = v["color"]
-	var a := _w2s(s.get("from", Vector2.ZERO))
-	var b := _w2s(s.get("to", Vector2.ZERO))
-	match String(v["style"]):
-		"disc":
-			var r: float = maxf(3.0, float(v["radius"]) * _cell)
-			draw_circle(b, r, Color(col.r, col.g, col.b, 0.16))
-			draw_arc(b, r, 0.0, TAU, 32, Color(col.r, col.g, col.b, 0.7), 2.0, true)
-			draw_circle(b, 3.0, col)
-		"burst":
-			var r2: float = maxf(3.0, float(v["radius"]) * _cell)
-			draw_circle(b, r2, Color(col.r, col.g, col.b, 0.22))
-			draw_arc(b, r2, 0.0, TAU, 24, col, 2.0, true)
-		"bolt":
-			_draw_bolt(a, b, col)
-		"teleport":
-			draw_dashed_line(a, b, Color(col.r, col.g, col.b, 0.9), float(v["width"]), 10.0, true)
-			_draw_arrow_head(a, b, col)
-			draw_circle(a, 4.0, col)
-			draw_circle(b, 4.0, col)
-		"resonance":
-			# Amplified electric impulse (Резонансный лазер): a bolt plus a bright
-			# ring at the struck point, visually distinct from a plain electric shot.
-			_draw_bolt(a, b, col)
-			draw_arc(b, maxf(4.0, _cell * 0.28), 0.0, TAU, 28, col, 2.5, true)
-			draw_circle(b, 4.0, col)
-		"line":
-			# Обычная турель: постоянной линии нет. Путь читают сияние на вершине,
-			# подвижное ядро и брызги попадания (attack_fx); здесь только точка удара,
-			# иначе кадры 10 % и 50 % совпадали.
-			draw_circle(b, 3.0, col)
-		_:
-			draw_line(a, b, Color(col.r, col.g, col.b, 0.85), float(v["width"]), true)
-			draw_circle(b, 3.0, col)
-
+	Trails.draw_shot_marker(self, s)
 
 ## S6: примитивы фаз из scripts/ui/attack_fx.gd. Чистая функция: sim не меняется,
 ## рандома и времени движка нет, поэтому кадр на паузе идентичен.
 func _shot_fx_primitives(shots: Array) -> Array:
-	return AttackFx.build(shots, {
-		"cell": _cell,
-		"origin": _origin,
-		"reduced": _reduced_effects,
-		"ttl_max": _shot_ttl_max(),
-		"max_shots": MAX_SHOT_VFX,
-		"budget": AttackFx.MAX_PRIMITIVES,
-		"particles": AttackFx.MAX_PARTICLES,
-		"color_of": Callable(self, "_shot_color"),
-	})
-
+	return Trails.shot_fx_primitives(self, shots)
 
 ## Порог ttl берётся из sim.SHOT_TTL (событие живёт ровно столько), с безопасным
 ## резервом, если хост-сим его не объявляет.
 func _shot_ttl_max() -> float:
-	if sim == null:
-		return AttackFx.DEFAULT_TTL
-	var sc = sim.get_script()
-	if sc != null and sc.has_method("get_script_constant_map"):
-		var map: Dictionary = sc.get_script_constant_map()
-		if map.has("SHOT_TTL"):
-			return maxf(0.0001, float(map["SHOT_TTL"]))
-	return AttackFx.DEFAULT_TTL
-
+	return Trails.shot_ttl_max(self)
 
 func _draw_fx_primitive(p: Dictionary) -> void:
-	var c: Color = p.get("c", Color.WHITE)
-	if c.a <= 0.01:
-		return
-	match String(p.get("t", "")):
-		"line":
-			var a: Vector2 = p["a"]
-			var b: Vector2 = p["b"]
-			if bool(p.get("dash", false)):
-				draw_dashed_line(a, b, c, float(p.get("w", 1.5)), 8.0, true)
-			else:
-				draw_line(a, b, c, float(p.get("w", 1.5)), true)
-		"poly":
-			var pts: Array = p.get("pts", [])
-			if pts.size() >= 2:
-				draw_polyline(PackedVector2Array(pts), c, float(p.get("w", 1.5)), true)
-		"disc":
-			draw_circle(p["p"], float(p.get("r", 2.0)), c)
-		"ring":
-			draw_arc(p["p"], float(p.get("r", 3.0)), 0.0, TAU, 24, c,
-				float(p.get("w", 1.5)), true)
-		"tri":
-			var tri: Array = p.get("pts", [])
-			if tri.size() == 3:
-				draw_colored_polygon(PackedVector2Array(tri), c)
-
+	Trails.draw_fx_primitive(self, p)
 
 ## true, если HUD рисует для события статическую линию во всю длину пути.
 ## У обычной турели её нет: путь читают фазы attack_fx (сияние, ядро, брызги).
 func _uses_static_line(s: Dictionary) -> bool:
-	return String(_shot_visual(s).get("style", "line")) != "line"
-
+	return Trails.uses_static_line(self, s)
 
 ## 1.0.1 effects contract: map one sim.shots entry (from/to world units, kind, and
 ## an optional radius) to a recognisable cosmetic primitive. Pure and read-only;
 ## never touches sim state or balance. Falls back to a plain coloured line.
 func _shot_visual(s: Dictionary) -> Dictionary:
-	var kind := String(s.get("kind", "turret"))
-	var col := _shot_color(kind)
-	var width := 2.0
-	var radius := 0.0
-	var style := "line"
-	match kind:
-		"rocket":
-			style = "burst"; width = 3.0; radius = maxf(0.5, float(s.get("radius", 0.9)))
-		"curse":
-			style = "wavy"; width = 2.0
-		"fire":
-			style = "disc"; width = 2.0; radius = maxf(1.0, float(s.get("radius", 1.3)))
-		"cold":
-			style = "shard"; width = 2.5
-		"electric":
-			style = "bolt"; width = 2.0
-		"roots":
-			style = "disc"; width = 2.5; radius = maxf(0.8, float(s.get("radius", 1.2)))
-		"seeds":
-			style = "mine"; width = 2.0
-		"portal":
-			style = "teleport"; width = 3.0
-		"recipe_roots":
-			style = "disc"; width = 3.0; radius = maxf(1.0, float(s.get("radius", 1.8)))
-		"resonance":
-			style = "resonance"; width = 3.0
-		_:
-			style = "line"; width = 2.0
-	return {"kind": kind, "color": col, "width": width, "radius": radius, "style": style}
-
-
-func _draw_bolt(a: Vector2, b: Vector2, col: Color) -> void:
-	# A short jagged polyline reads as an electric discharge without a texture.
-	var pts := PackedVector2Array()
-	var seg := 5
-	for i in range(seg + 1):
-		var t := float(i) / float(seg)
-		var p := a.lerp(b, t)
-		if i > 0 and i < seg:
-			p += Vector2(0, (1.0 if i % 2 == 0 else -1.0) * maxf(2.0, _cell * 0.12))
-		pts.append(p)
-	draw_polyline(pts, col, 2.0, true)
-	draw_circle(b, 3.0, col)
-
-
-func _draw_arrow_head(frm: Vector2, to: Vector2, col: Color) -> void:
-	var d := to - frm
-	if d.length() < 1.0:
-		return
-	var n := d.normalized()
-	var side := Vector2(-n.y, n.x)
-	var tip := frm.lerp(to, 0.6)
-	var size := maxf(6.0, _cell * 0.16)
-	draw_colored_polygon(PackedVector2Array([tip, tip - n * size + side * size * 0.6, tip - n * size - side * size * 0.6]), col)
-
+	return Trails.shot_visual(self, s)
 
 ## Long-lived zones (fire/roots/recipe growth) reuse the runtime list as safe,
 ## read-only cosmetic data.
@@ -4513,118 +3782,25 @@ var _fires := preload("res://scripts/ui/road_fire.gd").new()
 var _vines := preload("res://scripts/ui/road_vines.gd").new()
 
 func _draw_zones() -> void:
-	_active_areas.clear()
-	if sim.has_method("route_cells"):
-		_fires.prepare(sim.road_strokes)
-		_vines.prepare(sim.road_strokes,0.0 if _reduced_effects else _painted_fx.clock)
-	var fx = sim.get("_fx")
-	if fx == null:
-		return
-	var zones = fx.get("zones")
-	if not (zones is Array):
-		return
-	_draw_painted_zones(zones)
-
+	Trails.draw_zones(self)
 
 ## Flames and gas rise under the pack. Vines share a road-bound thicket.
 func _draw_painted_zones(zones: Array) -> void:
-	var towers = sim.towers if sim != null else {}
-	var patches := {}
-	for z in zones:
-		var v := _painted_fx.zone_visual(z,towers,_cell,_origin,_painted_fx.clock,_reduced_effects)
-		if v.is_empty() or v.alpha <= 0.0:
-			continue
-		# Reapplications extend the footprint without stacking brightness.
-		v.effect = z.get("effect","fire")
-		v.world = z.pos
-		v.radius = z.radius
-		var key := [z.pos,z.radius,v.row,v.effect]
-		if not patches.has(key) or patches[key].alpha < v.alpha:
-			patches[key] = v
-	_active_areas = patches.values()
-	for v in _active_areas:
-		if v.rooted or v.effect in ["sprout","bind"]:
-			_vines.grow(v.world,v.radius,v.alpha)
-			continue
-		if v.effect=="fire":
-			_fires.burn(v.world,v.radius,v.alpha)
-		else:
-			Magic.zone(self,v.effect,v.center,v.size.x*0.5,_cell,0.0 if _reduced_effects else _painted_fx.clock,v.alpha)
-	if not _fires.burning.is_empty():
-		for e in sim.enemies:
-			_fires.shade(_enemy_draw_pos(e))
-		_fires.draw(self,_origin,_cell,_painted_fx.clock,_reduced_effects)
-
-	var bind := 0.0
-	if sim.has_method("cast_roots") and sim.roots_left>0:
-		bind = smoothstep(0,0.16,sim.ROOT_DURATION-sim.roots_left)*smoothstep(0,0.3,sim.roots_left)
-	if bind>0 or _vines.has_growth():
-		for e in sim.enemies:
-			var held := smoothstep(0,0.22,e.get("holds",{}).get("snare",0.0))
-			_vines.catch_at(_enemy_draw_pos(e),held,bind)
-	_vines.draw_bank(self,_origin,_cell,false)
-
+	Trails.draw_painted_zones(self, zones)
 
 func _draw_mines() -> void:
-	var fx = sim.get("_fx")
-	if fx == null:
-		return
-	var mines = fx.get("mines")
-	if not (mines is Array):
-		return
-	for m in mines:
-		var c := _w2s(m.get("pos", Vector2.ZERO))
-		var r := maxf(6.0, _cell * 0.17)
-		if m.get("arming",0)>0:
-			r *= 1.0-smoothstep(0.0,0.31,m.arming)
-		draw_circle(c+Vector2.DOWN*r*0.25,r,Color("231409aa"))
-		if m.get("combo",false):
-			Magic.paint(self,Magic.SPIKES,c,r*1.95,0.95)
-			if m.has("graft"):
-				var letter: String = m.graft[-1]
-				Magic.paint(self,Magic.ELEMENT[letter],c-Vector2(0,r*0.64),r*1.31,0.95)
-		else:
-			draw_texture_rect(Parts.part("seeds"),Rect2(c-Vector2.ONE*r,Vector2.ONE*r*2),false)
-
+	Trails.draw_mines(self)
 
 func _zone_visual(z: Dictionary) -> Dictionary:
-	var recipe: bool = bool(z.get("recipe", false))
-	var col: Color = Color("6ee7a0") if recipe else C_ENEMY
-	var ttl := float(z.get("ttl", 0.0))
-	return {"color": col, "radius": float(z.get("radius", 1.0)), "alpha": clampf(ttl / 2.0, 0.12, 0.5)}
-
+	return Trails.zone_visual(self, z)
 
 func _mine_visual(_m: Dictionary) -> Dictionary:
-	return {"color": C_OK, "radius": 0.22}
-
+	return Trails.mine_visual(self, _m)
 
 ## Presentation-only: each attack type gets a recognisable shot colour so an M2
 ## attack reads on the board. Never touches sim state or balance (M4 optional).
 func _shot_color(kind: String) -> Color:
-	match kind:
-		"laser":
-			return C_PAPER
-		"poison", "seeds":
-			return C_OK
-		"fire", "rocket":
-			return C_ENEMY
-		"cold":
-			return C_ACCENT.lightened(0.25)
-		"electric":
-			return Color("ffe066")
-		"curse":
-			return Color("c792ea")
-		"roots":
-			return C_OK.darkened(0.15)
-		"portal":
-			return Color("8fd3ff")
-		"recipe_roots":
-			return Color("6ee7a0")
-		"resonance":
-			return Color("9df0ff")
-		_:
-			return C_ACCENT
-
+	return Trails.shot_color(self, kind)
 
 # The ground pivot never turns. The upper assembly has its own bearing,
 # and the same local pivot is used when a projectile leaves the sprite.
@@ -4678,233 +3854,40 @@ func _enemy_dir(e: Dictionary) -> String:
 func _draw_chaos_marker(c: Vector2, r: float, kind: String, col: Color) -> void:
 	Actors.draw_chaos_marker(self, c, r, kind, col)
 
-func _draw_placement(c: Vector2i,id: String,ink: Color) -> void:
-	var center := _cell_center(c)
-	for other in sim.towers:
-		if Placement.near(c,other) and not (id=="laser" and sim.towers[other].id=="laser"):
-			draw_line(center,_cell_center(other),Color(ink,0.65),1.5,true)
-	# Indicate the actual curb nearest the cursor, including bends.
-	if sim.has_method("route_cells"):
-		var world := Placement.point(c)
-		var nearest := Placement.nearest_road(world,sim.road_strokes,Placement.CLEARANCE+0.28)
-		if nearest.is_finite() and world != nearest:
-			var outward := nearest.direction_to(world)
-			var edge := _w2s(nearest+outward*RoadLayout.BAND*0.5)
-			var tangent := outward.orthogonal()*_cell*0.15
-			draw_line(edge-tangent,edge+tangent,ink,2.0,true)
-			draw_line(edge,center-outward*_cell*Placement.RADIUS,ink,1.6,true)
-	draw_circle(center,_cell*Placement.RADIUS,Color(ink,0.16))
-	draw_arc(center,_cell*Placement.RADIUS,0,TAU,36,ink,2,true)
-	Parts.draw(self,id,center,_cell*Placement.ART_SCALE,center+PaintedFx.pivot(id)*_cell,0,0,0,0,Color(1,1,1,0.72))
-
-
 func _draw_preview() -> void:
-	if sim.has_method("try_combo"):
-		preload("res://scripts/ui/crossing_hint.gd").draw(self)
-	# 1.0.1 drag & drop ghost: follows the pointer, tinted valid/invalid with the
-	# refusal reason drawn on the cell.
-	if _drag_on:
-		_draw_drag_ghost()
-	# ghost of tower being placed (tap-select path)
-	if _build_type != "" and _in_board(_hover) and _tower_at(_hover).is_empty():
-		var ctr := _cell_center(_hover)
-		var s := _cell * 0.74
-		var rect := Rect2(ctr - Vector2(s, s) * 0.5, Vector2(s, s))
-		var ok: bool = sim.buildable(_hover)
-		if sim.has_method("build_error"):
-			ok = ok and String(sim.build_error(_hover, _build_type)) == ""
-		var col := C_HEALTH if ok else C_ENEMY
-		_draw_placement(_hover,_build_type,col)
-	# portal guidance (§7, §11.3; 1.0.1: allowed cells + direction + refusal reason)
-	if _build_type == "portal" or (_drag_on and _drag_type=="portal"):
-		_draw_portal_guidance()
-	# attach preview line
-	if _attach_src.x >= 0:
-		var a := _cell_center(_attach_src)
-		var b := _pointer if not _in_board(_hover) else _cell_center(_hover)
-		var col := C_ACCENT
-		var valid := false
-		if _in_board(_hover) and not _tower_at(_hover).is_empty():
-			valid = String(sim.attach_error(_attach_src, _hover)) == ""
-			col = C_OK if valid else C_ENEMY
-		draw_dashed_line(a, b, col, 2.5, 8.0, true)
-		# highlight candidate hosts
-		for k in sim.towers.keys():
-			var cell := k as Vector2i
-			if cell == _attach_src:
-				continue
-			if String(sim.attach_error(_attach_src, cell)) == "":
-				var hr := Rect2(_cell_center(cell) - Vector2.ONE*_cell*0.5, Vector2(_cell, _cell)).grow(-4)
-				draw_rect(hr, Color(C_OK.r, C_OK.g, C_OK.b, 0.12), true)
-				draw_rect(hr, C_OK, false, 3.0)
-
+	Ghost.draw_preview(self)
 
 ## 1.0.1: persistent anchors for every BUILT temporal loop, taken from the sim's
 ## portal_endpoints() (entry/exit path indices). A sim without the method simply
 ## draws nothing — the HUD never invents anchors or crashes.
 func _draw_built_portals() -> void:
-	if not _ok():
-		return
-	if not sim.has_method("portal_endpoints"):
-		return
-	for k in sim.towers.keys():
-		var cell := k as Vector2i
-		if String((sim.towers[k] as Dictionary).get("id", "")) != "portal":
-			continue
-		var ep := _portal_endpoints(cell)
-		if ep.is_empty() or String(ep.get("error", "")) != "":
-			continue
-		_draw_gate(ep,_selected==cell,false)
-
-
-func _draw_gate(ep: Dictionary,arrows: bool,preview: bool) -> void:
-	var anchors := {}
-	for trace: PackedVector2Array in ep.traces:
-		if trace.size()<2:
-			continue
-		var path := _routes.on_road(trace,sim.road_strokes)
-		if arrows:
-			_routes.trace(self,path,0.0 if _reduced_effects else _anim_t,0.95)
-		anchors[path[0]] = true
-		anchors[path[-1]] = false
-	# A shared entrance at a fork can have two different exits.
-	for point in anchors:
-		var entry: bool = anchors[point]
-		var center := _w2s(point)
-		var dial := _sprites.tex("rift.entry" if entry else "rift.exit")
-		if dial!=null:
-			draw_texture_rect(dial,_portal_dial_rect(dial,center,_cell),false,Color(1,0.89,0.80))
-		if preview or dial==null:
-			var label := "ВХОД" if entry else "ВЫХОД"
-			var offset := _cell*0.42+8
-			if center.y-offset<_board_viewport().position.y+8:
-				offset = -_cell*0.25-10
-			var mid := center-Vector2(0,offset)
-			var size := Vector2(48 if entry else 54,17)
-			var box := Rect2(mid-size*0.5,size)
-			draw_rect(box,Color("24160dea"))
-			draw_rect(box,Color("ad8849"),false,1)
-			_text_c(_font_head,mid,label,12,Color("ffda98" if entry else "d7e5ac"))
-
+	Ghost.draw_built_portals(self)
 
 ## Destination rect for a Chrono-portal dial centred on a route cell. The note gives
 ## scale 0.16 at a 96px cell; we rescale linearly to the actual `cell_px`.
-func _portal_dial_rect(t: Texture2D, center: Vector2, cell_px: float) -> Rect2:
-	var s := t.get_size()
-	var k := cell_px / 96.0
-	var kscale := 0.16 * k
-	var kpivot := Vector2(194, 282) * kscale
-	var ksize := s * kscale
-	return Rect2(center - kpivot, ksize)
-
-
 ## 1.0.1: the ghost of the tower being dragged from the palette.
-func _draw_drag_ghost() -> void:
-	if not _in_board(_drag_cell):
-		return
-	var ctr := _cell_center(_drag_cell)
-	var s := _cell * 0.74
-	var rect := Rect2(ctr - Vector2(s, s) * 0.5, Vector2(s, s))
-	var ok: bool = sim.buildable(_drag_cell)
-	if sim.has_method("build_error"):
-		ok = ok and String(sim.build_error(_drag_cell, _drag_type)) == ""
-	var col := C_HEALTH if ok else C_ENEMY
-	_draw_placement(_drag_cell,_drag_type,col)
-	# a small label follows the pointer so the payload is always legible
-	var tag := _type_name(_drag_type)
-	draw_string(_font_mono, _drag_pos + Vector2(14, -10), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, C_PAPER)
-	if not ok:
-		_text_c(_font_mono, ctr + Vector2(0, _cell * 0.72), _build_message(_drag_cell, _drag_type), 11, C_ENEMY)
-
-
 ## Follow the candidate along both straight sections and corners. Draw the path and
 ## the refusal reason for the active (hovered or dragged) candidate cell.
-func _draw_portal_guidance() -> void:
-	if not _ok():
-		return
-	var cell := _drag_cell if _drag_on else _hover
-	if _in_board(cell):
-		_draw_portal_preview(cell)
-
-
 ## Every empty cell where a portal build would be accepted (presentation only).
 func _portal_allowed_cells() -> Array:
-	var out: Array = []
-	if not _ok():
-		return out
-	for y in range(_bh):
-		for x in range(_bw):
-			var cell := Vector2i(x, y)
-			if not _tower_at(cell).is_empty():
-				continue
-			if _portal_reason(cell) == "":
-				out.append(cell)
-	return out
-
+	return Ghost.portal_allowed_cells(self)
 
 ## Why a portal cannot be built at `cell` ("" = it can). Uses the sim's own
 ## build_error when available, else the portal preview error.
 func _portal_reason(cell: Vector2i) -> String:
-	if not _ok():
-		return ""
-	if sim.has_method("build_error"):
-		var e := String(sim.build_error(cell, "portal"))
-		if e != "":
-			return e
-	if sim.has_method("portal_preview"):
-		return String(sim.portal_preview(cell).get("error", ""))
-	return ""
-
+	return Ghost.portal_reason(self, cell)
 
 ## Direct anchors of a BUILT loop (1.0.1 sim API). A missing method must never
 ## crash the HUD — it degrades to an empty result.
 func _portal_endpoints(cell: Vector2i) -> Dictionary:
-	if not (_ok() and sim.has_method("portal_endpoints")):
-		return {}
-	var pv = sim.portal_endpoints(cell)
-	if not (pv is Dictionary):
-		return {}
-	return _normalise_portal_anchor(pv)
-
+	return Ghost.portal_endpoints(self, cell)
 
 ## Normalise a {entry, exit, error} anchor (path indices or cells) into cells.
 func _normalise_portal_anchor(pv: Dictionary) -> Dictionary:
-	var points: PackedVector2Array = pv.get("points",PackedVector2Array())
-	var entry := _portal_cell(pv.get("entry",null))
-	var exit := _portal_cell(pv.get("exit",null))
-	if points.size()>=2:
-		entry = Placement.key(points[0])
-		exit = Placement.key(points[-1])
-	elif entry.x>=0 and exit.x>=0:
-		points = PackedVector2Array([Placement.point(entry),Placement.point(exit)])
-	return {"entry_cell":entry,"exit_cell":exit,"points":points,"traces":pv.get("traces",[points]),"error":String(pv.get("error",""))}
-
-
-func _draw_portal_preview(cell: Vector2i) -> void:
-	if not (_ok() and sim.has_method("portal_preview")):
-		return
-	var pv: Dictionary = sim.portal_preview(cell)
-	var err := String(pv.get("error", ""))
-	if err != "":
-		var hr := Rect2(_cell_center(cell) - Vector2.ONE*_cell*0.5, Vector2(_cell, _cell)).grow(-3)
-		draw_rect(hr, Color(C_ENEMY.r, C_ENEMY.g, C_ENEMY.b, 0.12), true)
-		draw_rect(hr, C_ENEMY, false, 2.0)
-		_text_c(_font_mono, _cell_center(cell) + Vector2(0, _cell * 0.7), err, 11, C_ENEMY)
-		return
-	var ep := _normalise_portal_anchor(pv)
-	_draw_gate(ep,true,true)
-
+	return Ghost.normalise_portal_anchor(self, pv)
 
 func _portal_cell(v) -> Vector2i:
-	# entry/exit may be a path index (int) or an explicit cell (Vector2i).
-	if v is Vector2i:
-		return v
-	if v is int or v is float:
-		var idx := int(v)
-		if _ok() and idx >= 0 and idx < sim.path.size():
-			return sim.path[idx] as Vector2i
-	return Vector2i(-1, -1)
-
+	return Ghost.portal_cell(self, v)
 
 # ----------------------------------------------------------------- bars
 func _draw_bars(W: float, H: float) -> void:

@@ -1,4 +1,9 @@
 extends RefCounted
+const Supplies := preload("res://scripts/expedition/supply_actions.gd")
+const SaveReader := preload("res://scripts/m2/save_reader.gd")
+const Spawn := preload("res://scripts/m2/spawn.gd")
+const March := preload("res://scripts/m2/enemy_movement.gd")
+const Timeline := preload("res://scripts/expedition/battle_timeline.gd")
 signal encountered(enemy: Dictionary)
 signal combined(code: String)
 signal formation_fired(shot: Dictionary)
@@ -1602,453 +1607,51 @@ func set_target_priority(cell: Vector2i, mode: int) -> bool:
 	return true
 
 # ---------------------------------------------------------------- supplies
-func _supply_arm_route(arm: int) -> Array:
-	if Maps.is_fork(map_id):
-		return Maps.route_for(Maps.resolve(map_id), clampi(arm, 0, 1))
-	return path
-
-func _supply_radius_reaches(cell: Vector2i, target_pos: Vector2) -> bool:
-	if not towers.has(cell):
-		return false
-	var id: String = String(towers[cell]["id"])
-	var reach: float = tower_range(cell)
-	if id == "seeds":
-		reach = maxf(reach, 2.5)
-	return Placement.point(cell).distance_to(target_pos) <= reach + 0.05
-
 ## Nearest point on a real route arm for a world-space tap. The returned
 ## dictionary is a stable preview/target payload (arm + progress).
 func supply_route_point(world: Vector2, tolerance: float = 0.9) -> Dictionary:
-	var options: Array = [0]
-	if Maps.is_fork(map_id):
-		options = [0, 1]
-	var best: Dictionary = {}
-	var best_dist: float = tolerance
-	for arm_value in options:
-		var arm: int = int(arm_value)
-		var route: Array = _supply_arm_route(arm)
-		if route.size() < 2:
-			continue
-		for i in range(route.size() - 1):
-			var p0: Vector2 = Placement.point(route[i])
-			var p1: Vector2 = Placement.point(route[i + 1])
-			var q: Vector2 = Geometry2D.get_closest_point_to_segment(world, p0, p1)
-			var d: float = world.distance_to(q)
-			if d > best_dist:
-				continue
-			var seg: Vector2 = p1 - p0
-			var t: float = 0.0
-			if seg.length_squared() > 0.000001:
-				t = clampf((q - p0).dot(seg) / seg.length_squared(), 0.0, 1.0)
-			var progress: float = float(i) + t
-			if progress < 0.05 or progress > float(route.size() - 1) - 0.05:
-				continue
-			best_dist = d
-			best = {"valid": true, "arm": arm, "progress": progress, "point": q, "route": route}
-	if best.is_empty():
-		return {"valid": false, "error": "Нужна точка на линии движения внутри поля"}
-	return best
+	return Supplies.supply_route_point(self, world, tolerance)
 
 func second_tree_preview(point: Dictionary) -> Dictionary:
-	var error: String = second_tree_error(point)
-	return {
-		"valid": error == "",
-		"error": error,
-		"arm": int(point.get("arm", 0)),
-		"progress": float(point.get("progress", 0.0)),
-		"point": point.get("point", Vector2.ZERO),
-		"ttl": 8.0,
-	}
+	return Supplies.second_tree_preview(self, point)
 
 func second_tree_error(point: Dictionary) -> String:
-	if phase == "win" or phase == "loss":
-		return "Бой завершён"
-	if not (point is Dictionary) or not bool(point.get("valid", false)):
-		return String((point as Dictionary).get("error", "Нужна точка на маршруте")) if point is Dictionary else "Нужна точка на маршруте"
-	var arm: int = int(point.get("arm", 0))
-	var progress: float = float(point.get("progress", -1.0))
-	var route: Array = _supply_arm_route(arm)
-	if progress < 0.05 or progress > float(route.size() - 1) - 0.05:
-		return "Нельзя поставить Семя за выходом"
-	for tree in _second_trees:
-		if int(tree.get("arm", 0)) == arm and absf(float(tree.get("progress", -999.0)) - progress) <= 0.35:
-			return "В этой точке уже растёт второе Древо"
-	return ""
+	return Supplies.second_tree_error(self, point)
 
 func plant_second_tree(point: Dictionary) -> bool:
-	last_error = second_tree_error(point)
-	if last_error != "":
-		return false
-	_second_tree_seq += 1
-	var center: Vector2 = point.get("point", Vector2.ZERO)
-	_second_trees.append({
-		"id": _second_tree_seq,
-		"arm": int(point.get("arm", 0)),
-		"progress": float(point.get("progress", 0.0)),
-		"point": center,
-		"ttl": 8.0,
-		"held": [],
-		"warden_time": {},
-		"warden_done": {},
-	})
-	revision += 1
-	last_error = ""
-	return true
+	return Supplies.plant_second_tree(self, point)
 
 func giant_ashes_sources() -> Array:
-	var counts: Dictionary = {}
-	for e in enemies:
-		if float(e.get("hp", 0.0)) <= 0.0:
-			continue
-		var w: int = int(e.get("wave", -1))
-		counts[w] = int(counts.get(w, 0)) + 1
-	var out: Array = []
-	for w in counts.keys():
-		out.append({"wave": int(w), "count": int(counts[w])})
-	return out
+	return Supplies.giant_ashes_sources(self)
 
 func giant_ashes_error(wave_no: int) -> String:
-	if phase == "win" or phase == "loss":
-		return "Бой завершён"
-	var count: int = 0
-	for e in enemies:
-		if int(e.get("wave", -1)) == wave_no and float(e.get("hp", 0.0)) > 0.0:
-			count += 1
-	if count < 2:
-		return "Нужно как минимум два живых врага выбранной волны"
-	return ""
-
-func _enemy_progress_share(e: Dictionary) -> float:
-	var length: int = _route_len(e)
-	if length <= 1:
-		return 0.0
-	return clampf(float(e.get("progress", 0.0)) / float(length - 1), 0.0, 1.0)
+	return Supplies.giant_ashes_error(self, wave_no)
 
 func use_giant_ashes(wave_no: int) -> bool:
-	last_error = giant_ashes_error(wave_no)
-	if last_error != "":
-		return false
-	var selected: Array = []
-	for e in enemies:
-		if int(e.get("wave", -1)) == wave_no and float(e.get("hp", 0.0)) > 0.0:
-			selected.append(e)
-	if selected.size() < 2:
-		last_error = "Нужно как минимум два живых врага выбранной волны"
-		return false
-	var leader: Dictionary = selected[0]
-	for e in selected:
-		if bool(e.has("warden")) and not bool(leader.has("warden")):
-			leader = e
-			continue
-		if bool(e.has("warden")) != bool(leader.has("warden")):
-			continue
-		if _enemy_progress_share(e) > _enemy_progress_share(leader) + 0.000001:
-			leader = e
-		elif is_equal_approx(_enemy_progress_share(e), _enemy_progress_share(leader)) and int(e.get("id", 0)) < int(leader.get("id", 0)):
-			leader = e
-	var total_hp: float = 0.0
-	var total_max: float = 0.0
-	var total_reward: int = int(leader.get("reward", Chaos.REWARD_DEFAULT))
-	var slowest_speed: float = float(leader.get("speed_base", 1.0))
-	var merged_ids: Array = []
-	var merged_waves: Array = []
-	var merged_pay_keys: Array = []
-	var statuses: Dictionary = {}
-	var status_caps: Dictionary = {"poison": POISON_MAX, "burn": BURN_MAX, "slow": SLOW_MAX, "frost": 8.0, "charge": 6.0, "curse": 6.0}
-	for e in selected:
-		total_hp += float(e.get("hp", 0.0))
-		total_max += float(e.get("max_hp", 0.0))
-		if e != leader:
-			total_reward += int(e.get("reward", Chaos.REWARD_DEFAULT))
-		if e != leader and float(e.get("speed_base", slowest_speed)) < slowest_speed:
-			slowest_speed = float(e.get("speed_base", slowest_speed))
-		if e != leader:
-			merged_ids.append(int(e.get("id", -1)))
-		for mid in e.get("merged_ids", []):
-			if not merged_ids.has(int(mid)):
-				merged_ids.append(int(mid))
-		var w: int = int(e.get("wave", wave_no))
-		if not merged_waves.has(w):
-			merged_waves.append(w)
-		for mw in e.get("merge_waves", []):
-			if not merged_waves.has(int(mw)):
-				merged_waves.append(int(mw))
-		for pk in e.get("merged_pay_keys", [e.get("pay_key", "")]):
-			if String(pk) != "" and not merged_pay_keys.has(String(pk)):
-				merged_pay_keys.append(String(pk))
-		for key in ["poison", "burn", "slow", "frost", "charge", "curse", "venom", "doom", "frozen"]:
-			if e.has(key) and float(e.get(key, 0.0)) > float(statuses.get(key, 0.0)):
-				statuses[key] = float(e.get(key, 0.0))
-		if e.has("holds") and e["holds"] is Dictionary:
-			if not leader.has("holds"):
-				leader["holds"] = {}
-			for source in (e["holds"] as Dictionary).keys():
-				leader["holds"][source] = maxf(float(leader["holds"].get(source, 0.0)), float((e["holds"] as Dictionary)[source]))
-	merged_waves.sort()
-	for key in statuses.keys():
-		var val: float = float(statuses[key])
-		if status_caps.has(key):
-			val = minf(val, float(status_caps[key]))
-		leader[key] = val
-	for key in ["ashes_giant"]:
-		leader[key] = true
-	leader["hp"] = total_hp
-	leader["max_hp"] = total_max
-	leader["speed_base"] = slowest_speed
-	leader["reward"] = total_reward
-	leader["merged_ids"] = merged_ids
-	leader["merge_waves"] = merged_waves
-	leader["merge_count"] = 1 + merged_ids.size()
-	leader["merged_pay_keys"] = merged_pay_keys
-	# Remove every other selected body and release its route exactly once.
-	var removed: Dictionary = {}
-	for e in selected:
-		if e == leader:
-			continue
-		removed[int(e.get("id", -1))] = true
-		_release_route(e)
-		_drop_second_tree_hold(int(e.get("id", -1)))
-	var kept: Array = []
-	for e in enemies:
-		if not removed.has(int(e.get("id", -1))):
-			kept.append(e)
-	enemies = kept
-	revision += 1
-	last_error = ""
-	return true
+	return Supplies.use_giant_ashes(self, wave_no)
 
 # --- last argument ----------------------------------------------------------
 func last_argument_error(cell: Vector2i, target: Dictionary) -> String:
-	if phase == "win" or phase == "loss":
-		return "Бой завершён"
-	if ExpeditionRules.has_vow(battle_context, "irrevocable"):
-		return "Неотвратимость запрещает продажу и Последний довод"
-	if not towers.has(cell):
-		return "Башня не найдена"
-	var id: String = String(towers[cell]["id"])
-	if not ATTACKERS.has(id):
-		return "Эта башня не наносит урон"
-	if not ExpeditionRules.allows_sell(battle_context):
-		return "Продажа запрещена"
-	if int(_invest.get(cell, _invest_for(towers[cell]))) <= 0:
-		return "У башни нет вложений для залпа"
-	if not (target is Dictionary) or not bool(target.get("valid", false)):
-		return String((target as Dictionary).get("error", "Нужна точка дороги")) if target is Dictionary else "Нужна точка дороги"
-	var arm: int = int(target.get("arm", 0))
-	var progress: float = float(target.get("progress", -1.0))
-	var route: Array = _supply_arm_route(arm)
-	if progress < 0.0 or progress > float(route.size() - 1) - 0.05:
-		return "Точка вне маршрута"
-	var point: Vector2 = target.get("point", Vector2.ZERO)
-	if not _supply_radius_reaches(cell, point):
-		return "Точка дороги вне досягаемости башни"
-	var count: int = 0
-	for e in enemies:
-		if float(e.get("hp", 0.0)) <= 0.0:
-			continue
-		if int(e.get("arm", 0)) != arm:
-			continue
-		if absf(float(e.get("progress", 0.0)) - progress) <= 1.2:
-			count += 1
-	if count == 0:
-		return "На участке нет врагов — дождитесь цели или отмените"
-	return ""
+	return Supplies.last_argument_error(self, cell, target)
 
 func last_argument_preview(cell: Vector2i, target: Dictionary) -> Dictionary:
-	var error: String = last_argument_error(cell, target)
-	var invest: int = _invest_for(towers.get(cell, {})) if towers.has(cell) else 0
-	if towers.has(cell):
-		invest = int(_invest.get(cell, invest))
-	var progress: float = float(target.get("progress", 0.0)) if target is Dictionary else 0.0
-	var count: int = 0
-	if towers.has(cell) and target is Dictionary and bool(target.get("valid", false)):
-		for e in enemies:
-			if float(e.get("hp", 0.0)) > 0.0 and int(e.get("arm", 0)) == int(target.get("arm", 0)) and absf(float(e.get("progress", 0.0)) - progress) <= 1.2:
-				count += 1
-	return {
-		"valid": error == "",
-		"error": error,
-		"budget": invest * 4,
-		"sell_value": sell_value(cell),
-		"enemies": count,
-		"from": progress - 1.2,
-		"to": progress + 1.2,
-	}
+	return Supplies.last_argument_preview(self, cell, target)
 
 func use_last_argument(cell: Vector2i, target: Dictionary) -> bool:
-	last_error = last_argument_error(cell, target)
-	if last_error != "":
-		return false
-	var invest: int = int(_invest.get(cell, _invest_for(towers[cell])))
-	if invest <= 0:
-		last_error = "У башни нет вложений для залпа"
-		return false
-	var budget: int = invest * 4
-	var arm: int = int(target.get("arm", 0))
-	var progress: float = float(target.get("progress", 0.0))
-	var origin: Vector2 = _center(cell)
-	var target_point: Vector2 = target.get("point", Vector2.ZERO)
-	var id: String = String(towers[cell]["id"])
-	var victims: Array = []
-	for e in enemies:
-		if float(e.get("hp", 0.0)) > 0.0 and int(e.get("arm", 0)) == arm and absf(float(e.get("progress", 0.0)) - progress) <= 1.2:
-			victims.append(e)
-	if victims.is_empty():
-		last_error = "На участке нет врагов"
-		return false
-	if not sell(cell):
-		return false
-	var share: float = float(budget) / float(victims.size())
-	for e in victims:
-		_damage(e, share)
-	_emit_shot(origin, target_point, id, 0.45)
-	shots.back().merge({"supply": "last_argument", "budget": budget, "arm": arm, "progress": progress, "victims": victims.size()})
-	last_error = ""
-	return true
+	return Supplies.use_last_argument(self, cell, target)
 
 # --- twin coin --------------------------------------------------------------
 func twin_coin_candidates() -> Array:
-	var out: Array = _sorted_cells()
-	return out
+	return Supplies.twin_coin_candidates(self)
 
 func twin_coin_source(item_uid: String) -> Vector2i:
-	last_error = ""
-	if phase == "win" or phase == "loss":
-		last_error = "Бой завершён"
-		return SENTINEL
-	if ExpeditionRules.has_vow(battle_context, "solitude"):
-		last_error = "Одиночество исключает Монету"
-		return SENTINEL
-	var candidates: Array = twin_coin_candidates()
-	if candidates.is_empty():
-		last_error = "Нет реальных башен для броска"
-		return SENTINEL
-	if _coin_sources.has(item_uid):
-		var stored: Vector2i = _coin_sources[item_uid]
-		if candidates.has(stored):
-			return stored
-		last_error = "Зафиксированная башня исчезла"
-		return SENTINEL
-	var base: String = "%s:%s:%s:%s" % [String(battle_context.get("run_id", "battle")), str(battle_context.get("seed", 0)), map_id, item_uid]
-	var index: int = absi(base.hash()) % candidates.size()
-	var chosen: Vector2i = candidates[index]
-	_coin_sources[item_uid] = chosen
-	return chosen
-
-func _portal_gate_map_excluding(exclude: Vector2i, extra_positions: Array = []) -> Dictionary:
-	# Build geoms for all portals except source, plus optional new copy cells.
-	var routes: Array = _portal_routes(path, Maps.resolve(map_id))
-	var occ: Array = []
-	var gates_by_cell: Dictionary = {}
-	var cells: Array = _sorted_cells()
-	for cell in cells:
-		if cell == exclude or not towers.has(cell) or String(towers[cell]["id"]) != "portal":
-			continue
-		var plan: Dictionary = Board.portal_plan(routes, cell, occ, portal_distance(), towers[cell].get("anchor", {}))
-		if not plan.has("error"):
-			gates_by_cell[cell] = plan
-			occ.append_array(plan.gates)
-	return {"routes": routes, "occupied": occ, "gates": gates_by_cell}
+	return Supplies.twin_coin_source(self, item_uid)
 
 func twin_coin_error(source: Vector2i, positions: Array) -> String:
-	if phase == "win" or phase == "loss":
-		return "Бой завершён"
-	if ExpeditionRules.has_vow(battle_context, "solitude"):
-		return "Одиночество исключает Монету"
-	if not towers.has(source):
-		return "Башня-исходник не найдена"
-	if positions.size() != 3:
-		return "Нужно ровно три позиции для копий"
-	var id: String = String(towers[source]["id"])
-	var temp: Dictionary = {}
-	for c in towers:
-		if c != source:
-			temp[c] = towers[c]
-	var placed: Array = []
-	for index in range(3):
-		if not (positions[index] is Vector2i):
-			return "Некорректная точка копии"
-		var pos: Vector2i = positions[index]
-		if placed.has(pos):
-			return "Копии должны стоять в разных местах"
-		if not Placement.clear_at(pos, Vector2i(WIDTH, HEIGHT), road_strokes, temp):
-			return "Место для копии занято, на дороге или за краем поля"
-		temp[pos] = {"id": id}
-		placed.append(pos)
-	if id == "portal":
-		var gates_info: Dictionary = _portal_gate_map_excluding(source)
-		var occ: Array = (gates_info["occupied"] as Array).duplicate()
-		var routes: Array = gates_info["routes"]
-		for pos in placed:
-			var plan: Dictionary = Board.portal_plan(routes, pos, occ, portal_distance())
-			if plan.has("error"):
-				return String(plan["error"])
-			occ.append_array(plan.gates)
-	return ""
+	return Supplies.twin_coin_error(self, source, positions)
 
 func use_twin_coin(item_uid: String, source: Vector2i, positions: Array) -> bool:
-	last_error = ""
-	var fixed: Vector2i = twin_coin_source(item_uid)
-	if last_error != "":
-		return false
-	if fixed != source:
-		last_error = "Результат броска уже зафиксирован для этого экземпляра"
-		return false
-	var error: String = twin_coin_error(source, positions)
-	if error != "":
-		last_error = error
-		return false
-	var original: Dictionary = towers[source]
-	var source_id: String = String(original["id"])
-	var source_level: int = int(original.get("level", 1))
-	var source_track: Dictionary = (original.get("track", {}) as Dictionary).duplicate(true)
-	var source_priority: int = int(original.get("priority", TARGET_PRIORITY_NEAREST))
-	var total_invest: int = int(_invest.get(source, _invest_for(original)))
-	var base_share: int = total_invest / 3
-	var remainder: int = total_invest % 3
-	# Remove source without refund or kill payout.
-	var host: Vector2i = original.get("host", SENTINEL)
-	if host != SENTINEL and towers.has(host):
-		(towers[host]["mods"] as Array).erase(source)
-	for m in original.get("mods", []):
-		if towers.has(m):
-			towers[m]["host"] = SENTINEL
-			_no_auto.erase(m)
-	towers.erase(source)
-	_invest.erase(source)
-	_cd.erase(source)
-	_ramp.erase(source)
-	_no_auto.erase(source)
-	_recipe_active.erase(source)
-	_recipe_locks.erase(source)
-	# Create three complete copies with new UIDs and split investment exactly.
-	for index in range(3):
-		var pos: Vector2i = positions[index]
-		var copy: Dictionary = _make_tower(source_id, source_level)
-		copy["track"] = source_track.duplicate(true)
-		copy["priority"] = source_priority
-		if source_id == "portal":
-			var gi: Dictionary = _portal_gate_map_excluding(source, positions)
-			var occ_now: Array = []
-			for cell_key in _sorted_cells():
-				if cell_key == pos:
-					continue
-				if towers.has(cell_key) and String(towers[cell_key]["id"]) == "portal":
-					var pplan: Dictionary = Board.portal_plan((gi["routes"] as Array), cell_key, occ_now, portal_distance(), towers[cell_key].get("anchor", {}))
-					if not pplan.has("error"):
-						occ_now.append_array(pplan.gates)
-			var plan: Dictionary = Board.portal_plan((gi["routes"] as Array), pos, occ_now, portal_distance())
-			if not plan.has("error"):
-				copy["anchor"] = plan.pin
-		towers[pos] = copy
-		_invest[pos] = base_share + (1 if index < remainder else 0)
-		_cd[pos] = 0.0
-	if ExpeditionRules.allows_attach(battle_context):
-		for pos in positions:
-			_auto_connect(pos)
-	revision += 1
-	last_error = ""
-	return true
+	return Supplies.use_twin_coin(self, item_uid, source, positions)
 
 # ---------------------------------------------------------------- save/restore
 func checkpoint() -> Dictionary:
@@ -2059,310 +1662,7 @@ func checkpoint() -> Dictionary:
 	return _snapshot()
 
 func restore(data: Dictionary) -> bool:
-	last_error = ""
-	if typeof(data) != TYPE_DICTIONARY:
-		last_error = "Некорректные данные сохранения"
-		return false
-	# Only format version 1 exists. An explicit unknown version is refused; a
-	# missing version is treated as legacy v1 (M1 saves predate the field).
-	if data.has("version"):
-		if not _is_num(data["version"]) or int(data["version"]) != 1:
-			last_error = "Неподдерживаемая версия сохранения"
-			return false
-	for key in ["wave", "material", "integrity", "towers"]:
-		if not data.has(key):
-			last_error = "Повреждённое сохранение"
-			return false
-	# Strict scalar typing: a malformed scalar/vector/bool in a required numeric
-	# field is rejected BEFORE any state mutation, so a damaged save can never
-	# leave the sim half-restored (see M5 acceptance).
-	if not _is_num(data["wave"]) or not _is_num(data["material"]) or not _is_num(data["integrity"]):
-		last_error = "Повреждённое сохранение"
-		return false
-	if data.has("speed") and not _is_num(data["speed"]):
-		last_error = "Повреждённое сохранение"
-		return false
-	var saved_battle: Dictionary = {}
-	if data.has("expedition"):
-		if not (data["expedition"] is Dictionary) or not ExpeditionRules.validate_battle_context(data["expedition"]):
-			last_error = "Некорректный контекст экспедиции"
-			return false
-		saved_battle = (data["expedition"] as Dictionary).duplicate(true)
-	var new_wave: int = int(data["wave"])
-	if new_wave < 1 or new_wave > WAVE_HARD_LIMIT:
-		last_error = "Повреждённое сохранение"
-		return false
-	if not saved_battle.is_empty() and new_wave > ExpeditionRules.wave_limit(saved_battle):
-		last_error = "Волна выходит за пределы экспедиционного поля"
-		return false
-	# M6 game mode: a legacy save (pre-modes) has no field and stays endless.
-	# The mode decides the wave ceiling, so a campaign save pointing past the last
-	# campaign wave is refused HERE, before any state mutation: accepting it would
-	# leave the run in a dead end (nothing to start, no wave to win with).
-	var saved_mode: String = String(data.get("mode", MODE_ENDLESS))
-	if saved_mode != MODE_ENDLESS and saved_mode != MODE_CAMPAIGN:
-		saved_mode = MODE_ENDLESS
-	if not saved_battle.is_empty() and saved_mode != MODE_ENDLESS:
-		last_error = "Экспедиция не является обычной кампанией"
-		return false
-	if saved_mode == MODE_CAMPAIGN and new_wave > CAMPAIGN_WAVES:
-		last_error = "Повреждённое сохранение"
-		return false
-	if not (data["towers"] is Array):
-		last_error = "Повреждённое сохранение"
-		return false
-	# M6: the map the run is played on. A save from before maps existed has no
-	# such field and belongs to the default (legacy) route; an unknown id is a
-	# damaged save, not a silent switch to another map.
-	var saved_map: String = Maps.DEFAULT_ID
-	if data.has("map"):
-		if not (data["map"] is String) or not Maps.has(String(data["map"])):
-			last_error = "Повреждённое сохранение"
-			return false
-		saved_map = String(data["map"])
-	if not saved_battle.is_empty() and String(saved_battle.get("map", "")) != saved_map:
-		last_error = "Карта не совпадает с маршрутом экспедиции"
-		return false
-	var saved_prep: float = PREP_TIME * float(Maps.tuning(saved_map).get("timer", 1.0))
-	if data.has("prep_timer"):
-		if not (data.has("prep_timer")) or not _is_num(data["prep_timer"]):
-			last_error = "Повреждённое сохранение"
-			return false
-		saved_prep = clampf(float(data["prep_timer"]), 0.0, PREP_TIME * 4.0)
-
-	var saved_layout := Maps.resolve(saved_map)
-	var saved_road := _road_geometry(Maps.route_for(saved_layout,0),saved_layout)
-	var tmp: Dictionary = {}
-	var expedition_type_counts: Dictionary = {}
-	var used_uids: Dictionary = {}
-	var next_uid_guess: int = 1
-	var max_uid: int = 0
-	for rec in data["towers"]:
-		if not (rec is Dictionary) or not rec.has("x") or not rec.has("y") or not rec.has("id"):
-			last_error = "Повреждённое сохранение"
-			return false
-		if not _is_num(rec["x"]) or not _is_num(rec["y"]) or not (rec["id"] is String):
-			last_error = "Повреждённое сохранение"
-			return false
-		if rec.has("level") and not _is_num(rec["level"]):
-			last_error = "Повреждённое сохранение"
-			return false
-		if (rec.has("host_x") and not _is_num(rec["host_x"])) or (rec.has("host_y") and not _is_num(rec["host_y"])):
-			last_error = "Повреждённое сохранение"
-			return false
-		var cell := Vector2i(int(rec["x"]), int(rec["y"]))
-		var id := String(rec["id"])
-		if not TYPES.has(id) or not Placement.clear_at(cell,Vector2i(WIDTH,HEIGHT),saved_road,tmp):
-			last_error = "Повреждённое сохранение"
-			return false
-		if not saved_battle.is_empty():
-			if not ExpeditionRules.allows_tower(saved_battle, id):
-				last_error = "Сохранена башня вне выбранных фракций"
-				return false
-			expedition_type_counts[id] = int(expedition_type_counts.get(id, 0)) + 1
-			if ExpeditionRules.has_vow(saved_battle, "solitude") and int(expedition_type_counts[id]) > 1:
-				last_error = "Одиночество: дубликат башни в сохранении"
-				return false
-		var level: int = int(rec.get("level", 1))
-		if level < 1 or level > MAX_LEVEL:
-			last_error = "Повреждённое сохранение"
-			return false
-		var host := SENTINEL
-		if rec.has("host_x") and rec.has("host_y"):
-			var hx: int = int(rec["host_x"])
-			var hy: int = int(rec["host_y"])
-			if hx >= 0 and hy >= 0:
-				host = Vector2i(hx, hy)
-		# 1.1 track migration: an old 1.0.x save stores only `level`. Distribute the
-		# legacy level across the applicable rows so no improvement/investment is
-		# lost; a 1.1 save carries the exact rows verbatim.
-		var track: Dictionary = {}
-		var stored: Dictionary = rec["track"] if rec.get("track") is Dictionary else {}
-		# A PARTIAL track dict must not count as a full 1.1 save: fill every missing
-		# applicable row from the legacy level so no improvement is silently lost.
-		var had_track: bool = not _track_ids(id).is_empty()
-		for stat in _track_ids(id):
-			if stored.has(stat) and _is_num(stored[stat]):
-				track[stat] = clampi(int(stored[stat]), TRACK_START, MAX_TRACK_LEVEL)
-			else:
-				track[stat] = clampi(level, TRACK_START, MAX_TRACK_LEVEL)
-				had_track = false
-		if not saved_battle.is_empty() and _track_ids(id).has("range") and not ExpeditionRules.allows_upgrade(saved_battle, "range") and int(track.get("range", 1)) > TRACK_START:
-			last_error = "Забвение: в сохранении улучшена дальность"
-			return false
-		# Exact invested history is persisted for 1.1 saves; a legacy 1.0.x save has
-		# no such field, so reconstruct the legacy group-upgrade cost curve.
-		var invest: int = -1
-		if rec.has("invest") and _is_num(rec["invest"]) and int(rec["invest"]) >= 0:
-			invest = int(rec["invest"])
-		elif not had_track:
-			var base0: int = int(TYPES[id]["cost"])
-			invest = base0
-			for lv in range(2, level + 1):
-				invest += int(round(float(base0) * float(UPGRADE_COST[lv])))
-		var tower_uid: int = 0
-		if rec.has("uid"):
-			if not _is_num(rec["uid"]) or int(rec["uid"]) <= 0:
-				last_error = "Повреждённое сохранение"
-				return false
-			tower_uid = int(rec["uid"])
-			if used_uids.has(tower_uid):
-				last_error = "Повреждённое сохранение"
-				return false
-		else:
-			while used_uids.has(next_uid_guess) or next_uid_guess == tower_uid:
-				next_uid_guess += 1
-			tower_uid = next_uid_guess
-			next_uid_guess += 1
-		used_uids[tower_uid] = true
-		max_uid = maxi(max_uid, tower_uid)
-		tmp[cell] = {"id": id, "level": level, "host": host, "mods": [], "track": track, "invest": invest,
-			"priority": clampi(int(rec.get("priority", TARGET_PRIORITY_NEAREST)), 0, 3), "uid": tower_uid}
-		if id=="portal" and rec.has("anchor"):
-			var pin = rec.anchor
-			if not pin is Dictionary or not _is_num(pin.get("arm")) or not _is_num(pin.get("center")):
-				last_error = "Повреждённое сохранение"
-				return false
-			tmp[cell].anchor = {"arm":int(pin.arm),"center":int(pin.center)}
-	# Preserve manual auto-opt-outs (a saved flag; old saves simply have none).
-	var no_auto_cells: Array = []
-	for rec in data["towers"]:
-		if (rec is Dictionary) and bool(rec.get("no_auto", false)) and rec.has("x") and rec.has("y"):
-			no_auto_cells.append(Vector2i(int(rec["x"]), int(rec["y"])))
-	for cell in tmp:
-		var host: Vector2i = tmp[cell]["host"]
-		if host == SENTINEL:
-			continue
-		if not saved_battle.is_empty() and not ExpeditionRules.allows_attach(saved_battle):
-			last_error = "Разобщение: сохранена запрещённая связь"
-			return false
-		if not tmp.has(host):
-			last_error = "Повреждённое сохранение"
-			return false
-		if not MODIFIERS.has(tmp[cell]["id"]) or not ATTACKERS.has(tmp[host]["id"]):
-			last_error = "Повреждённое сохранение"
-			return false
-		if not _adjacent(cell, host):
-			var saved_axis: Variant = saved_battle.get("axis", null)
-			var linked_by_mirror: bool = false
-			if bool(saved_battle.get("mirror", false)) and saved_axis is Dictionary:
-				var ax: Dictionary = saved_axis
-				var a := Vector2(float(ax.get("ax", 0.0)), float(ax.get("ay", 0.0)))
-				var b := Vector2(float(ax.get("bx", 0.0)), float(ax.get("by", 0.0)))
-				var u: Vector2 = (b - a).normalized() if (b - a).length_squared() > 0.000001 else Vector2.ZERO
-				if u != Vector2.ZERO:
-					for pair in [[cell, host], [host, cell]]:
-						var src: Vector2i = pair[0]
-						var dst_cell: Vector2i = pair[1]
-						var p: Vector2 = Placement.point(src)
-						var reflected: Vector2 = a + 2.0 * u * (p - a).dot(u) - (p - a)
-						var proj: Vector2i = Placement.key(reflected)
-						if proj != src and Placement.near(proj, dst_cell) and Placement.clear_at(proj, Vector2i(WIDTH, HEIGHT), saved_road, tmp):
-							linked_by_mirror = true
-							break
-			if not linked_by_mirror:
-				last_error = "Повреждённое сохранение"
-				return false
-		(tmp[host]["mods"] as Array).append(cell)
-	# Validate portal placement on restore (T14 / GDD §7.1): every stored portal
-	# must still form a legal, non-overlapping candidate on the route of the
-	# SAVED map — the route _reset_to() below installs — not on `path` of the sim
-	# being restored into, which may still be the default map (origin) where the
-	# same portal is illegal. Validating early keeps the commit atomic: a refused
-	# save must not mutate this sim at all.
-	var saved_routes := _portal_routes(Maps.route_for(saved_layout,0),saved_layout)
-	var occ: Array = []
-	for cell in _sorted_keys(tmp):
-		if String(tmp[cell]["id"]) != "portal":
-			continue
-		var c := Board.portal_plan(saved_routes,cell,occ,saved_layout.get("portal_distance",PORTAL_DISTANCE),
-			tmp[cell].get("anchor",{}),not tmp[cell].has("anchor"))
-		if c.has("error"):
-			last_error = "Повреждённое сохранение"
-			return false
-		tmp[cell].anchor = c.pin
-		occ.append_array(c.gates)
-	# Optional M2 recipe leaders (old M1 saves omit the field -> no recipes).
-	# Recipes are advisory extras: a malformed entry is skipped, never allowed to
-	# raise a runtime error or abort a save that is otherwise valid.
-	var recipes: Array = []
-	if data.get("recipes") is Array:
-		recipes = data["recipes"]
-
-	# All validated: commit atomically.
-	var rev: int = revision
-	_reset_to(saved_map)
-	battle_context = saved_battle.duplicate(true)
-	mirror_enabled = bool(saved_battle.get("mirror", false))
-	_apply_axis_dict(saved_battle.get("axis"))
-	_next_tower_uid = max_uid + 1
-	wave = new_wave
-	var expedition_started := not saved_battle.is_empty() and bool(saved_battle.get("started", false))
-	phase = "active" if expedition_started else "prep"
-	prep_running = saved_battle.is_empty() or expedition_started
-	prep_timer = saved_prep
-	auto_waves = expedition_started and ExpeditionRules.forced_auto_waves(saved_battle)
-	material = max(0, int(data["material"]))
-	integrity = clampi(int(data["integrity"]), 0, ExpeditionRules.integrity_cap(saved_battle))
-	var spd: int = int(data.get("speed", 1))
-	speed = spd if (spd == 1 or spd == 2) else 1
-	# M6 game mode: validated at the top (a legacy save without the field is endless).
-	mode = saved_mode
-	if adaptive(): memory.restore(data.get("chaos_memory",{}))
-	var stored_best: Variant = data.get("best_wave", 0)
-	if _is_num(stored_best):
-		best_wave = clampi(int(stored_best), 0, WAVE_HARD_LIMIT)
-	towers = tmp
-	_invest = {}
-	for cell in towers:
-		var rec: Dictionary = towers[cell]
-		var stored: int = int(rec.get("invest", -1))
-		if stored >= 0:
-			_invest[cell] = stored
-		else:
-			_invest[cell] = _invest_for(rec)
-		rec.erase("invest")
-	_no_auto = {}
-	for c in no_auto_cells:
-		if towers.has(c) and MODIFIERS.has(String(towers[c]["id"])):
-			_no_auto[c] = true
-	# 1.1: auto-connect any FREE modifier that has no saved opt-out (migration of
-	# old unlinked towers + a consistent board after load). Direction 1 only: each
-	# free modifier is attached to its nearest host; this deliberately avoids a
-	# cascade where a dual-role tower (fire/electric) would also ADOPT a neighbour
-	# during restore. Saved links and every recipe pin are already restored above.
-	for cell in _sorted_cells():
-		var rec: Dictionary = towers[cell]
-		if not ExpeditionRules.allows_attach(saved_battle):
-			break
-		if MODIFIERS.has(String(rec["id"])) and (rec["host"] as Vector2i) == SENTINEL and not _no_auto.has(cell):
-			var host: Vector2i = _nearest_auto_host(cell)
-			if host != SENTINEL:
-				attach(cell, host)
-	for rec in recipes:
-		if not (rec is Dictionary) or not rec.has("x") or not rec.has("y"):
-			continue
-		if not _is_num(rec["x"]) or not _is_num(rec["y"]):
-			continue
-		var leader := Vector2i(int(rec["x"]), int(rec["y"]))
-		# New saves pin the exact locked members; restore them verbatim when they
-		# still validate (F2). Old M2 saves stored only the leader (backward compat).
-		var members: Array = []
-		if rec.get("members") is Array:
-			for m in rec["members"]:
-				if m is Dictionary and m.has("x") and m.has("y") and _is_num(m["x"]) and _is_num(m["y"]):
-					members.append(Vector2i(int(m["x"]), int(m["y"])))
-		if members.size() == 3 and _recipe_valid_for(leader, members):
-			_recipe_active[leader] = true
-			_recipe_locks[leader] = members.duplicate()
-			continue
-		var cells: Array[Vector2i] = recipe_cells(leader)
-		if cells.size() == 3:
-			_recipe_active[leader] = true
-			_recipe_locks[leader] = cells.duplicate()
-	revision = rev + 1
-	last_error = ""
-	return true
+	return SaveReader.restore(self, data)
 
 ## Dispatch recipe validation by leader type (roots-collectors vs resonance laser).
 func _recipe_valid_for(leader: Vector2i, members: Array) -> bool:
@@ -2378,177 +1678,25 @@ const TOWER_RUNTIME_KEYS: Array = [
 ]
 
 func enable_battle_history() -> void:
-	if history == null:
-		history = ExpeditionHistory.new()
+	Timeline.enable_battle_history(self)
 
 func disable_battle_history() -> void:
-	if history != null:
-		history.clear()
-		history = null
+	Timeline.disable_battle_history(self)
 
 func time_tear_info() -> Dictionary:
-	if history == null or phase != "active":
-		return {"available": false, "seconds": 0.0, "available_seconds": 0.0}
-	var plan: Dictionary = history.plan()
-	if plan.is_empty():
-		return {"available": false, "seconds": 0.0, "available_seconds": history.available_seconds()}
-	return {
-		"available": true,
-		"seconds": float(plan.get("seconds", 0.0)),
-		"available_seconds": float(plan.get("available", 0.0)),
-	}
+	return Timeline.time_tear_info(self)
 
 func use_time_tear() -> bool:
-	last_error = ""
-	if history == null:
-		last_error = "История боя ещё не накоплена"
-		return false
-	if phase != "active":
-		last_error = "Слеза доступна только в активном бою"
-		return false
-	if not history.rewind(self):
-		last_error = "Недостаточно истории для отката"
-		return false
-	last_error = ""
-	return true
+	return Timeline.use_time_tear(self)
 
 func battle_snapshot() -> Dictionary:
-	if phase != "active":
-		return {}
-	var runtime: Dictionary = {}
-	for cell in _sorted_cells():
-		var t: Dictionary = towers[cell]
-		var rt: Dictionary = {}
-		for key in TOWER_RUNTIME_KEYS:
-			if t.has(key):
-				rt[key] = _clone_data(t[key])
-		rt["cd"] = float(_cd.get(cell, 0.0))
-		if _ramp.has(cell):
-			rt["ramp"] = _clone_data(_ramp[cell])
-		runtime[str(int(t.get("uid", 0)))] = rt
-	var routes: Dictionary = {}
-	for rid in _routes:
-		routes[int(rid)] = (_routes[rid] as Array).duplicate()
-	return {
-		"version": 1,
-		"wave": wave,
-		"material": material,
-		"integrity": integrity,
-		"speed": speed,
-		"phase": phase,
-		"prep_timer": prep_timer,
-		"prep_running": prep_running,
-		"auto_waves": auto_waves,
-		"last_started": _last_started,
-		"start_rev": _start_rev,
-		"next_id": _next_id,
-		"roots_left": roots_left,
-		"roots_spent": roots_spent,
-		"enemies": _clone_data(enemies),
-		"active_waves": _clone_data(active_waves),
-		"queue": _clone_data(_queue),
-		"wave_cfg": _clone_data(_wave_cfg),
-		"spawn_plan": _clone_data(_spawn_plan),
-		"spawned": _spawned,
-		"spawn_total": _spawn_total,
-		"spawn_timer": _spawn_timer,
-		"routes": routes,
-		"tower_runtime": runtime,
-		"fx_zones": _clone_data(_fx.zones),
-		"fx_mines": _clone_data(_fx.mines),
-		"fx_clock": _fx._clock,
-		"fx_hit_stamp": _clone_data(_fx._hit_stamp),
-		"second_trees": _clone_data(_second_trees),
-		"second_tree_seq": _second_tree_seq,
-	}
+	return Timeline.battle_snapshot(self)
 
 func restore_battle_snapshot(snapshot: Dictionary) -> bool:
-	if snapshot.is_empty() or int(snapshot.get("version", 0)) != 1:
-		last_error = "Повреждённый снимок боя"
-		return false
-	if String(snapshot.get("phase", "")) != "active":
-		last_error = "Снимок не является активным боем"
-		return false
-	wave = int(snapshot.get("wave", wave))
-	# Current material stays exactly as it is: sold towers/items are not returned
-	# and kills done after the snapshot cannot duplicate currency on rewind.
-	integrity = clampi(int(snapshot.get("integrity", integrity)), 0, integrity_cap())
-	speed = int(snapshot.get("speed", 1))
-	phase = String(snapshot.get("phase", "active"))
-	prep_timer = float(snapshot.get("prep_timer", 0.0))
-	prep_running = bool(snapshot.get("prep_running", false))
-	auto_waves = bool(snapshot.get("auto_waves", false))
-	_last_started = int(snapshot.get("last_started", -1))
-	_start_rev = int(snapshot.get("start_rev", -1))
-	_next_id = maxi(1, int(snapshot.get("next_id", 1)))
-	roots_left = float(snapshot.get("roots_left", 0.0))
-	roots_spent = bool(snapshot.get("roots_spent", false))
-	enemies = _clone_data(snapshot.get("enemies", []))
-	active_waves = _clone_data(snapshot.get("active_waves", []))
-	_queue = _clone_data(snapshot.get("queue", []))
-	_wave_cfg = _clone_data(snapshot.get("wave_cfg", {}))
-	_spawn_plan = _clone_data(snapshot.get("spawn_plan", []))
-	_spawned = int(snapshot.get("spawned", 0))
-	_spawn_total = int(snapshot.get("spawn_total", 0))
-	_spawn_timer = float(snapshot.get("spawn_timer", 0.0))
-	_routes = {}
-	var saved_routes: Variant = snapshot.get("routes", {})
-	if saved_routes is Dictionary:
-		for rid in (saved_routes as Dictionary).keys():
-			_routes[int(rid)] = _clone_data((saved_routes as Dictionary)[rid])
-	# Buildings, material, items and links remain current. Only battle timers
-	# for towers that still exist are restored by stable tower UID.
-	var saved_runtime: Dictionary = snapshot.get("tower_runtime", {})
-	_cd = {}
-	_ramp = {}
-	for cell in _sorted_cells():
-		var t: Dictionary = towers[cell]
-		var key: String = str(int(t.get("uid", 0)))
-		if saved_runtime.has(key):
-			var rt: Dictionary = saved_runtime[key]
-			for field in TOWER_RUNTIME_KEYS:
-				if rt.has(field):
-					t[field] = _clone_data(rt[field])
-				else:
-					t.erase(field)
-			_cd[cell] = float(rt.get("cd", 0.0))
-			if rt.has("ramp") and rt["ramp"] != null:
-				_ramp[cell] = _clone_data(rt["ramp"])
-		else:
-			for field in TOWER_RUNTIME_KEYS:
-				t.erase(field)
-			# A tower built after the snapshot gets a normal delay, never a free shot.
-			_cd[cell] = _tower_interval(cell)
-	_fx.zones = _clone_data(snapshot.get("fx_zones", []))
-	_fx.mines = _clone_data(snapshot.get("fx_mines", []))
-	_fx._clock = float(snapshot.get("fx_clock", 0.0))
-	_fx._hit_stamp = _clone_data(snapshot.get("fx_hit_stamp", {}))
-	_second_trees = _clone_data(snapshot.get("second_trees", []))
-	_second_tree_seq = int(snapshot.get("second_tree_seq", 0))
-	_ep_cache.clear()
-	_preview_cache.clear()
-	_portal_rev = -1
-	lasers.clear()
-	volley.clear()
-	shots.clear()
-	revision += 1
-	_baseline = _snapshot()
-	_baseline["wave"] = wave
-	last_error = ""
-	return true
+	return Timeline.restore_battle_snapshot(self, snapshot)
 
 func _clone_data(value: Variant) -> Variant:
-	if value is Dictionary:
-		var out: Dictionary = {}
-		for key in (value as Dictionary).keys():
-			out[key] = _clone_data((value as Dictionary)[key])
-		return out
-	if value is Array:
-		var list: Array = []
-		for item in value as Array:
-			list.append(_clone_data(item))
-		return list
-	return value
+	return Timeline.clone_data(self, value)
 
 # ---------------------------------------------------------------- simulation step
 func step(dt: float) -> void:
@@ -2595,93 +1743,17 @@ func _tick_prep(dt: float) -> void:
 ## Round-robin over the active waves so several spawners share the ticks fairly
 ## (deterministic: the waves are always visited in start order).
 func _update_spawns(dt: float) -> void:
-	if active_waves.is_empty():
-		return
-	for w in active_waves:
-		var entry: Dictionary = w
-		entry["timer"] = float(entry["timer"]) - dt
-		var cfg: Dictionary = entry["cfg"]
-		var interval: float = maxf(0.05, float(cfg.get("interval", 1.0)))
-		var spawned: int = int(entry["spawned"])
-		var guard: int = 0
-		while spawned < int(entry["total"]) and float(entry["timer"]) <= 0.0 and guard < 256:
-			_spawn_enemy(entry, spawned, cfg)
-			spawned += 1
-			entry["timer"] = float(entry["timer"]) + interval
-			guard += 1
-		entry["spawned"] = spawned
+	Spawn.update_spawns(self, dt)
 
 func _spawn_enemy(entry: Dictionary, index: int, cfg: Dictionary) -> void:
-	var plan: Array = entry["plan"]
-	var kind: String = "normal"
-	var fn2: String = ""
-	if index < plan.size():
-		var slot = plan[index]
-		if slot is Dictionary:
-			kind = String(slot.get("kind", "normal"))
-			fn2 = String(slot.get("fn2", ""))
-		else:
-			kind = String(slot)
-	var hp: float = float(cfg["hp"])
-	var eid: int = _fresh_id()
-	var e: Dictionary = {
-		"id": eid,
-		"progress": 0.0,
-		"hp": hp,
-		"max_hp": hp,
-		"kind": kind,
-		"poison": 0.0,
-		"slow": 0.0,
-		"wave": int(entry["wave"]),
-		"speed_base": float(cfg.get("speed", 1.0)),
-		"reward": int(cfg.get("reward", Chaos.REWARD_DEFAULT)),
-		"pay_key": "%s:%d:%d:%d" % [String(battle_context.get("run_id", "battle")), int(entry["wave"]), index, eid],
-	}
-	if fn2 != "":
-		e["fn2"] = fn2
-	if mode == MODE_CAMPAIGN and index == 1 and Wardens.NAMES.has(e.wave):
-		Wardens.mark(e)
-	elif expedition_active() and index == 1 and bool(battle_context.get("final", false)) and int(e.wave) == ExpeditionRules.wave_limit(battle_context):
-		# Reuse the real first warden's behaviour at LOCAL wave eight without adding
-		# a global wave-eight boss to the ordinary campaign.
-		Wardens.mark(e, 10)
-	if entry.has("hunt") and index==1:
-		Wardens.mark(e,entry.hunt.profile)
-		e.warden = entry.hunt.name
-	elif entry.has("mutations") and entry.mutations.has(index):
-		Memory.imprint(e,entry.mutations[index])
-	_apply_fork(e, int(entry["wave"]), index)
-	Chaos.configure(e)
-	if index==0 and adaptive() and kind=="normal":
-		e.vanguard = true
-		if active_waves.size()>1 and Confluence.join(self,e):
-			return
-	enemies.append(e)
-	encountered.emit(e)
+	Spawn.spawn_enemy(self, entry, index, cfg)
 
 ## Fork maps: every enemy picks one arm from the SAME entrance and rejoins the
 ## SAME merge tail, so a fork never creates a second spawn or destination.
-func _apply_fork(e: Dictionary, wave_no: int, index: int) -> void:
-	if not Maps.is_fork(map_id):
-		return
-	var arm: int = Maps.branch_for(String(e["kind"]), index + wave_no * 7)
-	var route: Array = Maps.route_for(Maps.resolve(map_id), arm)
-	if route.is_empty():
-		return
-	var eid: int = int(e["id"])
-	_routes[eid] = route
-	e["arm"] = arm
-	e["route_id"] = eid
-
 ## Routes are immutable, but their lifetime is tracked independently. A split
 ## releases the parent immediately, and siblings may die many ticks apart.
 func _register_child_route(parent: Dictionary, child: Dictionary) -> void:
-	if parent.has("route_id"):
-		_routes[child.id] = route_of(parent)
-		child.route_id = child.id
-	var parent_key: String = String(parent.get("pay_key", "enemy:%d" % int(parent.get("id", -1))))
-	child["pay_key"] = "%s>child:%d" % [parent_key, int(child.id)]
-
+	Spawn.register_child_route(self, parent, child)
 
 func _fresh_id() -> int:
 	var i: int = _next_id
@@ -2689,199 +1761,23 @@ func _fresh_id() -> int:
 	return i
 
 func _update_slow() -> void:
-	for e in enemies:
-		e["slow"] = 0.0
-	for cell in towers:
-		if towers[cell]["id"] != "slow":
-			continue
-		var radius: float = tower_range(cell)
-		var strength: float = minf(SLOW_STRENGTH * _slow_mult(_track_level(cell, "damage")), SLOW_MAX)
-		var origin: Vector2 = _center(cell)
-		for e in enemies:
-			if origin.distance_to(_e_pos(e)) <= radius:
-				e["slow"] = maxf(e["slow"], strength)
+	March.update_slow(self)
 
 func _drop_second_tree_hold(enemy_id: int) -> void:
-	for tree in _second_trees:
-		(tree["held"] as Array).erase(enemy_id)
-		(tree["warden_time"] as Dictionary).erase(enemy_id)
-
-func _cleanup_second_tree_holds() -> void:
-	var live: Dictionary = {}
-	for e in enemies:
-		live[int(e.get("id", -1))] = true
-	for tree in _second_trees:
-		var held: Array = tree["held"]
-		for i in range(held.size() - 1, -1, -1):
-			if not live.has(int(held[i])):
-				held.remove_at(i)
-		var wt: Dictionary = tree["warden_time"]
-		for key in wt.keys():
-			if not live.has(int(key)):
-				wt.erase(key)
-
-func _update_second_trees(dt: float) -> void:
-	if _second_trees.is_empty():
-		return
-	for i in range(_second_trees.size() - 1, -1, -1):
-		var tree: Dictionary = _second_trees[i]
-		tree["ttl"] = float(tree["ttl"]) - dt
-		if float(tree["ttl"]) > 0.0:
-			continue
-		var held: Array = (tree["held"] as Array).duplicate()
-		for index in range(held.size()):
-			var eid: int = int(held[index])
-			for e in enemies:
-				if int(e.get("id", -1)) == eid and float(e.get("hp", 0.0)) > 0.0:
-					e["progress"] = float(tree["progress"])
-					e["tree_release_wait"] = maxf(float(e.get("tree_release_wait", 0.0)), 0.11 * float(index))
-					break
-		_second_trees.remove_at(i)
-
-func _holding_tree(enemy_id: int) -> Dictionary:
-	for tree in _second_trees:
-		if (tree["held"] as Array).has(enemy_id):
-			return tree
-	return {}
+	March.drop_second_tree_hold(self, enemy_id)
 
 func _update_enemies(dt: float) -> void:
-	_ensure_portals()
-	_cleanup_second_tree_holds()
-	_update_second_trees(dt)
-	var dead: Array = []
-	var survivors: Array = []
-	for e in enemies:
-		if e.has("adaptation"): Memory.react(e,dt)
-		if float(e.get("poison", 0.0)) > 0.0:
-			var dose := float(e.get("venom",0))
-			var toxin := POISON_DPS+minf(Roles.armour(e,0.029),float(e.hp)*0.046)*dose
-			e.hp -= toxin*minf(dt,e.poison)
-			e.poison = maxf(0,e.poison-dt)
-			if e.poison<=0:
-				e.erase("venom")
-		if float(e["hp"]) <= 0.0:
-			dead.append(e)
-			continue
-		var base_speed: float = float(e.get("speed_base", 1.0))
-		if (float(e.get("surge", 0)) > 0 or e.get("rush",0)>0) and e.slow<=0:
-			base_speed *= 1.85
-		if e.has("bounty_time"):
-			e.bounty_time = maxf(0,e.bounty_time-dt)
-		if e.has("holds"):
-			Talents.advance_holds(e,dt)
-		var frozen := float(e.get("frozen", 0))
-		if frozen > 0:
-			e.frozen = maxf(0, frozen - dt)
-		var eid: int = int(e.get("id", -1))
-		var holding: Dictionary = _holding_tree(eid)
-		if not holding.is_empty():
-			if bool(e.has("warden")):
-				var wt: Dictionary = holding["warden_time"]
-				wt[eid] = float(wt.get(eid, 0.0)) + dt
-				if float(wt[eid]) >= 2.0:
-					(holding["held"] as Array).erase(eid)
-					(holding["warden_done"] as Dictionary)[eid] = true
-					holding = {}
-				else:
-					e["progress"] = float(holding["progress"])
-					survivors.append(e)
-					continue
-			else:
-				e["progress"] = float(holding["progress"])
-				survivors.append(e)
-				continue
-		if e.has("tree_release_wait"):
-			var wait: float = float(e["tree_release_wait"]) - dt
-			if wait > 0.0:
-				e["tree_release_wait"] = wait
-				survivors.append(e)
-				continue
-			e.erase("tree_release_wait")
-		var move_dt := maxf(0.0, dt - maxf(roots_left, frozen))
-		var next: float = float(e["progress"]) + base_speed * (1.0 - float(e["slow"])) * float(e.get("speed_mult", 1.0)) * move_dt
-		if portal_reentry:
-			next = Board.advance_with_portals_reenter(e, next, _portals)
-		else:
-			next = Board.advance_with_portals(e, next, _portals)
-		var teleported: bool = e.has("portal_from")
-		# An actual temporal-loop transfer stamps the crossed anchors on the enemy;
-		# emit one `portal` event (entry -> exit, world units) so the loop is visible
-		# in battle, not only in the build preview.
-		if teleported:
-			_drop_second_tree_hold(eid)
-			for gate in _portals:
-				if gate.entry!=e.portal_from or gate.get("arm",0)!=e.get("arm",0):
-					continue
-				var trace: PackedVector2Array = gate.get("points",PackedVector2Array())
-				if trace.is_empty():
-					# Scripted simulations may supply only entry/exit indices.
-					trace = PackedVector2Array([enemy_pos(gate.entry),enemy_pos(gate.exit)])
-				_emit_shot(trace[0],trace[-1],"portal")
-				shots.back().merge({"points":trace.duplicate(),"cell":gate.cell,"arm":gate.get("arm",0)})
-				if special_ready(gate.cell) and towers[gate.cell].get("skill_cd",0)<=0:
-					Talents.hold(e,"echo",0.9)
-					towers[gate.cell].skill_cd = Talents.DATA.portal[2]
-					Talents.pulse(self,gate.cell,trace[-1],0.95)
-				break
-			e.erase("portal_from")
-			e.erase("portal_to")
-		if not teleported and not _second_trees.is_empty():
-			var cur_progress: float = float(e.get("progress", 0.0))
-			for tree in _second_trees:
-				if int(tree.get("arm", 0)) != int(e.get("arm", 0)):
-					continue
-				var tp: float = float(tree.get("progress", 0.0))
-				if cur_progress <= tp + 0.0001 and next >= tp - 0.0001:
-					if bool(e.has("warden")) and (tree["warden_done"] as Dictionary).has(eid):
-						continue
-					if not (tree["held"] as Array).has(eid):
-						(tree["held"] as Array).append(eid)
-					e["progress"] = tp
-					next = tp
-					break
-		if next >= float(_route_len(e) - 1):
-			integrity -= LEAK_DAMAGE * (2 if e.has("warden") else 1)
-			_release_route(e)
-			_drop_second_tree_hold(eid)
-			continue
-		survivors.append(e)
-	enemies = survivors
-	for e in dead:
-		_settle_kill(e)
-	_cleanup_second_tree_holds()
-	if integrity <= 0:
-		integrity = 0
-		phase = "loss"
-		best_wave = maxi(best_wave, _last_started)
-		revision += 1
+	March.update_enemies(self, dt)
 
 func _route_len(e: Dictionary) -> int:
-	var r = _routes.get(int(e.get("route_id", -1)), null)
-	return (r as Array).size() if r is Array else path.size()
+	return March.route_len(self, e)
 
 func _release_route(e: Dictionary) -> void:
-	_routes.erase(int(e.get("route_id", -1)))
+	March.release_route(self, e)
 
 ## Resolve one death: chaos settle (split children, parasite penalty) + auras.
 func _settle_kill(e: Dictionary) -> void:
-	if adaptive(): memory.record(e)
-	Roles.spread(self,e)
-	var pay_key: String = String(e.get("pay_key", "runtime:%d" % int(e.get("id", -1))))
-	var already_paid: bool = _paid_spawns.has(pay_key)
-	if not already_paid:
-		_paid_spawns[pay_key] = true
-		for merged_key in e.get("merged_pay_keys", []):
-			_paid_spawns[String(merged_key)] = true
-		if e.get("bounty_time",0) > 0:
-			material += int(e.bounty)
-		if e.has("warden"):
-			integrity = mini(integrity_cap(), integrity + 2)
-	var base: int = Chaos.settle_death(e, enemies, _fresh_id, _register_child_route)
-	if not already_paid:
-		var income: float = float(_map_tuning.get("income", 1.0))
-		material += maxi(0, int(round(float(base) * income)))
-		material += int(_fx.bonus_reward(self, e))
-	_release_route(e)
+	March.settle_kill(self, e)
 
 func try_combo(cell: Vector2i, e: Dictionary) -> bool:
 	if not towers.has(cell):

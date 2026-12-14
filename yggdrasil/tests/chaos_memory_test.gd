@@ -41,7 +41,7 @@ func _initialize():
 	check(s.enemies.size()==6,"campaign stays authored")
 	s.reset()
 	s.wave=5
-	for i in 6: s.memory.record({"burn":1})
+	for i in 6: s.memory.record({"fire_kill":true})
 	s.memory.resolve(s)
 	check(s.memory.pending=="fire","burn signal")
 	var saved:=JSON.stringify(s.checkpoint())

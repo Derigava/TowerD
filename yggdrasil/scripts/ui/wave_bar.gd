@@ -6,7 +6,7 @@ static func forecast(h, flying: bool) -> String:
 		return h._forecast_detail
 	var n: int = h.sim.next_wave()
 	var adaptive: bool = h.sim.has_method("adaptive") and h.sim.adaptive()
-	var key = [n,h.sim.map_id,h.sim.phase,h.sim.mode,flying,h.journal.enemies.keys(),h._W,h.sim.memory.pending if adaptive else ""]
+	var key = [n,h.sim.map_id,h.sim.phase,h.sim.mode,flying,h.journal.enemies.keys(),h._W,h.sim.memory if adaptive else null,h.sim.memory.pending if adaptive else "",h.sim.memory.active if adaptive else ""]
 	if key==h._forecast_key:
 		return h._forecast_line
 	h._forecast_key = key
@@ -44,14 +44,26 @@ static func forecast(h, flying: bool) -> String:
 			full = caption+" · "+" · ".join(known)+" …"
 		h._forecast_line = full
 	if adaptive:
-		var hunt: Dictionary = h.sim.memory.hunt(n)
+		var memory = h.sim.memory
+		var decision: Dictionary = memory.forecast(n,h.sim._build_spawn_plan(cfg))
+		var hunt: Dictionary = decision.hunt
+		var slots: Array = decision.mutations.keys()
 		if not hunt.is_empty():
 			h._forecast_line = hunt.name+" · "+h._forecast_line
 			h._forecast_detail = hunt.name+" · "+h.Wardens.describe(hunt.profile)+"\n"+h._forecast_detail
-		elif not h.sim.memory.pending.is_empty():
-			h._forecast_line = h.sim.memory.title()+" · "+h._forecast_line
-			h._forecast_detail = h.sim.memory.detail()+"\n"+h._forecast_detail
-	if flying:
+			if not slots.is_empty():
+				h._forecast_detail += "\nСвита · "+memory.EVENTS[hunt.escort].effect
+		elif not decision.weather.is_empty():
+			var rule: Dictionary = memory.EVENTS[memory.pending]
+			var order := str(slots.front()+1)
+			if slots.size()>1: order += " и "+str(slots.back()+1)
+			h._forecast_line = memory.title()+" · "+h._forecast_line
+			h._forecast_detail = memory.detail()+"\n"+rule.name+" · позиции "+order+"\n"+rule.hint+"\n"+h._forecast_detail
+		if not memory.active.is_empty():
+			var active: Dictionary = memory.EVENTS[memory.active]
+			h._forecast_line = active.title+" · Далее  ·  "+h._forecast_line
+			h._forecast_detail = "Сейчас · "+active.title+"\n"+active.effect+"\n"+active.hint+"\n"+h._forecast_detail
+	if flying and (not adaptive or h.sim.memory.active.is_empty()):
 		h._forecast_line = "Далее  ·  "+h._forecast_line
 	return h._forecast_line
 

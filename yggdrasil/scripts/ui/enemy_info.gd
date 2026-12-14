@@ -5,6 +5,11 @@ static func enemy_text(h, e: Dictionary) -> String:
 	if e.has("warden"):
 		lines.append(String(e.warden))
 		lines.append("Победа +2 к целостности · Прорыв −4")
+	elif e.has("adaptation"):
+		var weather: Dictionary = h.sim.memory.EVENTS[e.adaptation]
+		lines.append(weather.name+" · "+weather.title)
+		lines.append(weather.effect)
+		lines.append("Приём использован" if e.has("spent_weather") else weather.hint)
 	else:
 		lines.append(h._chaos_name(String(e.get("kind", "normal"))))
 	if e.get("merge_count",1)>1:

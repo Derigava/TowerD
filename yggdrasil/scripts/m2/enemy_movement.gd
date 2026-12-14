@@ -63,10 +63,12 @@ static func update_enemies(s, dt: float) -> void:
 	var dead: Array = []
 	var survivors: Array = []
 	for e in s.enemies:
-		if e.has("adaptation"): s.Memory.react(e,dt)
+		if e.has("adaptation"): s.Memory.react(e,dt,s.enemies)
+		elif e.get("rush",0)>0: e.rush = maxf(0,e.rush-dt)
 		if float(e.get("poison", 0.0)) > 0.0:
 			var dose := float(e.get("venom",0))
 			var toxin = s.POISON_DPS+minf(s.Roles.armour(e,0.029),float(e.hp)*0.046)*dose
+			if e.hp>0 and e.hp<=toxin*minf(dt,e.poison): e.toxin_kill = true
 			e.hp -= toxin*minf(dt,e.poison)
 			e.poison = maxf(0,e.poison-dt)
 			if e.poison<=0:
@@ -120,6 +122,7 @@ static func update_enemies(s, dt: float) -> void:
 		# emit one `portal` event (entry -> exit, world units) so the loop is visible
 		# in battle, not only in the build preview.
 		if teleported:
+			if s.adaptive(): s.memory.stats.loop += 1
 			drop_second_tree_hold(s, eid)
 			for gate in s._portals:
 				if gate.entry!=e.portal_from or gate.get("arm",0)!=e.get("arm",0):

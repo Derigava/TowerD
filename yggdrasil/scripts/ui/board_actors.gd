@@ -271,6 +271,8 @@ static func draw_enemies(h) -> void:
 			h._draw_chaos_marker(p,r*0.42,kind,h.C_BG)
 		# The silhouette identifies the primary type. Only a secondary
 		# function needs a badge, offset to leave the gait unobstructed.
+		if e.has("adaptation"):
+			preload("res://scripts/ui/weather_art.gd").carrier(h,e,p,unit)
 		var fn2 := String(e.get("fn2",""))
 		if not fn2.is_empty():
 			var mark: Vector2 = p+Vector2(r*0.9,-r*0.9)

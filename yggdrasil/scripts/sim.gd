@@ -829,6 +829,7 @@ func _launch_wave(n: int, _auto: bool) -> bool:
 	}
 	if adaptive():
 		memory.prepare(entry)
+		memory.launched(enemies,active_waves.size()+1)
 	active_waves.append(entry)
 	wave = maxi(wave, n + 1)
 	phase = "active"
@@ -1800,7 +1801,7 @@ func try_combo(cell: Vector2i, e: Dictionary) -> bool:
 
 func _fire_group(cell: Vector2i,e: Dictionary) -> bool:
 	var fired := Combos.fire(self,cell,e)
-	if fired and adaptive(): memory.stats.chorus += 1
+	if fired and adaptive(): memory.combo(enemies)
 	return fired
 
 
@@ -1921,8 +1922,8 @@ func _check_wave_end() -> void:
 	wave = maxi(wave, _last_started + 1)
 	best_wave = maxi(best_wave, _last_started)
 	revision += 1
-	if adaptive() and active_waves.is_empty():
-		memory.hunting = false
+	if adaptive():
+		memory.finished(active_waves)
 		memory.resolve(self)
 	# Campaign victory: the finite goal has been reached and the board is clear.
 	if mode == MODE_CAMPAIGN and _last_started >= CAMPAIGN_WAVES and active_waves.is_empty():

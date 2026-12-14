@@ -64,6 +64,7 @@ const HASTE_STEP := 0.25
 const HASTE_MAX := 0.5
 const HASTE_RADIUS := 2.0
 
+const Mutations := preload("res://scripts/weather/mutations.gd")
 const Great := preload("res://scripts/m2/great_combos.gd")
 const TRANSMUTE_INTERVAL := 3.0
 const TRANSMUTE_AMOUNT := 1
@@ -169,6 +170,7 @@ func _tick_zones(s, dt: float) -> void:
 				continue
 			var at: Vector2 = s._e_pos(e)
 			if pos.distance_squared_to(at) <= radius*radius:
+				if z.get("rooted",false) and e.get("adaptation","")=="roots": e.in_briar = true
 				if roots:
 					# A cast locks the tower for the tick. Aim still follows the last hit.
 					if not aimed:
@@ -192,7 +194,9 @@ func _tick_zones(s, dt: float) -> void:
 						if not z.exposed.has(e.id):
 							z.exposed[e.id] = true
 							s._apply_poison(e)
+				var burning: bool = ground and z.get("effect","fire")=="fire" and e.hp>0
 				s._damage(e, dps * dt)
+				if burning and e.hp<=0: e.fire_kill = true
 				# An actual zone hit routes through on_hit, so a modifier hosted
 				# by the zone's tower (e.g. poison) applies to zone damage too.
 				if not plain or e.get("frost",0)>0 or e.get("charge",0)>0:
@@ -233,6 +237,10 @@ func _tick_mines(s, dt: float) -> void:
 			if float(e.get("hp", 0.0)) <= 0.0:
 				continue
 			if pos.distance_to(s._e_pos(e)) <= MINE_TRIGGER:
+				if Mutations.disarm(e):
+					spent = true
+					break
+				if s.has_method("adaptive") and s.adaptive(): s.memory.stats.mines += 1
 				if s.has_method("try_combo") and s.towers.has(m.cell) and s.towers[m.cell].id == "seeds" and not m.get("combo",false):
 					s.try_combo(m.cell,e)
 				s._damage(e, float(m["damage"]))
@@ -278,7 +286,9 @@ func _tick_status(s, dt: float) -> void:
 			e["curse"] = maxf(0.0, float(e["curse"]) - dt)
 		# 1.1 burning (fire modifier): a bounded DoT status.
 		if float(e.get("burn", 0.0)) > 0.0:
+			var alive: bool = e.hp>0
 			s._damage(e, BURN_DPS * dt)
+			if alive and e.hp<=0: e.fire_kill = true
 			e["burn"] = maxf(0.0, float(e["burn"]) - dt)
 		if float(e.get("frost", 0.0)) > 0.0:
 			e["frost"] = maxf(0.0, float(e["frost"]) - dt)
@@ -457,6 +467,7 @@ func on_hit(s, cell: Vector2i, e: Dictionary, amount: float) -> void:
 	if float(e.get("charge", 0.0)) > 0.0:
 		s._damage(e, float(e["charge"]))
 		e["charge"] = 0.0
+		e.discharged = true
 	# «Резонансный лазер» (§6.2): an irradiated target that has gone through a loop
 	# detonates as an amplified electric charge on the next laser hit. The mark is
 	# consumed so a re-pass cannot chain; the charge is capped for the same reason.

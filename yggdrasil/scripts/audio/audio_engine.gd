@@ -131,6 +131,7 @@ func _register_sounds() -> void:
 	_register("ui_click",          PRIORITY_LOW,      40, BUS_UI)
 	_register("ui_hover",          PRIORITY_LOW,      40, BUS_UI)
 	_register("ui_error",          PRIORITY_LOW,      50, BUS_UI)
+	_register("weather", PRIORITY_CRITICAL, 150, BUS_SFX)
 	_register("danger",            PRIORITY_CRITICAL, 80, BUS_SFX)
 
 	for id in BattleMix.REPEAT:
@@ -262,7 +263,7 @@ func _play(sound_name: String, tempo: float) -> void:
 	player.stream = stream
 	player.pitch_scale = 1.0
 	# Legacy cues were mastered much louder than the quieter field sounds.
-	player.volume_db = 0.0 if battle or sound_name in ["victory","wave_clear","concord"] else -11.0
+	player.volume_db = 0.0 if battle or sound_name in ["victory","wave_clear","concord","weather"] else -11.0
 	if chorus:
 		# Match the visual impact clock, including the 1.35x cinema cap.
 		player.pitch_scale = tempo

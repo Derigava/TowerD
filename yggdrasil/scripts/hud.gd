@@ -426,7 +426,7 @@ func _on_formation(shot: Dictionary) -> void:
 func _on_launch(number: int) -> void:
 	if sim.has_method("adaptive") and sim.adaptive() and sim.memory.notice!="":
 		set_notice(sim.memory.notice)
-		_sfx("danger")
+		_sfx("weather")
 		_notice_t = 4.5
 		return
 	if _sim_mode()=="campaign" and not Lore.campaign(number).is_empty():
@@ -3576,6 +3576,7 @@ func _draw() -> void:
 	_draw_board()
 	if _ok():
 		_draw_path()
+		preload("res://scripts/ui/weather_art.gd").field(self)
 		if _settings_store.get_bool("graphics", "show_grid"):
 			_draw_grid()
 		# Reduced-effects mode drops decorative overlays only — entities, path,

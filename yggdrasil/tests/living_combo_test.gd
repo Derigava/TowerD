@@ -69,7 +69,7 @@ func cover() -> void:
 	print("Recipes by behaviour ",families)
 
 func test_hosts() -> void:
-	var s = cast("CT")
+	var s = cast("Cx")
 	var a: Dictionary = s.volley.running[0]
 	tick(s,9)
 	var first: Dictionary = s.enemies.front()
@@ -131,14 +131,14 @@ func test_traps() -> void:
 	var dose: float = arrival.poison
 	tick(s,2)
 	check(dose>0 and arrival.poison<=dose,"late arrival only receives one dose per cloud")
-	s = cast("IY")
+	s = cast("Ia")
 	tick(s,28)
 	check(s.volley.running[0].nodes[0].left==1,"cold leads with a crystal")
 	tick(s,22)
-	check(s.volley.running[0].nodes[0].left==0 and s.volley.flashes.any(func(f):return f.kind=="current"),"shatter conducts")
+	check(s.volley.running[0].nodes[0].left==0 and s.enemies.front().frozen>0,"stasis crystal")
 	s = cast("YI")
 	tick(s,26)
-	check(s.volley.running[0].style=="storm" and not s.volley.running[0].seen.is_empty(),"reverse order marks enemies first")
+	check(s.volley.running[0].style=="storm" and not s.volley.running[0].seen.is_empty(),"storm marks enemies first")
 
 func test_projectiles() -> void:
 	var s = cast("BRG")
@@ -158,7 +158,80 @@ func test_projectiles() -> void:
 	s._clear_wave_state()
 	check(s.volley.mirrors.is_empty() and s.volley.running.is_empty(),"no leftover mirror")
 
+func test_great() -> void:
+	var s = cast("BRRGB")
+	tick(s,24)
+	var field: Array = s.volley.running[0].nodes
+	check(field.size()==4 and field[3].end==field[0].p,"closed prism")
+	var axis: Vector2 = s._center(CELLS[0]).direction_to(s._center(CELLS[4]))
+	check(axis.dot(field[0].p-field[2].p)>2.6,"second turret sets field axis")
+	s = cast("YYYG")
+	var tail: Dictionary = s.enemies.back()
+	tick(s,60)
+	check(tail.progress>3.5,"draws rear forward")
+	tick(s,96)
+	check(tail.progress<4.0,"collapse throws pack back")
+	s = cast("Ia")
+	tick(s,45)
+	var v: Dictionary = s.enemies.front()
+	s.volley.launch(s,CELLS[0],v,s._e_pos(v),22.0)
+	var shell: Dictionary = s.volley.running.back()
+	tick(s,6)
+	check(shell.age==0.0,"flying shell paused")
+	tick(s,210)
+	check(shell.age>=shell.life and s.volley.stasis.is_empty(),"shell resumes")
+	s = cast("DSm",false)
+	s.enemies.clear()
+	tick(s,149)
+	var money: int = s.material
+	var n: int = s._fx.mines.filter(func(m):return m.get("graft","")=="DSm").size()
+	s._fx.harvest_remaining(s)
+	s._fx.harvest_remaining(s)
+	check(n==3 and s.material==money+n,"unused seeds paid once")
+	s = cast("Pte")
+	s.enemies.front().curse = 8.0
+	tick(s,34)
+	var lab: Dictionary = s.towers[CELLS[1]]
+	check(lab.get("stone",{}).get("kind")=="curse","distilled curse")
+	var other: Dictionary = s.enemies[1]
+	other.poison = 4.0
+	money = s.material
+	s._fx._tick_transmute(s,3.0)
+	check(other.get("curse",0)>0 and not lab.has("stone") and s.material==money,"production exchanged for curse")
+	s = cast("FIY")
+	var action: Dictionary = s.volley.running.front()
+	tick(s,140)
+	check(action.seen.size()>1,"charges from pack")
+	var champion: Dictionary = s.enemies[2]
+	champion.hp = 200000.0
+	champion.max_hp = champion.hp
+	tick(s,10)
+	check(champion.hp<199800,"stored lightning targets strongest")
+
+
+func test_reactions() -> void:
+	var s := Sim.new()
+	s.material = 20000
+	check(s.build(CELLS[0],"roots"),"plain roots")
+	var e := foe(s,5.1)
+	e.burn = 1.5
+	s._fx._attack_roots(s,CELLS[0],[])
+	tick(s,6)
+	check(s._fx.zones.filter(func(z):return z.get("effect","")=="fire").size()==1,"one local fire per patch")
+	s._fx.mines.append({"pos":s._e_pos(e),"ttl":1.0,"damage":1.0,"cell":CELLS[1]})
+	tick(s,1)
+	check(e.get("holds",{}).has("snare"),"ordinary seed takes root")
+	s = cast("Yh",false)
+	var ally := Vector2i(4,2)
+	check(s.build(ally,"turret"),"nearby ally")
+	s._cd[ally] = 0.7
+	s.enemies.front().charge = 2.0
+	tick(s,24)
+	check(s._cd[ally]==0 and s.enemies.front().charge==0,"overload exchanges charge for one shot")
+
 func _initialize() -> void:
+	test_reactions()
+	test_great()
 	cover()
 	test_hosts()
 	test_traps()

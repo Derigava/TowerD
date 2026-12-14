@@ -44,7 +44,7 @@ func test_sources() -> void:
 		else:
 			Skills.activate(s,CELLS[0],e)
 		check(e.get("holds",{}).get(kinds[id],-1.0)==e.get("frozen",0.0),"source "+id)
-	var groups := {"Ta":"snare","YI":"shock","SYI":"shock","Ia":"void"}
+	var groups := {"YI":"shock","Ia":"void"}
 	for code in groups:
 		var s := Sim.new()
 		s.material = 10000

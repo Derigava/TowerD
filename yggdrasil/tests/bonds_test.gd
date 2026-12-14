@@ -58,18 +58,19 @@ func run():
 		hud._process(1.5)
 		check(fx.casts.is_empty() and fx.resonance.is_empty(),"expire "+code)
 	var trio := [CELLS[0],CELLS[1],CELLS[3]]
-	for forced in ["B","R","G"]:
+	for forced in ["BRG","RGB","GBR"]:
 		s.new_game("origin","campaign")
 		s.material = 12000
-		for i in 3:
+		for letter in forced:
+			var i := "BRG".find(letter)
 			s.build(trio[i],Groups.TYPES["BRG"[i]])
 			s.learn_talent(trio[i])
 		s.start_wave()
 		s._update_spawns(0.01)
-		var first: Vector2i = trio["BRG".find(forced)]
+		var first: Vector2i = trio[0]
 		s.try_combo(first,s.enemies[0])
 		hud._process(0.12)
-		check(fx.casts.size()==1 and fx.casts[0].members[0]==first,"changed leader "+forced)
+		check(fx.casts.size()==1 and fx.casts[0].members[0]==first,"build order "+forced)
 		s.sell(first)
 		hud._process(0.01)
 		check(fx.casts.is_empty(),"sold leader "+forced)
@@ -78,5 +79,5 @@ func run():
 	check(fx.casts.is_empty() and fx._ready_links.is_empty(),"no ghosts after reset")
 	game.queue_free()
 	await process_frame
-	print("Formation animation, 69 groups. Errors ",errors)
+	print("Formation animation, 30 groups. Errors ",errors)
 	quit(int(errors>0))

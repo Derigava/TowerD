@@ -606,6 +606,7 @@ func _clear_wave_state() -> void:
 			tower.erase(key)
 		tower.erase("combo_cd")
 		tower.erase("last_combo")
+		tower.erase("stone")
 		tower.erase("combo_lead")
 	roots_left = 0.0
 	roots_spent = false
@@ -3017,6 +3018,7 @@ func _check_wave_end() -> void:
 
 	active_waves = kept
 	if active_waves.is_empty():
+		_fx.harvest_remaining(self)
 		_clear_wave_state()
 	prep_timer = _prep_time()
 	prep_running = true

@@ -747,7 +747,7 @@ func _journal_page(vb: VBoxContainer) -> void:
 		for code in Combos.TABLE:
 			if journal.combos.has(code):
 				var data: Array = Combos.TABLE[code]
-				entries.append([code,data[0],preload("res://scripts/ui/combo_notes.gd").TEXT[code],data])
+				entries.append([code,("Великое · " if code in Combos.GREAT else "")+data[0],preload("res://scripts/ui/combo_notes.gd").TEXT[code],data])
 	else:
 		for foe in enemy_data:
 			if journal.enemies.has(foe[0]):

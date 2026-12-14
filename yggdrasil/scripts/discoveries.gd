@@ -5,6 +5,7 @@ const Wardens := preload("res://scripts/m2/wardens.gd")
 const Chaos := preload("res://scripts/m2/chaos.gd")
 var enemies := {}
 var combos := {}
+var _legacy := []
 var _path := ""
 var _sim: WeakRef
 
@@ -17,8 +18,10 @@ func _init(path: String = "") -> void:
 		if Chaos.NAMES.has(key) or key in Wardens.NAMES.values():
 			enemies[key] = true
 	for key in cfg.get_value("journal","combos",[]):
-		if Combos.TABLE.has(key):
-			combos[key] = true
+		if not key is String: continue
+		var code := Combos.canonical(key)
+		if code!=key: _legacy.append(key)
+		if not code.is_empty(): combos[code] = true
 
 func watch(sim) -> void:
 	if _sim and _sim.get_ref()==sim:
@@ -53,6 +56,6 @@ func _save() -> void:
 		return
 	var cfg := ConfigFile.new()
 	cfg.set_value("journal","enemies",enemies.keys())
-	cfg.set_value("journal","combos",combos.keys())
+	cfg.set_value("journal","combos",combos.keys()+_legacy)
 	if cfg.save(_path+".tmp")!=OK or DirAccess.rename_absolute(_path+".tmp",_path)!=OK:
 		push_warning("Не удалось сохранить открытия")

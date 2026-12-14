@@ -1,14 +1,17 @@
 extends RefCounted
+const Crossing := preload("res://scripts/m2/crossing.gd")
 const Living := preload("res://scripts/m2/living_combo.gd")
 const Talents := preload("res://scripts/m2/talents.gd")
 const Placement := preload("res://scripts/m2/placement.gd")
 var running := []
+var stasis := []
 var flashes := []
 var beams := {}
 var mirrors := {}
 
 func clear() -> void:
 	running.clear()
+	stasis.clear()
 	flashes.clear()
 	beams.clear()
 	mirrors.clear()
@@ -25,16 +28,23 @@ func tick(s,dt: float) -> void:
 		flashes[i].ttl -= dt
 		if flashes[i].ttl<=0:
 			flashes.remove_at(i)
+	for i in range(stasis.size()-1,-1,-1):
+		stasis[i].ttl -= dt
+		if stasis[i].ttl<=0: stasis.remove_at(i)
 	for i in range(running.size()-1,-1,-1):
 		var action: Dictionary = running[i]
+		if action.mode=="shell" and not stasis.is_empty() and _frozen(action.p): continue
 		action.age += dt
 		if action.mode=="shell":
 			_shell(s,action)
 		elif action.mode=="orbit":
 			_orbit(s,action)
 		elif is_same(s.towers.get(action.cell),action.tower) and Living.together(s,action):
-			Living.step(s,action,dt)
-			Living.watches(s,action,dt)
+			if action.has("gate"):
+				Crossing.contact(s,action,dt)
+			else:
+				Living.step(s,action,dt)
+				Living.watches(s,action,dt)
 			if action.style=="mirror" and action.beat>0 and action.age<action.life:
 				mirrors[action.cell] = action.p
 		else:
@@ -42,6 +52,11 @@ func tick(s,dt: float) -> void:
 			continue
 		if action.age>=action.life:
 			running.remove_at(i)
+
+func _frozen(p: Vector2) -> bool:
+	for field in stasis:
+		if p.distance_squared_to(field.p)<=1.16*1.16: return true
+	return false
 
 func launch(s,c: Vector2i,target: Dictionary,start: Vector2,power: float) -> void:
 	var p: Vector2 = s._e_pos(target)
@@ -105,6 +120,14 @@ func begin(s,group: Dictionary,data: Array,target: Dictionary) -> float:
 		a.helpers.append({"pos":s._center(helper_pos),"cell":helper,"position":helper_pos,
 			"mirrored":helper_pos != helper,"ref":s.towers[helper],"letter":code[i]})
 	running.append(a)
+	if group.has("gate"):
+		Living.start(a)
+		a.gate = group.gate
+		a.style = "gate"
+		a.p = a.gate.point
+		a.duration = {"BB":3.9,"TT":1.88,"GF":2.4}[code]
+		a.life = float(data[1])
+		return 0.0
 	if code[0]=="R":
 		# Remove one specific satellite. Its path starts at the same socket at
 		# which the renderer showed it on the preceding frame.

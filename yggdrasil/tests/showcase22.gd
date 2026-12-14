@@ -14,12 +14,12 @@ const LINES := {
 	"GGGGGG":{"map":"origin","wave":42,"center":Vector2(5.54,2.68),"zoom":1.75,
 		"sites":[Vector2(3.44,2.62),Vector2(4.47,1.94),Vector2(5.67,1.77),Vector2(6.92,2.25),Vector2(8.19,2.57),Vector2(9.31,1.85)],"start":25,"stills":[28,64,101]},
 }
-const DUETS := ["BB","BRG","GF","YI","IY","TC","CT","PF","SF","DT","FD"]
+const DUETS := ["BB","BRG","GF","YI","Ia","TC","Cx","PF","SF","TT","FI"]
 
 func duet(code: String) -> Dictionary:
-	if code in ["TC","YI","FD"]:
+	if code in ["TC","YI","FI"]:
 		return SCENES[code]
-	var x: float = {"BB":6.25,"BRG":6.6,"GF":6.4,"IY":6.15,"CT":5.16,"PF":5.46,"SF":4.65,"DT":5.08}[code]
+	var x: float = {"BB":6.25,"BRG":6.6,"GF":6.4,"Ia":6.15,"Cx":5.16,"PF":5.46,"SF":4.65,"TT":5.08}[code]
 	var sites := [Vector2(x,2.62),Vector2(x+1.28,2.37)]
 	if code=="BRG":
 		sites.append(Vector2(x+0.85,1.57))
@@ -33,7 +33,7 @@ const SCENES := {
 	"RG": {
 		"map":"origin", "wave":38, "center":Vector2(4.93,2.47), "zoom":2.30,
 		"sites":[Vector2(6.1,2.65),Vector2(7.25,2.5)], "start":0, "stills":[38,46,51,64,77,91,104,118]},
-	"FD": {
+	"FI": {
 		"map":"serpentine", "wave":38, "center":Vector2(4.68,2.31), "zoom":1.80, "offset":165,
 		"sites":[Vector2(6.39,2.81),Vector2(7.55,2.93)], "start":380, "stills":[30,46,53,66,87]},
 	"TC": {

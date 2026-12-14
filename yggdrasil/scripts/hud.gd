@@ -3431,7 +3431,7 @@ func _update_action_panel() -> void:
 			status_skill = "🙂 готово" if delay <= 0 else "%.1f с" % delay
 		lines.append("%s · %s" % [skill[0],status_skill])
 		lines.append(skill[3])
-	if t.get("combo_cd",0)>0:
+	if t.get("combo_cd",0)>0 and Combos.TABLE.has(t.get("last_combo","")):
 		var formation_role := "Ведущая" if t.combo_lead==_selected else "Помощник"
 		lines.append("%s · %s · %.1f с" % [formation_role,Combos.TABLE[t.last_combo][0],t.combo_cd])
 	_lbl_action_info.text = _lore(id)
@@ -4699,6 +4699,8 @@ func _draw_placement(c: Vector2i,id: String,ink: Color) -> void:
 
 
 func _draw_preview() -> void:
+	if sim.has_method("try_combo"):
+		preload("res://scripts/ui/crossing_hint.gd").draw(self)
 	# 1.0.1 drag & drop ghost: follows the pointer, tinted valid/invalid with the
 	# refusal reason drawn on the cell.
 	if _drag_on:

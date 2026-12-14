@@ -177,7 +177,7 @@ static func draw_towers(h) -> void:
 				h.draw_arc(ctr,h._cell*0.43,0,TAU,48,h.C_ACCENT,2,true)
 			if cell == h._attach_src:
 				h.draw_rect(rect.grow(3), h.C_OK, false, 2.0)
-		if t.get("combo_cd",0) > 0:
+		if t.get("combo_cd",0) > 0 and Combos.TABLE.has(t.get("last_combo","")):
 			var code: String = t.last_combo
 			var fraction := float(t.combo_cd) / float(Combos.TABLE[code][1])
 			h._charge_bar(ctr,unit,1-fraction,BondArt.ink(Combos.TYPES[code[0]]))

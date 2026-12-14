@@ -328,7 +328,7 @@ def save(path,data):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    assert len(TYPES)==18 and len(GROUPS)==69
+    assert len(TYPES)==18 and len(GROUPS)==30
     sounds = {}
     for c,name in TYPES.items():
         if c in IMPACT:
@@ -356,7 +356,7 @@ def main():
             name = TYPES[c]
             s = sounds[('strike_' if c in IMPACT else 'skill_')+name]
             reel[at:at+len(s)] += s
-    for i,code in enumerate(['FIY','TCx','BRRGB','GIh','DSm','Pte']):
+    for i,code in enumerate(['FIY','TCx','BRRGB','Ia','DSm','Pte']):
         at = round((18+i*1.57)*RATE)
         s = sounds[choir_key(code)]
         reel[at:at+len(s)] += s

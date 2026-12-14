@@ -16,6 +16,20 @@ static func draw(c,a: Dictionary,u: float,reduced: bool) -> void:
 	var t := 0.0 if reduced else float(a.age)
 	var p: Vector2 = c._w2s(a.p)
 	match a.style:
+		"gate":
+			var left: Vector2 = c._w2s(a.gate.from)
+			var right: Vector2 = c._w2s(a.gate.to)
+			if a.code=="TT":
+				var phase := 0.49*smoothstep(0.0,0.23,t)+0.51*smoothstep(a.life-0.29,a.life,t) if not reduced else 0.5
+				for hand in [-1,1]:
+					var start: Vector2 = (left if hand<0 else right)+Fx.pivot("tentacles")*u
+					Tendril.draw(c,{"start":start,"goal":p,"phase":phase,"hand":hand},u,reduced)
+			elif a.code=="BB":
+				_jaws(c,left,right,u,alpha,0.0)
+			else:
+				c.draw_line(left,right,Color("e05a29",alpha*0.52),u*0.08,true)
+				c.draw_line(left,right,Color(Coal,alpha),1.4,true)
+				Art.light(c,p,u*(0.44+0.04*sin(15*t)),Coal,alpha)
 		"grasp","seal","spore":
 			if a.victim.is_empty():
 				return

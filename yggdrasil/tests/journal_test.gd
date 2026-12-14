@@ -45,7 +45,7 @@ func run():
 	var fired := {}
 	s.combined.connect(func(code): fired[code] = true)
 	var slots := [Vector2i(4,2),Vector2i(4,1),Vector2i(5,2),Vector2i(5,1)]
-	for code in ["BB","BRG","FIY","IY","YI","TC"]:
+	for code in ["BB","BRG","FIY","Ia","YI","TC"]:
 		s.new_game("origin","campaign")
 		s.material = 5000
 		for i in code.length():
@@ -87,7 +87,7 @@ func run():
 		for child in menu.find_children("*","Label",true,false):
 			labels.append(child.text)
 		check(not labels.has("Проводник") and not labels.has(Combos.TABLE["BR"][0]),"no locked names")
-		check(labels.has("Паразит" if key=="enemies" else Combos.TABLE["FIY"][0]),"visible entries")
+		check(labels.has("Паразит" if key=="enemies" else "Великое · "+Combos.TABLE["FIY"][0]),"visible entries")
 		menu.back()
 	game.queue_free()
 	await process_frame

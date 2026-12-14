@@ -63,5 +63,5 @@ func _initialize() -> void:
 		for i in range(1,code.length()):
 			verify(Chorus.entry(score,i)<Chorus.IMPACT and Chorus.power(score,i,0.15)>Chorus.power(score,0,0.15),"entry "+code)
 	verify(Chorus.entry(Chorus.SCORE.FIY,1)<Chorus.entry(Chorus.SCORE.FIY,2),"frost before coil")
-	print("Ground, tree, 69 choreography scores. Errors ",errors)
+	print("Ground, tree, 30 choreography scores. Errors ",errors)
 	quit(int(errors>0))

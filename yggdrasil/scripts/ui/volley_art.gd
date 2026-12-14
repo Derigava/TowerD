@@ -61,6 +61,8 @@ static func draw(c,v,reduced: bool) -> void:
 		for hit in b[4]:
 			var mark: Vector2 = c._w2s(hit+Fx.HIT_OFFSET)
 			Magic.paint(c,Magic.SPARK,mark,u*0.23,b[2]*0.85,0,false,Optics.ink(b[3]))
+	for field in v.stasis:
+		c.draw_arc(c._w2s(field.p),1.16*u,0,TAU,40,Color("bedff3",minf(0.55,field.ttl)),1.4,true)
 	for a in v.running:
 		if a.mode in ["shell","orbit"]:
 			_missile(c,a,u,reduced)

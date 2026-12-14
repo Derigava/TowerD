@@ -1,4 +1,6 @@
 extends RefCounted
+const Crossing := preload("res://scripts/m2/crossing.gd")
+const GREAT := ["BRRGB","YYYG","FIY","DSm","Pte","Ia"]
 const Talents = preload("res://scripts/m2/talents.gd")
 
 # Ordered from specific to general per initiator. The first letter fires.
@@ -11,81 +13,42 @@ const COLORS := {"B":Color("87ceff"), "R":Color("ff9574"), "G":Color("80f5bc"), 
 	"D":Color("91d976"),"S":Color("ffce61"),"P":Color("bbec72")}
 # Name, shared recovery, effect, power, radius.
 const TABLE := {
-	"GIh":["Северное сияние",7.0,"prism",185,2.2],
-	"GF":["Плавильный луч",4.5,"fire",90,1.3],
-	"GC":["Луч забвения",5.0,"execute",140,1.3],
-	"Gp":["Обратный луч",7.0,"rewind",95,1.4],
-	"YFI":["Грозовой фронт",8.0,"storm",195,2.7],
-	"YI":["Полярный разряд",4.0,"stun",110,2.0],
-	"Yh":["Перегрузка",2.8,"haste",100,1.8],
-	"TCx":["Сплетение судеб",7.0,"share",230,2.5],
-	"TDD":["Лес рук",6.5,"bind",195,2.8],
-	"TC":["Жатва бездны",4.5,"execute",110,1.5],
-	"TP":["Ядовитая хватка",4.2,"venom",85,1.55],
-	"Ta":["Мёртвая хватка",6.0,"bind",68,1.45],
-	"TT":["Воронка",5.0,"pull",105,1.8],
-	"CTP":["Чёрная метка",7.5,"execute",235,2.15],
-	"CYx":["Обет молнии",7.0,"storm",170,2.7],
-	"CT":["Голод стаи",5.0,"share",145,2.0],
-	"CP":["Моровое поветрие",5.5,"gas",100,2.0],
-	"Cx":["Кровная связь",5.0,"hex",95,2.3],
-	"Cp":["Долг времени",6.0,"rewind",100,1.75],
-	"FIY":["Сердце бури",7.0,"blast",290,2.6],
-	"FPR":["Кипящая смола",7.0,"venom",195,2.4],
-	"FI":["Термошок",4.0,"blast",140,2.1],
-	"FY":["Дуговая печь",4.5,"storm",140,2.1],
-	"FD":["Лесной пожар",5.0,"fire",115,2.1],
-	"Fh":["Второе пламя",2.8,"haste",85,1.7],
-	"IFY":["Ледяная гроза",8.0,"void",170,2.4],
-	"IDa":["Вечная мерзлота",9.5,"bind",115,2.1],
-	"IF":["Хрупкий лёд",4.5,"shatter",110,1.7],
-	"IY":["Иней",4.0,"stun",110,2.0],
-	"IP":["Холодный яд",5.0,"venom",95,1.7],
-	"Ia":["Остановка времени",6.0,"void",70,1.5],
-	"DSm":["Золотая роща",8.0,"harvest",170,2.5],
-	"DTI":["Терновая стена",7.0,"bind",160,2.6],
-	"DS":["Подлесок",6.0,"sprout",90,1.7],
-	"DF":["Угольные корни",5.0,"fire",105,1.8],
-	"DT":["Лоза-удавка",5.0,"bind",75,1.7],
-	"Dm":["Плодородие",6.0,"harvest",85,1.8],
-	"SDP":["Ядовитый сад",7.0,"gas",165,2.4],
-	"SYI":["Снежные споры",7.5,"trap",175,2.3],
-	"SD":["Дикий рост",6.0,"sprout",90,1.75],
-	"SF":["Огнецвет",5.0,"fire",100,1.75],
-	"Sm":["Урожай",6.0,"harvest",85,1.75],
-	"Sp":["Петля прорастания",5.5,"rewind",105,1.6],
-	"Pte":["Философский камень",9.0,"gold",145,2.5],
-	"PFC":["Алая чума",7.0,"venom",175,2.4],
-	"PF":["Горючая смесь",4.0,"flash",130,2.0],
-	"PI":["Кристаллизация",5.0,"shatter",120,1.7],
-	"Pe":["Густой туман",6.0,"gas",80,2.15],
-	"Pt":["Золотой осадок",6.0,"gold",90,1.7],
-	"RBB":["Сверхновая",7.4,"blast",310,3.1],
-	"RRYB":["Огненный дождь",6.5,"fire",155,2.6],
-	"RBG":["Ядовитый туман",5.0,"gas",95,2.1],
-	"RY":["Громовая ракета",3.0,"stun",95,1.8],
-	"RG":["Лазерная ракета",3.0,"rays",90,2.2],
-	"GRRB":["Звёздный ливень",9.0,"beam",390,1.1],
-	"GRB":["Солнечное копьё",9.0,"beam",290,0.8],
-	"YYYG":["Чёрная дыра",11.0,"void",410,3.3],
-	"YYBG":["Ударная волна",7.5,"wave",255,3.2],
-	"YRB":["Шаровая молния",9.0,"stun",210,2.5],
 	"BRRGB":["Призматическое поле",10.8,"prism",370,3.1],
-	"BRRB":["Минное поле",8.0,"mine",300,2.5],
-	"BRRG":["Звёздная россыпь",11.4,"rays",430,3.7],
-	"BRR":["Тяжёлый каскад",6.2,"cluster",220,2.4],
-	"BBY":["Грозовая ловушка",7.0,"trap",180,2.0],
-	"BRY":["Искровой каскад",5.0,"stun",125,2.0],
+	"YYYG":["Чёрная дыра",11.0,"void",410,3.3],
+	"FIY":["Сердце бури",7.0,"blast",290,2.6],
+	"DSm":["Золотая роща",8.0,"harvest",170,2.5],
+	"Pte":["Философский камень",9.0,"gold",145,2.5],
+	"Ia":["Остановка времени",6.0,"void",70,1.5],
 	"BRG":["Призматический каскад",8.0,"rays",320,3.1],
-	"BRB":["Глубинная ловушка",7.0,"mine",240,2.2],
+	"SDP":["Ядовитый сад",7.0,"gas",165,2.4],
+	"TCx":["Сплетение судеб",7.0,"share",230,2.5],
+	"RG":["Лазерная ракета",3.0,"rays",90,2.2],
+	"RY":["Громовая ракета",3.0,"stun",95,1.8],
 	"BR":["Каскад",5.0,"cluster",125,1.7],
 	"BB":["Ловушка",7.0,"mine",150,1.6],
+	"GF":["Плавильный луч",4.5,"fire",90,1.3],
+	"Gp":["Обратный луч",7.0,"rewind",95,1.4],
+	"GC":["Луч забвения",5.0,"execute",140,1.3],
+	"YI":["Полярный разряд",4.0,"stun",110,2.0],
+	"Yh":["Перегрузка",2.8,"haste",100,1.8],
+	"TT":["Воронка",5.0,"pull",105,1.8],
+	"TC":["Жатва бездны",4.5,"execute",110,1.5],
+	"TP":["Ядовитая хватка",4.2,"venom",85,1.55],
+	"Cx":["Кровная связь",5.0,"hex",95,2.3],
+	"Cp":["Долг времени",6.0,"rewind",100,1.75],
+	"FI":["Термошок",4.0,"blast",140,2.1],
+	"Fh":["Второе пламя",2.8,"haste",85,1.7],
+	"SD":["Дикий рост",6.0,"sprout",90,1.75],
+	"SF":["Огнецвет",5.0,"fire",100,1.75],
+	"Sp":["Петля прорастания",5.5,"rewind",105,1.6],
+	"PF":["Горючая смесь",4.0,"flash",130,2.0],
+	"Pe":["Густой туман",6.0,"gas",80,2.15],
 }
 const HELP := {
 	"share":"Делит мощь между целями", "hex":"Проклинает группу на 5 с", "execute":"Двойной удар при здоровье ниже 50%",
 	"bind":"Удерживает в зарослях на 1,4 с", "pull":"Стягивает группу к цели", "rewind":"Возвращает врагов на 2 клетки",
 	"storm":"Разряд с остаточным зарядом", "haste":"Ускоренная перезарядка группы", "shatter":"Разрушает ледяные метки",
-	"venom":"Отравляет и поджигает", "sprout":"Мины и заросли", "harvest":"+1 за гибель за 4 с", "gold":"+2 за гибель за 4 с",
+	"venom":"Отравляет и поджигает", "sprout":"Мины и заросли", "harvest":"Несработавшие семена дают материю", "gold":"Переносит состояние на отравленных",
 	"flash":"Двойной удар по отравленным","blast":"Взрыв по площади", "fire":"Горящая земля", "gas":"Облако яда", "stun":"Разряд и оглушение", "rays":"Лучи по соседним целям", "beam":"Пробивает строй", "void":"Удерживает группу", "wave":"Отбрасывает врагов", "prism":"Лучи и мины", "mine":"Оставляет мины", "trap":"Мины и оглушение", "cluster":"Осколки по группе"}
 
 # Cheapest path from an empty board using the same rows as the HUD.
@@ -120,18 +83,23 @@ static func _pool_entries(s, lead: Vector2i, ready: bool, include_images: bool) 
 	var pool := {}
 	for key in TYPES:
 		pool[key] = []
-	# Ordinary adjacent towers first, preserving the historical order. A real
-	# formation is always tried before images by formation().
+	# Trained helpers first, then distance and board position, independent of build order.
 	for c in s.towers:
 		if not s._adjacent(c, lead):
 			continue
 		var k = TYPES.find_key(s.towers[c].id)
 		if k != null and (not ready or available(s, c)):
-			var entry := {"owner": c, "pos": c, "mirrored": false}
-			if s.special_ready(c):
-				pool[k].push_front(entry)
-			else:
-				pool[k].append(entry)
+			pool[k].append({"owner":c,"pos":c,"mirrored":false,"trained":ready or s.special_ready(c)})
+	for k in pool:
+		if pool[k].size()<2: continue
+		var origin: Vector2 = s._center(lead)
+		pool[k].sort_custom(func(a,b):
+			if a.trained!=b.trained: return a.trained
+			var pa: Vector2 = s._center(a.pos)
+			var pb: Vector2 = s._center(b.pos)
+			var da := pa.distance_squared_to(origin)
+			var db := pb.distance_squared_to(origin)
+			return da<db if da!=db else pa<pb)
 	if include_images and s.has_method("projection_for"):
 		var cells: Array = s.towers.keys()
 		cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
@@ -156,11 +124,37 @@ static func _pool_entries(s, lead: Vector2i, ready: bool, include_images: bool) 
 			pool[k].append({"owner": c, "pos": proj, "mirrored": true})
 	return pool
 
-static func _unique_owner_count(entries: Array) -> int:
-	var owners: Dictionary = {}
-	for entry in entries:
-		owners[(entry as Dictionary)["owner"]] = true
-	return owners.size()
+static func signature(code: String) -> String:
+	var letters := code.split("")
+	letters.sort()
+	return "".join(letters)
+
+static func canonical(code: String) -> String:
+	if TABLE.has(code): return code
+	var key := signature(code)
+	for recipe in TABLE:
+		if signature(recipe)==key: return recipe
+	return ""
+
+# A helper can signal a larger crew when it sees the enemy first.
+# Only inspect leads for recipes which can actually include this helper.
+const SIGNAL := {"R":"B","G":"BY","Y":"F","I":"F","C":"T","S":"D","D":"S","P":"S"}
+static func _relay(s,cell: Vector2i,group: Dictionary) -> Dictionary:
+	var leads: String = SIGNAL.get(TYPES.find_key(s.towers[cell].id),"")
+	if leads.is_empty() or group.get("members",[]).size()>=3: return group
+	var best := group
+	var size := 2
+	for other in s.towers:
+		if not s._adjacent(cell,other): continue
+		var key = TYPES.find_key(s.towers[other].id)
+		if key==null or not leads.contains(key) or not available(s,other): continue
+		var candidate := _try_formation(s,other,key,true,false)
+		var count: int = candidate.get("members",[]).size()
+		if count<size or cell not in candidate.members: continue
+		if count>size or (count>2 and other<best.members[0]):
+			best = candidate
+			size = count
+	return best
 
 static func formation(s, lead: Vector2i, ready := false) -> Dictionary:
 	if not s.towers.has(lead):
@@ -182,8 +176,11 @@ static func _try_formation(s, lead: Vector2i, letter: String, ready: bool, inclu
 	for code in TABLE:
 		if code[0] != letter:
 			continue
-		if (code in ["YYBG","YRB"] and _unique_owner_count(pool.B) != 1) or (code in ["YYYG","YYBG"] and _unique_owner_count(pool.G) != 1):
-			continue
+		if Crossing.PAIRS.has(code):
+			var gate := Crossing.preview(s,lead,s.towers[lead].id,ready)
+			if not gate.is_empty():
+				var pair := [lead,gate.partner]
+				return {"code":code,"members":pair,"positions":pair,"gate":gate}
 		var members := [lead]
 		var positions := [lead]
 		var used_owners: Dictionary = {lead: true}
@@ -213,9 +210,10 @@ static func available(s, cell: Vector2i) -> bool:
 static func fire(s, cell: Vector2i, target: Dictionary) -> bool:
 	if not s.towers.has(cell) or not available(s,cell):
 		return false
-	var group := formation(s,cell,true)
+	var group := _relay(s,cell,formation(s,cell,true))
 	if group.is_empty():
 		return false
+	cell = group.members[0]
 	var data: Array = TABLE[group.code]
 	for member in group.members:
 		var t: Dictionary = s.towers[member]
@@ -235,7 +233,9 @@ static func fire(s, cell: Vector2i, target: Dictionary) -> bool:
 	var hits := []
 	var targets := []
 	var victims := []
-	for e in s.enemies:
+	if group.has("gate"):
+		center = group.gate.point
+	for e in ([] if group.has("gate") else s.enemies):
 		if e.hp <= 0:
 			continue
 		var p: Vector2 = s._e_pos(e)
@@ -261,42 +261,21 @@ static func fire(s, cell: Vector2i, target: Dictionary) -> bool:
 			"flash":
 				if e.get("poison",0) > 0:
 					scale = 2.0
-			"shatter":
-				if e.get("frost",0) > 0:
-					e.frost = 0.0
-					scale = 2.0
-				else:
-					e.frost = 2.0
 			"venom":
 				s._apply_poison(e)
 				e.burn = maxf(e.get("burn",0),2.0)
-			"storm":
-				e.charge = maxf(e.get("charge",0),3.0)
-			"harvest","gold":
-				e.bounty_time = 4.0
-				e.bounty = 2 if effect == "gold" else 1
-			"bind":
-				Talents.hold(e,"snare",1.4)
 			"pull":
 				if Talents.same_route(s,e,target):
 					e.progress = move_toward(e.progress,target.progress,1.25)
 			"cluster":
 				scale = 1.0 - 0.45 * center.distance_to(s._e_pos(e)) / radius
-			"stun", "trap":
+			"stun":
 				Talents.hold(e,"shock",0.9)
 			"void":
-				Talents.hold(e,"void",3.0)
+				Talents.hold(e,"void",0.1 if group.code=="YYYG" else 3.0)
 			"gas":
 				s._apply_poison(e)
-			"wave":
-				e.progress = maxf(0,e.progress-1.5)
 		s._damage(e, power * scale)
-	# Only the initial forest fire ignites a whole patch on contact.
-	# Other hazards are created by the actual mine, seal or moving front.
-	if group.code=="FD":
-		s._fx._add_zone(center,radius,float(data[3])*0.23,3.0,cell)
-		s._fx.zones.back().combo = true
-		s._fx.zones.back().effect = effect
 	s._emit_shot(origin,center,"combo",radius)
 	s.shots.back().merge({"code":group.code,"members":group.members,
 		"positions":group.get("positions",group.members),"hits":hits,"targets":targets,"end":end,"ttl":0.55},true)

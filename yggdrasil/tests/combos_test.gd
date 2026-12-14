@@ -72,7 +72,7 @@ func run() -> void:
 					got = shot.code
 			if got != "":
 				break
-		check(got.begins_with(leader), "first by range: " + leader + " got " + got)
+		check(got=="BRG", "first by range: " + leader + " got " + got)
 	var g = load("res://scenes/game.tscn").instantiate()
 	g.save_path = ""
 	root.add_child(g)
@@ -99,6 +99,22 @@ func run() -> void:
 			break
 	g.hud.refresh()
 	await capture("volley")
+	for code in Combos.Crossing.PAIRS:
+		g.sim.new_game("origin","campaign")
+		g.sim.material = 12000
+		for i in 2:
+			var cell := Vector2i(5,2+i*2)
+			check(g.sim.build(cell,Combos.TYPES[code[i]]) and g.sim.learn_talent(cell),"gate build")
+		g.hud._select(CELLS[0])
+		g.sim.start_wave()
+		g.sim._update_spawns(0.01)
+		g.sim.enemies[0].progress = 5.0
+		g.sim.enemies[0].hp = 9000
+		check(g.sim.try_combo(CELLS[0],g.sim.enemies[0]),"gate trigger "+code)
+		g.sim.volley.tick(g.sim,0.35)
+		g.hud.refresh()
+		await capture("crossing-"+code)
+	g.hud._clear_selection()
 	g.sim.new_game("origin","campaign")
 	g.hud._painted_fx.reset()
 	g.sim.build(Vector2i(3,1),"laser")

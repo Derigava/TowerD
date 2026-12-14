@@ -64,6 +64,7 @@ const HASTE_STEP := 0.25
 const HASTE_MAX := 0.5
 const HASTE_RADIUS := 2.0
 
+const Great := preload("res://scripts/m2/great_combos.gd")
 const TRANSMUTE_INTERVAL := 3.0
 const TRANSMUTE_AMOUNT := 1
 const TRANSMUTE_WAVE_CAP := 6
@@ -174,6 +175,13 @@ func _tick_zones(s, dt: float) -> void:
 						s.try_combo(z.cell,e)
 						aimed = true
 					last_pos = at
+					# A burning traveller can set one small patch of each thicket alight.
+					if e.get("burn",0)>0 and not z.get("charred",false):
+						z.charred = true
+						_add_zone(at,0.68,4.0,1.45,z.cell)
+						zones.back().combo = true
+						zones.back().effect = "fire"
+						s.volley.flash("flare",at,at,0.25)
 				if ground:
 					if z.get("effect","fire")=="fire":
 						Roles.kindle(s,e)
@@ -200,12 +208,19 @@ func _tick_zones(s, dt: float) -> void:
 	if zones.size() > MAX_ZONES:
 		zones = zones.slice(-MAX_ZONES)
 
+func harvest_remaining(s) -> void:
+	for i in range(mines.size()-1,-1,-1):
+		if mines[i].get("graft","")=="DSm":
+			Great.harvest(s,mines[i])
+			mines.remove_at(i)
+
 func _tick_mines(s, dt: float) -> void:
 	var pending := mines
 	mines = []
 	for m in pending:
 		m["ttl"] = float(m["ttl"]) - dt
 		if float(m["ttl"]) <= 0.0:
+			Great.harvest(s,m)
 			continue
 		if m.get("arming",0)>0:
 			m.arming -= dt
@@ -223,6 +238,11 @@ func _tick_mines(s, dt: float) -> void:
 				s._damage(e, float(m["damage"]))
 				if s.has_method("try_combo"):
 					Roles.harvest_mine(s,e,m)
+					if not m.has("graft"):
+						for patch in zones:
+							if patch.get("rooted",false) and pos.distance_to(patch.pos)<=patch.radius:
+								s.Talents.hold(e,"snare",0.58)
+								break
 					if m.has("graft"):
 						s.volley.Living.germinate(s,m,e)
 				# A mine's actual hit routes through on_hit (poison + host mods).
@@ -283,7 +303,9 @@ func _tick_transmute(s, dt: float) -> void:
 		var amount: int = maxi(1, TRANSMUTE_AMOUNT + int(floor(float(dlvl - 1) * 0.5)))
 		var timer: float = float(_trans_timer.get(cell, interval)) - dt
 		if timer <= 0.0:
-			if _trans_total < TRANSMUTE_WAVE_CAP:
+			var lab: Dictionary = s.towers[cell]
+			var spent := lab.has("stone") and Great.distill(s,cell,lab)
+			if not spent and _trans_total < TRANSMUTE_WAVE_CAP:
 				var give: int = mini(amount, TRANSMUTE_WAVE_CAP - _trans_total)
 				s.material += give
 				_trans_total += give

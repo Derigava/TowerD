@@ -38,7 +38,7 @@ func run() -> void:
 		check(stream is AudioStreamWAV and stream.get_length() > 0.2 and not stream.stereo, "mono cue "+key)
 		if stream != null:
 			paths[stream.get_instance_id()] = true
-	check(paths.size() == 106 and mix.choir.Cp != mix.choir.CP, "different voices and case-safe file names")
+	check(paths.size() == cues.size() and mix.choir.Cp == "choir_c_p", "different voices and case-safe file names")
 	test_shots()
 	test_foes()
 	test_player(audio)

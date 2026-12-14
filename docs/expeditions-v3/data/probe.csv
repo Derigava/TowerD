@@ -1,0 +1,26 @@
+map;first;second;positions;cleared;phase
+origin;turret;laser;[(2, 2), (3, 2)];4;loss
+origin;tentacles;curse;[(2, 2), (3, 2)];1;loss
+origin;fire;cold;[(2, 2), (3, 2)];3;loss
+origin;roots;seeds;[(2, 2), (3, 2)];8;active
+origin;poison;;[(2, 2)];2;loss
+serpentine;turret;laser;[(3, 4), (4, 3)];8;active
+serpentine;tentacles;curse;[(3, 4), (4, 3)];6;loss
+serpentine;fire;cold;[(3, 4), (4, 3)];8;active
+serpentine;roots;seeds;[(3, 4), (4, 3)];8;active
+serpentine;poison;;[(3, 4)];3;loss
+fork;turret;laser;[(2, 2), (3, 2)];4;loss
+fork;tentacles;curse;[(2, 2), (3, 2)];8;active
+fork;fire;cold;[(2, 2), (3, 2)];4;loss
+fork;roots;seeds;[(2, 2), (3, 2)];8;active
+fork;poison;;[(2, 2)];3;loss
+labyrinth;turret;laser;[(7, 2), (3, 4)];8;active
+labyrinth;tentacles;curse;[(7, 2), (3, 4)];8;active
+labyrinth;fire;cold;[(7, 2), (3, 4)];8;active
+labyrinth;roots;seeds;[(7, 2), (3, 4)];8;active
+labyrinth;poison;;[(7, 2)];3;loss
+root_bend;turret;laser;[(7, 4), (7, 3)];8;active
+root_bend;tentacles;curse;[(7, 4), (7, 3)];6;loss
+root_bend;fire;cold;[(7, 4), (7, 3)];8;active
+root_bend;roots;seeds;[(7, 4), (7, 3)];8;active
+root_bend;poison;;[(7, 4)];3;loss

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="96" viewBox="0 0 144 96">
+ <g stroke="#211715" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Root knot, grasp, ice prison, stasis, stun, eclipse -->
+  <g fill="#bee668">
+   <path d="M2 4Q13 3 12 13Q2 14 2 4 M22 2Q10 1 12 12Q22 12 22 2"/>
+   <path d="M7 10Q16 13 16 21M17 8Q12 15 6 20" stroke-width="5"/>
+   <path d="M7 10Q16 13 16 21M17 8Q12 15 6 20" stroke="#e3ce76" stroke-width="2.3"/>
+  </g>
+  <g transform="translate(24 0)">
+   <path fill="#c083ed" d="M3 19Q12 14 10 10C6 1 22 1 21 10Q20 13 18 13Q19 7 15 8C12 9 24 19 5 21Z"/>
+   <path stroke="#ffdcaa" stroke-width="2.6" d="M12 16h0M15 12h0"/>
+  </g>
+  <g transform="translate(48 0)">
+   <path fill="#86dbff" d="M12 2L20 10L16 19L12 22L6 17L4 10Z"/>
+   <path fill="#f8ffff" stroke="none" d="M12 5L12 18L7 10Z"/>
+  </g>
+  <g transform="translate(72 0)">
+   <path fill="#ebc3ff" d="M4 3H20L15 12L20 21H4L9 12Z"/>
+   <path stroke="#6a4380" stroke-width="2" d="M9 7H15M9 18L12 15L15 18"/>
+  </g>
+  <g transform="translate(96 0)">
+   <path fill="#ffcf4f" d="M13 2L15 8L21 6L18 12L22 17L15 16L12 22L9 16L2 17L6 12L3 5L10 8Z"/>
+   <circle fill="#fff5c6" stroke="none" cx="12" cy="12" r="3"/>
+  </g>
+  <g transform="translate(120 0)">
+   <path fill="#dd98fb" d="M15 3C4 0 -2 18 10 21Q18 23 22 14C11 19 8 6 15 3Z"/>
+   <path fill="#ffe6ff" stroke-width="1.6" d="M18 2L20 6L23 8L18 12L14 8Z"/>
+  </g>
+  <!-- Return, venom, flame, curse, slow, brittle frost -->
+  <g transform="translate(0 24)">
+   <path fill="#daaeff" d="M11 2L2 9L11 15V11C17 10 19 17 10 20C23 24 26 6 11 6Z"/>
+  </g>
+  <g transform="translate(24 24)">
+   <path fill="#99e253" d="M12 2C9 7 4 10 4 15C4 24 20 24 20 15C20 10 15 7 12 2Z"/>
+   <path fill="none" stroke="#eeffd7" d="M10 11Q6 15 10 17"/>
+  </g>
+  <g transform="translate(48 24)">
+   <path fill="#ff7631" d="M9 2Q19 6 16 12L20 9C26 22 10 25 5 19Q1 13 6 8L8 12Q12 8 9 2Z"/>
+   <path fill="#ffe876" stroke="none" d="M12 11Q21 20 12 20Q6 18 12 11"/>
+  </g>
+  <g transform="translate(72 24)">
+   <path fill="#dfa2ec" d="M3 10C3 0 21 0 21 10V15L17 16V21H7V16L3 15Z"/>
+   <path d="M7 10L10 12L7 13Z M17 10L14 12L17 13Z M12 18V21"/>
+  </g>
+  <g transform="translate(96 24)">
+   <path fill="#79d2ea" d="M3 3L12 8L21 3V9L12 14L3 9Z M3 11L12 16L21 11V17L12 22L3 17Z"/>
+  </g>
+  <g transform="translate(120 24)" fill="none">
+   <path stroke-width="6" d="M12 3V21M4 7L20 17M4 17L20 7"/>
+   <path stroke="#c7f7ff" stroke-width="2.6" d="M12 3V21M4 7L20 17M4 17L20 7"/>
+   <circle cx="12" cy="12" r="3" fill="#77e2ff" stroke="#fff" stroke-width="1.2"/>
+  </g>
+  <!-- Charge, resonance, bounty, surge, pack haste, healing -->
+  <g transform="translate(0 48)">
+   <path fill="#ffe155" d="M11 2H20L14 10H21L6 22L10 14H3Z"/>
+  </g>
+  <g transform="translate(24 48)">
+   <path fill="#f8cf87" d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z"/>
+   <path fill="#fff" stroke="none" d="M12 7L15 12L12 17L9 12Z"/>
+  </g>
+  <g transform="translate(48 48)">
+   <circle fill="#ffc242" cx="12" cy="12" r="9"/>
+   <path fill="#a25b22" stroke="none" d="M12 6L16 12L12 18L8 12Z"/>
+   <path stroke="#fff8ab" fill="none" stroke-width="2" d="M6 12Q6 7 12 6"/>
+  </g>
+  <g transform="translate(72 48)">
+   <path fill="#ff9864" d="M3 20Q4 7 21 3L19 10L12 12L17 13L13 17L8 17L6 21Z"/>
+  </g>
+  <g transform="translate(96 48)">
+   <path fill="#f59071" d="M3 7L12 2L21 7V13L12 8L3 13Z M3 15L12 10L21 15V21L12 16L3 21Z"/>
+  </g>
+  <g transform="translate(120 48)">
+   <path fill="#8ce4a2" d="M9 3H15V9H21V15H15V21H9V15H3V9H9Z"/>
+  </g>
+  <!-- Loop spent, world tree fetters, thicket, gas, warden, warning -->
+  <g transform="translate(0 72)">
+   <ellipse cx="12" cy="12" rx="7" ry="10" fill="#9789b4"/>
+   <ellipse cx="12" cy="12" rx="3" ry="6" fill="#3d284d" stroke="none"/>
+   <path d="M4 20L20 4" stroke-width="5"/>
+   <path d="M4 20L20 4" stroke="#ffe2bd" stroke-width="2.2"/>
+  </g>
+  <g transform="translate(24 72)">
+   <path fill="#d3df80" fill-rule="evenodd" d="M2 16L8 9H14L16 14L9 21H4Z M8 10L15 3H20L22 8L16 15H10Z"/>
+   <path stroke="#ffffab" d="M6 17L17 6"/>
+  </g>
+  <g transform="translate(48 72)">
+   <path fill="#89c652" d="M3 18Q1 3 21 3Q20 19 6 20Z"/>
+   <path d="M3 21L14 10" stroke-width="2"/>
+  </g>
+  <g transform="translate(72 72)">
+   <path fill="#c4ce57" d="M6 18C1 18 1 10 6 10C5 2 17 2 17 9C23 8 24 18 17 18Z"/>
+   <path stroke="#fffc9f" d="M9 10L12 8"/>
+  </g>
+  <g transform="translate(96 72)">
+   <path fill="#ffc963" d="M2 5L8 10L12 3L16 10L22 5L19 19H5Z"/>
+   <path d="M6 16H18" stroke="#ae5624" stroke-width="2"/>
+  </g>
+  <g transform="translate(120 72)">
+   <path fill="#ff925f" d="M12 2L22 20H2Z"/>
+   <path d="M12 9V13M12 17V17"/>
+  </g>
+ </g>
+</svg>

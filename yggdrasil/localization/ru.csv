@@ -1,0 +1,243 @@
+keys,ru
+tower.name.turret,Турель
+tower.name.laser,Лазер
+tower.name.tentacles,Щупальца
+tower.name.poison,Яд
+tower.name.expander,Расширитель
+tower.name.slow,Замедление
+tower.name.rocket,Ракетница
+tower.name.link,Связь
+tower.name.curse,Проклятие
+tower.name.fire,Огонь
+tower.name.cold,Холод
+tower.name.electric,Электричество
+tower.name.portal,Временная петля
+tower.name.haste,Ускоритель
+tower.name.roots,Корни
+tower.name.seeds,Семена
+tower.name.collector,Сборщик
+tower.name.transmute,Трансмутация
+tower.desc.turret,Каждый третий выстрел усилен. Избыток урона переходит на следующую цель
+tower.desc.laser,Лазеры складывают мощность в цепи. Разогретый луч пробивает строй
+tower.desc.tentacles,Удар по всем врагам вокруг башни
+tower.desc.poison,Облако накапливает до трёх доз. После гибели носителя яд переходит на соседей
+tower.desc.expander,Увеличивает радиус атаки носителя
+tower.desc.slow,Замедляет всех в ауре и гасит рывки
+tower.desc.rocket,Бьёт по площади. После обучения накапливает ракеты на орбите
+tower.desc.link,Переносит долю урона носителя на связанные цели
+tower.desc.curse,Печать копит часть полученного урона и добивает ослабленных
+tower.desc.fire,Поджигает тропу. Враги продолжают гореть за пределами огня
+tower.desc.cold,Второе попадание замораживает цель и ранит соседей осколками
+tower.desc.electric,Цепь из трёх скачков тянется к заряженным врагам
+tower.desc.portal,Возвращает врага назад вдоль дороги даже за поворот
+tower.desc.haste,Аура: повышает частоту атак соседних башен с ограничением
+tower.desc.roots,Создаёт участок периодического урона вокруг клетки
+tower.desc.seeds,Ставит мины на клетках пути; срабатывают при проходе врага
+tower.desc.collector,Аура: усиливает добычу материала от поражённых в зоне врагов
+tower.desc.transmute,Производит материал с ограниченной фиксированной частотой
+tower.glyph.turret,Т
+tower.glyph.laser,Л
+tower.glyph.tentacles,Щ
+tower.glyph.poison,Я
+tower.glyph.expander,Ш
+tower.glyph.slow,З
+tower.glyph.rocket,Р
+tower.glyph.link,С
+tower.glyph.curse,К
+tower.glyph.fire,О
+tower.glyph.cold,Х
+tower.glyph.electric,Э
+tower.glyph.portal,В
+tower.glyph.haste,У
+tower.glyph.roots,И
+tower.glyph.seeds,М
+tower.glyph.collector,Б
+tower.glyph.transmute,Ц
+tower.role.attack_modifier,атака + модификатор
+tower.role.modifier,модификатор
+tower.role.attack,атака
+tower.role.route_trigger,маршрутный триггер
+tower.role.aura,аура
+tower.role.income,доход
+faction.name.legion,Легион
+faction.name.cult,Культ
+faction.name.elementalists,Элементалисты
+faction.name.chrono,Хроно
+faction.name.nature,Природа
+faction.name.alchemists,Алхимики
+faction.name.other,Прочее
+enemy.name.normal,Обычный
+enemy.name.healer,Регенератор
+enemy.name.merge,Слияние
+enemy.name.split,Делитель
+enemy.name.parasite,Паразит
+enemy.name.incubator,Инкубатор
+enemy.name.conductor,Проводник
+enemy.name.agitator,Возбудитель
+enemy.desc.normal,Идёт к корню; без особых свойств
+enemy.desc.healer,Лечит раненого рядом
+enemy.desc.merge,Объединяется с соседом; масса сохраняется
+enemy.desc.split,При гибели делится на два меньших
+enemy.desc.parasite,Снижает награду за убийства на 1
+enemy.desc.incubator,Выпускает ограниченное число потомков
+enemy.desc.conductor,Распределяет урон между соседями
+enemy.desc.agitator,Периодически ускоряет соседей
+map.name.origin,Пролом
+map.name.serpentine,Скрученный тракт
+map.name.fork,Разлом
+map.name.labyrinth,Тени извилин
+map.desc.origin,Базовая карта. Ровная линия из 15 клеток: свободные зоны сверху и снизу; обзор всего маршрута за один экран; строительство вплотную к пути. Хорошо для знакомства с башнями и связями.
+map.desc.serpentine,Маршрут петляет по карте и трижды проходит вплотную к самому себе. Одна башня в узком «кармане» достаёт сразу до трёх участков пути — радиус и связи решают больше; чем урон.
+map.desc.fork,Из разлома противники выходят по двум ветвям: короткой прямой и длинной обходной. Каждый враг выбирает рукав по своей функции (см. «Правила развилки»); оба потока сходятся в общий выход; где имеет смысл держать общую оборону.
+map.desc.labyrinth,Длинный змеевидный маршрут делит поле на три острова застройки. Башни на стыке островов перекрывают два участка пути; но отрезаны от остального поля — связи и рецепты приходится собирать компактно.
+map.preview.origin,Прямой коридор через весь лес: одна линия; весь урон должен прийтись на неё.
+map.preview.serpentine,Линейный маршрут с шестью поворотами: змея сверху вниз и обратно.
+map.preview.fork,Один вход; развилка на два рукава и слияние перед выходом.
+map.preview.labyrinth,Извилистая карта: четыре поворота; свободные зоны тремя островами.
+map.difficulty.beginner,Начальная
+map.difficulty.medium,Средняя
+map.difficulty.hard,Сложная
+map.fork.branch_short,короткий рукав
+map.fork.branch_long,обходной рукав
+map.fork.rule_text,Враг выбирает рукав по своей функции: поддержка (%s) — короткий; делящиеся и распределяющие (%s) — обходной; обычные враги чередуются. Оба рукава выходят из одного разлома и сходятся в одном выходе.
+ui.title,ИГГДРАСИЛЬ
+ui.build,СТРОИТЬ
+ui.build_selected,ВЫБРАНО:
+ui.wave,ВОЛНА
+ui.material,МАТЕРИЯ
+ui.integrity,ЦЕЛОСТНОСТЬ
+ui.entrance,ВХОД
+ui.exit,ВЫХОД
+ui.health,Здоровье
+ui.statuses,Статусы
+ui.status.none,нет
+ui.status.poison,отравление %.1f с
+ui.status.slow,замедление %d%%
+ui.status.haste,ускорение
+ui.phase.prep,подготовка
+ui.phase.active,идёт
+ui.phase.win,победа
+ui.phase.loss,поражение
+ui.victory,ПОБЕДА
+ui.defeat,ПОРАЖЕНИЕ
+ui.pause,ПАУЗА
+ui.continue,Продолжить
+ui.speed_x1,×1
+ui.speed_x2,×2
+ui.chaos_legend_title,ФУНКЦИИ ХАОСА
+ui.chaos_legend_close,Нажмите; чтобы закрыть
+ui.pause_hint,Нажмите «Продолжить»; чтобы вернуться
+ui.defeat_message,Поражение. Игдрасиль пал.
+ui.victory_message,Победа!
+ui.reset_confirm,Сбросить прогресс?
+ui.reset_warning,Текущая сессия и сохранение будут потеряны.
+ui.reset_yes,Да; сбросить
+ui.reset_cancel,Отмена
+ui.start_over,Начать заново
+ui.reset_done,Прогресс сброшен
+ui.view_reset,Сбросить масштаб и положение поля
+ui.reduced_effects,Сокращённые эффекты: меньше линий и подсветки (только вид; симуляция не меняется)
+hud.button.pause,Пауза
+hud.button.continue,Продолжить
+hud.button.speed_x1,×1
+hud.button.speed_x2,×2
+hud.button.wave,Волна
+hud.button.reset,Сброс
+hud.button.links,Связи
+hud.button.recipes,Рецепты
+hud.button.chaos,Хаос
+hud.button.effects,Эффекты
+hud.button.view,Вид
+hud.button.connect,Соединить с…
+hud.button.detach,Отсоединить
+hud.button.close,Закрыть
+hud.button.upgrade,Улучшить
+hud.button.upgrade_max,Улучшить (макс.)
+hud.button.sell,Продать
+hud.button.recipe_activate,Активировать рецепт
+hud.button.recipe_deactivate,Отключить рецепт
+hud.tooltip.pause,Пауза / продолжить
+hud.tooltip.speed,Скорость ×1 / ×2
+hud.tooltip.wave,Начать волну
+hud.tooltip.reset,Сбросить прогресс
+hud.tooltip.links,Показать / скрыть связи башен
+hud.tooltip.recipes,Подсветить участников рецепта выбранной башни
+hud.tooltip.chaos,Справка по функциям Хаоса
+hud.tooltip.effects,Сокращённые эффекты: меньше линий и подсветки (только вид; симуляция не меняется)
+hud.tooltip.view,Сбросить масштаб и положение поля
+hud.tooltip.panel_drag,Перетащите; чтобы переместить панель
+hud.tooltip.wave_preview_text,ВОЛНА —
+hud.notice.build_ok,Построено: %s
+hud.notice.build_blocked,Нельзя построить здесь
+hud.notice.build_selected,Выбрано: %s (%d материи). Перетащите на поле или выберите свободное место.
+hud.notice.drag_guide,Перетащите «%s» на свободное место
+hud.notice.drag_cancelled,Перетаскивание отменено
+hud.notice.link_possible,Соединение возможно — нажмите на башню-носитель
+hud.notice.link_pick,Соединение: выберите башню-носитель
+hud.notice.link_need_host,Нужна башня-носитель
+hud.notice.link_blocked,Нельзя соединить:
+hud.notice.link_done,Соединено: %s → %s
+hud.notice.link_impossible,Соединение невозможно
+hud.notice.link_removed,Соединение удалено
+hud.notice.upgrade_ok,Улучшено до ур. %d
+hud.notice.upgrade_stat_ok,%s: ур. %d
+hud.notice.sell_ok,Продано; возвращено %d материи
+hud.notice.wave_already,Волна уже идёт
+hud.notice.wave_started,Волна %d началась
+hud.notice.recipe_activated,Рецепт «%s» активирован
+hud.notice.recipe_deactivated,Рецепт «%s» отключён
+hud.notice.recipe_unavailable,Рецепты недоступны
+hud.palette.drag_here,Перетащите на поле или выберите свободное место.
+hud.palette.role_prefix,Роль:
+hud.action.range,Дальность: %.1f
+hud.action.host,Носитель: %s
+hud.action.links,Связи:
+hud.action.connect_hint,Действие: нажмите «Соединить с…» и выберите соседнюю атаку.
+hud.action.reconnect_hint,Действие: связано с носителем. Можно переподключить через «Соединить с…».
+hud.action.threshold_hint,Пороги: достижение даёт признак «Условие выполнено»; без боевого спецэффекта.
+hud.action.threshold_met,Условие выполнено
+hud.action.threshold_reached,Порог достигнут: эффекта нет; только признак «Условие выполнено».
+hud.action.recipe_active,Рецепт «%s»: активен
+hud.action.recipe_active_member,Рецепт «%s»: активен (участник). Управление — на «Семенах».
+hud.action.recipe_available,Рецепт «%s»: доступен.
+hud.action.recipe_gathered,Рецепт «%s»: собран (%d). Управление — на «Семенах».
+hud.action.recipe_leader_seeds,лидер «Семена»
+hud.action.recipe_need_seeds_iii,Семена до III уровня
+hud.action.recipe_need_roots_iii,Корни III рядом
+hud.action.recipe_need_collector_iii,Сборщик III рядом
+hud.action.recipe_diag_ok,Лидер — «Семена». «Корни» и «Сборщик» III уровня связаны соседством.
+hud.action.recipe_diag_fail,Лидер — «Семена». Не хватает: %s. Нужны III уровень и соседство.
+hud.cost_format,%d материи
+hud.level_format,ур. %d
+hud.upgrade_format,Улучшить · %d
+stat.name.rate,Темп
+stat.name.damage,Сила
+stat.name.range,Радиус
+stat.format.level_target,%s · ур. %d/%d
+stat.format.level,%s · ур. %d
+stat.threshold_met, · порог достигнут
+recipe.name,Корни-сборщики
+error.unknown_type,Неизвестный тип башни
+error.game_over,Игра завершена
+error.cell_blocked,Клетка недоступна для строительства
+error.not_enough_material,Недостаточно материала
+error.no_wave,Нет доступной волны
+error.wave_already_started,Волна уже запущена
+error.too_many_waves,Слишком много одновременных волн
+error.upgrade_unavailable,Улучшение недоступно
+error.upgrade_max,Максимальный уровень параметра
+error.param_unavailable,Параметр недоступен для этой башни
+error.tower_not_found,Башня не найдена
+error.not_a_modifier,Этот тип атаки не поддерживает эффект
+error.no_self_link,Нельзя подключить к себе
+error.host_not_support,Носитель не поддерживает модификаторы
+error.host_too_far,Носитель слишком далеко
+error.no_free_slot,Нет свободного слота
+error.not_connected,Нет подключения
+error.recipe_unavailable,Рецепт недоступен
+error.portal_not_built,Портал не построен
+error.bad_save,Повреждённое сохранение
+error.bad_save_version,Неподдерживаемая версия сохранения
+error.bad_route,Некорректный маршрут
+error.route_broken,Маршрут разорван
+error.invalid_save_data,Некорректные данные сохранения

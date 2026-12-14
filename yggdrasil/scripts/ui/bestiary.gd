@@ -1,0 +1,168 @@
+extends RefCounted
+## Raised side views have a four-pose gallop. The fifth and sixth poses are
+## head-on and rear views. The Heart has a full four-pose cycle for each view.
+const Motion := preload("res://scripts/ui/fauna_motion.gd")
+const ASH := preload("res://assets/sprites/enemies/brood-ash.png")
+const THORN := preload("res://assets/sprites/enemies/brood-thorn.png")
+const FROST := preload("res://assets/sprites/enemies/brood-frost.png")
+const GALE := preload("res://assets/sprites/enemies/brood-gale.png")
+const HEART := preload("res://assets/sprites/enemies/brood-heart.png")
+const WARDENS := preload("res://scripts/m2/wardens.gd").NAMES
+
+# Alpha bounds x, y, width, height and local horizontal centre of mass.
+# Unlike equal-size tiles, these origins keep the body over its shadow when
+# the legs extend and the tail curls. Width and height references are shared
+# by the whole gallop so the sprite never changes scale between footfalls.
+const ROWS := {
+	"normal": [ASH, 299, 187, [
+		[10,100,319,144,167], [315,110,293,154,157], [622,97,245,163,124],
+		[877,77,272,187,142], [1203,31,93,281,46], [1394,31,92,275,45],
+	]],
+	"healer": [ASH, 306, 253, [
+		[15,370,321,217,176], [341,368,263,235,148], [622,365,242,232,134],
+		[881,351,256,253,141], [1179,342,148,295,75], [1380,337,128,297,62],
+	]],
+	"merge": [ASH, 310, 209, [
+		[10,721,323,166,172], [337,716,292,191,148], [626,709,256,195,125],
+		[879,698,282,209,141], [1169,667,187,294,88], [1374,665,140,290,68],
+	]],
+	"split": [THORN, 293, 218, [
+		[7,60,294,213,126], [300,75,278,218,127], [571,92,286,196,137],
+		[855,76,270,214,126], [1159,33,148,307,80], [1346,43,184,297,91],
+	]],
+	"parasite": [THORN, 262, 168, [
+		[13,437,276,161,129], [330,445,226,156,101], [603,436,218,155,94],
+		[837,426,256,168,130], [1130,404,180,226,90], [1349,414,172,200,86],
+	]],
+	"incubator": [THORN, 286, 216, [
+		[8,732,291,191,148], [319,735,255,190,123], [591,724,254,200,120],
+		[854,714,259,217,125], [1138,694,170,292,81], [1345,700,177,287,87],
+	]],
+	"conductor": [FROST, 308, 188, [
+		[15,115,336,162,170], [330,119,272,172,143], [620,103,253,177,132],
+		[885,98,267,187,138], [1204,51,118,280,58], [1387,50,111,282,56],
+	]],
+	"agitator": [FROST, 306, 210, [
+		[11,416,357,187,185], [365,426,238,188,125], [625,402,234,199,127],
+		[884,404,256,210,135], [1180,370,165,278,80], [1371,370,145,274,72],
+	]],
+	WARDENS[10]: [FROST, 315, 214, [
+		[14,746,354,181,178], [346,746,268,192,136], [623,726,252,203,126],
+		[872,717,288,214,146], [1181,683,164,305,77], [1373,691,143,299,74],
+	]],
+	WARDENS[20]: [GALE, 305, 270, [
+		[11,41,305,270,138], [319,119,273,204,134], [611,106,245,207,127],
+		[864,80,244,241,130], [1136,62,188,265,90], [1356,64,168,262,83],
+	]],
+	WARDENS[30]: [GALE, 285, 187, [
+		[10,442,303,154,161], [327,456,272,157,141], [623,446,235,165,117],
+		[864,430,254,188,132], [1161,400,142,243,68], [1371,401,131,243,64],
+	]],
+	WARDENS[40]: [GALE, 291, 211, [
+		[12,738,315,189,160], [343,757,253,180,118], [613,738,241,193,109],
+		[858,726,265,211,129], [1136,707,188,255,91], [1359,708,157,249,78],
+	]],
+	WARDENS[50]: [HEART, 373, 262, [
+		[9,8,373,257,196], [394,8,364,261,192], [777,8,365,262,192],
+		[1161,8,365,261,196], [78,289,227,324,106], [463,289,226,308,108],
+		[845,290,230,299,114], [1227,290,231,313,118], [76,629,230,382,112],
+		[460,629,230,381,113], [844,629,231,380,113], [1229,628,230,368,110],
+	]],
+}
+
+# Where neighbouring silhouettes interlock, sample the upper and lower
+# portions independently. Each entry is [split Y, upper X limits, lower X limits].
+# A third band isolates the hound’s curved tusk from the following tail.
+# The keys are source X coordinates, grouped by sheet and row.
+const CUTS := {
+	"normal": {10:[178,9,312,9,330],315:[178,314,609,333,609]},
+	"merge": {337:[805,336,630,336,623],626:[803,631,883,625,876],879:[800,884,1162,878,1162]},
+	"split": {7:[190,6,297,6,302],300:[190,299,568,303,579],571:[190,570,852,581,858],855:[190,854,1126,859,1126]},
+	"conductor": {15:[209,14,327,14,352],330:[209,329,603,354,603]},
+	"agitator": {11:[534,10,362,10,369],365:[534,364,604,371,604]},
+	WARDENS[10]: {14:[848,13,343,13,355,890,13,369],346:[848,345,615,357,615,890,371,615],623:[885,622,876,622,869],872:[885,878,1161,871,1161]}
+}
+
+static var _portraits := {}
+
+static func portrait(kind: String) -> Texture2D:
+	if not ROWS.has(kind):
+		return null
+	if not _portraits.has(kind):
+		var row: Array = ROWS[kind]
+		var pose: Array = row[3][4]
+		var icon := AtlasTexture.new()
+		icon.atlas = row[0]
+		icon.region = Rect2(pose[0],pose[1],pose[2],pose[3]).grow(2)
+		icon.filter_clip = true
+		_portraits[kind] = icon
+	return _portraits[kind]
+
+
+static func draw(c: CanvasItem,key: String,body: Rect2,dir: String,time: float,tint: Color,
+		actor := {},hit := 1.0,death := -1.0,reduced := false) -> bool:
+	if not ROWS.has(key) or not body.has_area():
+		return false
+	var row: Array = ROWS[key]
+	var sheet: Texture2D = row[0]
+	var poses: Array = row[3]
+	var gait: Vector3 = Motion.GAIT[key]
+	var face: Vector2 = Motion.FACING.get(dir,Vector2.RIGHT)
+	var phase := fposmod(time*gait.x/0.6,1.0)
+	var h := body.size.y
+	var movement := Vector3.ZERO
+	if not reduced and (time!=0 or not actor.is_empty() or death>=0):
+		movement = Motion.pose(face,phase*TAU,gait,actor,hit,death)
+	var step := floori(phase*4.0)
+	var vertical := dir=="n" or dir=="s"
+	var flip := dir=="w"
+	var origin := Vector2(body.get_center().x,body.end.y)
+	var scale := minf(body.size.x/float(row[1]),body.size.y/float(row[2]))
+	if vertical:
+		if poses.size()==12:
+			var rear := dir=="n"
+			step += 8 if rear else 4
+			scale = body.size.y/(382.0 if rear else 324.0)
+		else:
+			step = 5 if dir=="n" else 4
+			scale = body.size.y/float(poses[step][3])
+			# Alternate the planted paw as the weight crosses centre.
+			flip = phase>=0.5
+	elif time==0:
+		step = 1
+	elif actor.get("act","")=="leap" and not reduced:
+		step = 0 if Motion.gesture(actor)<0.71 else 1
+	origin += Vector2(movement.x,movement.y)*h
+	var pose: Array = poses[step]
+	var frame := Rect2(pose[0],pose[1],pose[2],pose[3])
+	var pivot := Vector2(frame.position.x+float(pose[4]),frame.end.y)
+	var cut: Array = CUTS[key].get(pose[0],[]) if CUTS.has(key) else []
+	var sink := h*0.87*smoothstep(0.10,0.45,death) if not reduced and death>=0 else 0.0
+	# The visible region is clipped before the sprite is lowered, without
+	# distorting the image or sampling adjacent silhouettes.
+	var ground := pivot.y+1.0-sink/scale
+	c.draw_set_transform(origin+Vector2(0,sink),movement.z,Vector2(-scale if flip else scale,scale))
+	if cut.is_empty():
+		frame = frame.grow(1)
+		_stamp(c,sheet,frame,pivot,ground,tint)
+	else:
+		var top := Rect2(cut[1],frame.position.y-1,cut[2]-cut[1],cut[0]-frame.position.y+1)
+		_stamp(c,sheet,top,pivot,ground,tint)
+		var foot := Rect2(cut[3],cut[0],cut[4]-cut[3],frame.end.y-cut[0]+1)
+		if cut.size()==8:
+			var mid := Rect2(cut[3],cut[0],cut[4]-cut[3],cut[5]-cut[0])
+			_stamp(c,sheet,mid,pivot,ground,tint)
+			foot = Rect2(cut[6],cut[5],cut[7]-cut[6],frame.end.y-cut[5]+1)
+		_stamp(c,sheet,foot,pivot,ground,tint)
+	c.draw_set_transform(Vector2.ZERO)
+	if actor.has("warden"):
+		Motion.regalia(c,actor,origin,face,h,reduced)
+	if not reduced and (hit<0.135 or death>=0 or actor.has("act")):
+		Motion.traces(c,key,origin,face,h,actor,hit,death)
+	return true
+
+
+static func _stamp(c: CanvasItem,sheet: Texture2D,region: Rect2,pivot: Vector2,ground: float,tint: Color) -> void:
+	region.size.y = minf(region.size.y,ground-region.position.y)
+	if region.size.y>0:
+		c.draw_texture_rect_region(sheet,Rect2(region.position-pivot,region.size),region,tint)

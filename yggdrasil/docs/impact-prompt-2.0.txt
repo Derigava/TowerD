@@ -1,0 +1,14 @@
+Use case: stylized-concept
+Asset type: One production-ready fantasy VFX sprite sheet with transparent alpha for a hand-painted forest tower defence game. Tall 2:3 canvas, 1024 x 1536 px.
+Primary request: exactly 24 separate little special-effect sprites in a regular 4-column by 6-row array with invisible edges. Four consecutive animation cels showing a unique magical impact per row. Every cell has its own isolated small free-floating sprite. No circles or rings. No background, no floor, no shadows or objects.
+Composition: 4 columns of equal width and 6 rows of equal height. Columns centered at x = 12.5%, 37.5%, 62.5%, 87.5%. Row centers at y = 8.33%, 25%, 41.67%, 58.33%, 75%, 91.67%. Allow at least 15% fully transparent padding INSIDE EVERY SQUARE CELL around each cutout. Sprites with crisp silhouettes. Consistent anchor slightly below center. Never allow a stray particle or glow to leak across cell boundaries. Avoid extra outer margins. 
+Left-to-right in each row, four distinct consecutive phases: frame 1 compact onset, frame 2 strong fully opened strike, frame 3 broken and dispersing spray, frame 4 a few falling remnants. Individual hand-painted timing. No duplicates.
+Rows from top to bottom:
+1. Metallic ricochet. Several angular slender amber-white sparks shoot to the right. Bright short impact, burst of long yellow dashes, scatter, 3 falling flecks.
+2. Red-gold fire. Tiny orange lick, upward twisting forked peak of flame, breaking into fiery tongues, last two embers rising. No rocks.
+3. Glacier. Small crack, bold fan of 4 sharp faceted sky-blue ice blades thrust diagonally upward, shatter into chunky shards, falling blue ice chips.
+4. Poison. Lime-green liquid and olive splashes with glossy bubbles. Drop, splash upwards in a loose V, liquid breaks into drops, motes fall. No container.
+5. Dark curse. Black-violet crow feathers. Dark slit, three jagged violet slashes flicking upward, separating into feathers on the wind, two torn feather tips. Dark plum shadow and lilac highlights.
+6. Heavy blast. Flash of orange and black debris, billowing compact russet explosion, rising brown-grey puffs with sparks, a few wisps of smoke.
+Style: artistic high-contrast game illustration, chunky expressive gouache brushwork, hand-painted detailed keyframes, asymmetrical silhouettes, clear at small sizes. Warm natural highlights and dark coloured edges. 
+Hard exclusions: NO text, labels, headers, symbols, grids, checkerboard, glowing halos, medallions, runes, circles, circular explosions, rings, radial symmetry, environment, props, characters, targets, beams or projectiles. Only the 24 separate impact FX frames on true transparency.

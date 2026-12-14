@@ -1,0 +1,258 @@
+[
+  {
+    "file": "assets/fx/anchor.svg",
+    "size": [
+      128,
+      128
+    ],
+    "sha256": "4c12a812859b18bbd1ddc66c052cd16956a0db4d7860e8ea1c2f3e8ef43163ba"
+  },
+  {
+    "file": "assets/fx/axis.svg",
+    "size": [
+      128,
+      128
+    ],
+    "sha256": "0e38b6778d1314ec07d5c4bb7af8682ed4abc16943aca24b1ef43210c56cdcb1"
+  },
+  {
+    "file": "assets/relics/blind_mirror.png",
+    "size": [
+      512,
+      512
+    ],
+    "sha256": "26907b1020e9c8bca137b6d349207c841ffb2ab88cbaa697df27eac103785fa8"
+  },
+  {
+    "file": "assets/relics/giant_ashes.png",
+    "size": [
+      512,
+      512
+    ],
+    "sha256": "53d5a3e124f8e19d5d6759df633915332f72632b355d3ab0eb66f6a02357bfee"
+  },
+  {
+    "file": "assets/relics/last_argument.png",
+    "size": [
+      512,
+      512
+    ],
+    "sha256": "4e942606c20c68ebc5f7787503b35bdb5410a91ae898d43b9d1ddc54621e16b5"
+  },
+  {
+    "file": "assets/relics/pouch.png",
+    "size": [
+      512,
+      512
+    ],
+    "sha256": "9d67df04cf54f59fe407a914785404832d531dcf18f5c8d7f122ea2d2833fb25"
+  },
+  {
+    "file": "assets/relics/second_tree.png",
+    "size": [
+      512,
+      512
+    ],
+    "sha256": "83b8fc85a60c8a85ed55852c0c38df6457fc95ff55c224536e0e8fc9a73f5afe"
+  },
+  {
+    "file": "assets/relics/time_tear.png",
+    "size": [
+      512,
+      512
+    ],
+    "sha256": "3d464958207876bcf0fe07d3478a81d02f3fd1343974a52b092a7536e71757d8"
+  },
+  {
+    "file": "assets/relics/twin_coin.png",
+    "size": [
+      512,
+      512
+    ],
+    "sha256": "7af1c82559f8b4ce4b76595f43973e01edd426ed7f97be4c699c7d8af7db7aa0"
+  },
+  {
+    "file": "assets/route/battle.svg",
+    "size": [
+      128,
+      128
+    ],
+    "sha256": "cb1ba91655a760025c250850a5b54a13b8d0cbd1dbdb13a02f5a354fc80611a6"
+  },
+  {
+    "file": "assets/route/camp.svg",
+    "size": [
+      128,
+      128
+    ],
+    "sha256": "f74d56f8d50fbe2385ee99cc6ac6124dc0ce8e4fcf2884af304a24e157585957"
+  },
+  {
+    "file": "assets/route/fork.svg",
+    "size": [
+      128,
+      128
+    ],
+    "sha256": "6ed5c7559dd70d270c3b06b076857513b044e86443aa0d13079437e2840c36af"
+  },
+  {
+    "file": "assets/route/warden.svg",
+    "size": [
+      128,
+      128
+    ],
+    "sha256": "9e64eaa56317a333c3bcc51fb9f5a1bef649c78c7bb904801f77938cd9b47bcb"
+  },
+  {
+    "file": "assets/scenes/crown.svg",
+    "size": [
+      128,
+      128
+    ],
+    "sha256": "262e9e873448962cdd05af043b53c5bd2a8e4e3a04c0daf89179edf2e8c6077e"
+  },
+  {
+    "file": "assets/small/blind_mirror.png",
+    "size": [
+      96,
+      96
+    ],
+    "sha256": "0df8a35d085217ad09b442a8a100c2de9c1bcfc2bd2a757fd3b8d26219cb0b90"
+  },
+  {
+    "file": "assets/small/giant_ashes.png",
+    "size": [
+      96,
+      96
+    ],
+    "sha256": "e1fccf70719bd862d0feb951a01edfba9ee54b2f2e1a2d55791ac18fdec23008"
+  },
+  {
+    "file": "assets/small/last_argument.png",
+    "size": [
+      96,
+      96
+    ],
+    "sha256": "e58bb91dd3d0db362f40cf6bce2e737b7c3c0e85217f98cb54ca124e4d6147bd"
+  },
+  {
+    "file": "assets/small/pouch.png",
+    "size": [
+      96,
+      96
+    ],
+    "sha256": "201795143101ef3b3ca0533be34114f6110f571014c89beed8ef568bca9401cf"
+  },
+  {
+    "file": "assets/small/second_tree.png",
+    "size": [
+      96,
+      96
+    ],
+    "sha256": "5d25c39ddab4bc4cd86246b037bb83b6d610aaff6a6cc9e64cf0f58ad9a849f6"
+  },
+  {
+    "file": "assets/small/time_tear.png",
+    "size": [
+      96,
+      96
+    ],
+    "sha256": "32afe55a3aab31ef9e464fc6783fc691d03aad306a70a08579a9e423b04e5382"
+  },
+  {
+    "file": "assets/small/twin_coin.png",
+    "size": [
+      96,
+      96
+    ],
+    "sha256": "a0938f18fbad2804fa0a2fb168512faf01c516a16bcd7eb9b130cd458daa6788"
+  },
+  {
+    "file": "assets/vows/chosen.svg",
+    "size": [
+      128,
+      128
+    ],
+    "sha256": "c1f95cc2ae899057ec8f71c6b56a3c6baf9980d0f1f84d9f62c8f23ba949d3f8"
+  },
+  {
+    "file": "assets/vows/fragility.svg",
+    "size": [
+      128,
+      128
+    ],
+    "sha256": "968fa4990ec9a48edb145bc58da206cbde8486bf8179a39fc9ee329c70432468"
+  },
+  {
+    "file": "assets/vows/haste.svg",
+    "size": [
+      128,
+      128
+    ],
+    "sha256": "70af12993277211c2f5bf6902eb7aa89bf84f807f4e3e40b5b8bdd4f2b684a8d"
+  },
+  {
+    "file": "assets/vows/irrevocable.svg",
+    "size": [
+      128,
+      128
+    ],
+    "sha256": "86eb58deca13841cc048ce5db3dd40c9332967de9669602d3fd0facd580d13d2"
+  },
+  {
+    "file": "assets/vows/isolation.svg",
+    "size": [
+      128,
+      128
+    ],
+    "sha256": "7ab198f2afe04e89ecc6838f0581df66b0f940bea22d7e536ae3c1c7e40736aa"
+  },
+  {
+    "file": "assets/vows/loyalty.svg",
+    "size": [
+      128,
+      128
+    ],
+    "sha256": "0ec8d3a0ca6d314ca8ee13abc7613772c7237ab5d2fd808d52f998f856acb385"
+  },
+  {
+    "file": "assets/vows/oblivion.svg",
+    "size": [
+      128,
+      128
+    ],
+    "sha256": "598f3295845dbe4c76257e0f7b734d8f4fef499d6dc4612b1a9010a8e18f4688"
+  },
+  {
+    "file": "assets/vows/scarcity.svg",
+    "size": [
+      128,
+      128
+    ],
+    "sha256": "921c108dbbbb53040841b5c986ced1c2a409401b451bf691e3765ea5ee20177c"
+  },
+  {
+    "file": "assets/vows/silence.svg",
+    "size": [
+      128,
+      128
+    ],
+    "sha256": "54df8cdfa662c79564b87aea4a297a131f0ce4ec681862d7ab84b21d5d41c965"
+  },
+  {
+    "file": "assets/vows/solitude.svg",
+    "size": [
+      128,
+      128
+    ],
+    "sha256": "032b8a91a7aa556a04c0cf78603132fe6c005e0ec22feabeef539182779edd4f"
+  },
+  {
+    "file": "assets/vows/won.svg",
+    "size": [
+      128,
+      128
+    ],
+    "sha256": "6eccf10fdda746e94f66a884643e5cbf585d2d6e33b3b7aa311e8750326ee356"
+  }
+]

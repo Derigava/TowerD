@@ -1,0 +1,5 @@
+/.godot/
+/dist/
+/Godot*.exe
+*.keystore
+/android/

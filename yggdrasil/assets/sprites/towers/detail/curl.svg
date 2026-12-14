@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 228" width="144" height="228">
+  <defs>
+    <linearGradient id="skin" x1="0%" x2="91%" y1="45%" y2="71%">
+      <stop stop-color="#381735"/><stop offset=".24" stop-color="#8a4786"/>
+      <stop offset=".52" stop-color="#ae62b2"/><stop offset=".85" stop-color="#582266"/>
+      <stop offset="1" stop-color="#300f42"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0%" x2="80%" y1="10%" y2="80%">
+      <stop stop-color="#ffd1a5"/><stop offset=".34" stop-color="#b35992"/>
+      <stop offset=".68" stop-color="#e898a0"/><stop offset="1" stop-color="#8a426b"/>
+    </linearGradient>
+    <radialGradient id="cup" cx=".44" cy=".42" r=".59">
+      <stop stop-color="#411932"/><stop offset=".42" stop-color="#6a263e"/>
+      <stop offset=".51" stop-color="#e79c7f"/><stop offset=".87" stop-color="#efa48f"/>
+      <stop offset="1" stop-color="#772748"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#skin)" stroke="#210f2d" stroke-width="6" d="M31 210C12 182 17 143 43 119C65 99 100 96 108 64C115 32 80 14 55 31C35 44 43 68 60 66Q72 64 75 52C83 54 75 78 53 78C18 77 10 34 44 13C83 -11 135 17 136 64C137 109 101 124 94 152C88 172 102 185 113 196C127 221 53 236 31 210Z"/>
+  <path fill="none" stroke="#d080ca" stroke-width="4" stroke-linecap="round" d="M29 179Q23 143 61 118C86 104 122 90 115 49M35 42Q38 22 69 17"/>
+  <path fill="#4c1e55" opacity=".63" d="M50 219C36 126 90 121 116 87C114 125 70 137 93 195Z"/>
+  <path fill="url(#edge)" stroke="#5d243e" stroke-width="2" d="M96 211C72 195 59 157 94 124C117 100 129 81 124 48C144 90 96 124 93 151C88 174 110 179 113 199Z"/>
+  <g fill="#d79bb5" opacity=".82">
+    <ellipse cx="30" cy="149" rx="2.3" ry="4"/><ellipse cx="35" cy="141" rx="1.2" ry="2.8"/>
+    <ellipse cx="47" cy="134" rx="3" ry="4"/><ellipse cx="47" cy="147" rx="1.8" ry="2"/>
+    <ellipse cx="82" cy="116" rx="2" ry="2.5"/><ellipse cx="90" cy="108" rx="1.1" ry="2.4"/>
+    <ellipse cx="97" cy="102" rx="2" ry="2"/><ellipse cx="123" cy="45" rx="2" ry="3.5"/>
+    <ellipse cx="111" cy="28" rx="2.6" ry="2"/><ellipse cx="102" cy="22" rx="1.2" ry="1.2"/>
+    <ellipse cx="45" cy="189" rx="2" ry="3"/><ellipse cx="33" cy="178" rx="4" ry="5"/>
+  </g>
+  <g fill="url(#cup)" stroke="#60223e" stroke-width="2">
+    <ellipse cx="101" cy="193" rx="12" ry="13"/>
+    <ellipse cx="86" cy="169" rx="10" ry="11"/>
+    <ellipse cx="90" cy="146" rx="9" ry="10"/>
+    <ellipse cx="101" cy="127" rx="8" ry="8.7"/>
+    <circle cx="113" cy="113" r="7"/>
+    <circle cx="122" cy="99" r="6"/>
+    <circle cx="128" cy="86" r="5.2"/>
+    <circle cx="130" cy="73" r="4.6"/>
+    <circle cx="130" cy="62" r="3.8"/>
+  </g>
+</svg>

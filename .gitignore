@@ -14,3 +14,20 @@ game/export/
 game/assets/
 
 tools/__pycache__/
+
+yggdrasil/.godot/
+dist/
+
+# Local exports and signing material
+/docs/*.zip
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+export_credentials.cfg

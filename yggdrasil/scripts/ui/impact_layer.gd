@@ -53,10 +53,12 @@ static func shot_ttl_max(h) -> float:
 	if h.sim == null:
 		return h.AttackFx.DEFAULT_TTL
 	var sc = h.sim.get_script()
-	if sc != null and sc.has_method("get_script_constant_map"):
-		var map: Dictionary = sc.get_script_constant_map()
-		if map.has("SHOT_TTL"):
-			return maxf(0.0001, float(map["SHOT_TTL"]))
+	while sc != null:
+		if sc.has_method("get_script_constant_map"):
+			var map: Dictionary = sc.get_script_constant_map()
+			if map.has("SHOT_TTL"):
+				return maxf(0.0001, float(map["SHOT_TTL"]))
+		sc = sc.get_base_script()
 	return h.AttackFx.DEFAULT_TTL
 
 static func draw_fx_primitive(h, p: Dictionary) -> void:

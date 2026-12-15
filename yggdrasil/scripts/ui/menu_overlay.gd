@@ -1,57 +1,9 @@
-extends Control
-## Main-menu / map-select / settings overlay (sprint Phase A §4 «Меню», §«Настройки»).
-##
-## A full-rect Control the HUD owns and shows/hides. It presents three screens:
-##   * menu    — Продолжить / Новая игра / Выбор карты / Настройки / Выход
-##   * maps    — map selection from the Maps catalog + mode (campaign/endless)
-##   * settings— rows built from SettingsStore.rows(), applied immediately
-##
-## It never mutates the sim directly: it emits signals the HUD routes through the
-## public sim API (new_game, mode, reset). Audio changes call AudioEngine.apply_settings.
-## Pause on open is the HUD's concern (the overlay is inert on its own).
+extends "res://scripts/ui/menu_overlay_base.gd"
 
-signal continue_requested
-signal new_game_requested(map_id: String, game_mode: String)
-signal exit_requested
-signal closed
-signal onboarding_requested
-signal expedition_requested
+# --- modular modules ---
+const MenuMaps := preload("res://scripts/ui/menu_maps.gd")
+const MenuJournal := preload("res://scripts/ui/menu_journal.gd")
 
-const Kit := preload("res://scripts/ui/ui_kit.gd")
-const Painted := preload("res://scripts/ui/painted_ui.gd")
-const Grove := preload("res://scripts/ui/grove_ui.gd")
-const SettingsStore := preload("res://scripts/ui/settings_store.gd")
-const L10n := preload("res://scripts/ui/l10n.gd")
-const MapPreview := preload("res://scripts/ui/map_preview.gd")
-
-const MAPS_PANEL_MAX := Vector2(900.0, 560.0)
-const VIEW_MARGIN := 20.0
-
-var _sim = null
-var _settings = null
-var _screen := "menu"
-var _branch := 0
-var _relic := 0
-var can_continue := true
-var _embers := preload("res://scripts/ui/embers.gd").new()
-var _mode := "campaign"          ## pending campaign/endless choice for a new game
-
-var _root: VBoxContainer
-var _landscape := TextureRect.new()
-var _cover: TextureRect = null     ## full-bleed grove illustration (menu only)
-var _scrim: TextureRect = null     ## soft veil over the LEFT forest, tree stays lit
-# maps screen (S4): catalog-driven rows, separate selection and explicit actions
-var _map_buttons: Dictionary = {}   ## map id -> Button row
-var _mode_buttons: Dictionary = {}  ## "endless"/"campaign" -> Button
-var _selected_map: String = ""
-var _preview = null
-var _preview_title: Label = null
-var _preview_meta: Label = null
-var _preview_hint = null
-var _preview_route = null
-var _map_list: ScrollContainer = null
-var _btn_start: Button = null
-var _btn_back: Button = null
 
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -61,11 +13,11 @@ func _init() -> void:
 	_build()
 
 
+
 ## Wire the sim + a SettingsStore. Safe to call repeatedly (rebuilds rows).
 func bind(sim, settings) -> void:
 	_sim = sim
 	_settings = settings
-
 
 func open(screen: String = "menu") -> void:
 	_screen = screen
@@ -78,13 +30,11 @@ func open(screen: String = "menu") -> void:
 	_apply_cover()
 	_rebuild()
 
-
 func back() -> void:
 	if _screen != "menu":
 		open("menu")
 	elif can_continue:
 		continue_requested.emit()
-
 
 func close() -> void:
 	visible = false
@@ -96,9 +46,9 @@ func close() -> void:
 		_scrim.visible = false
 	closed.emit()
 
-
 func is_open() -> bool:
 	return visible
+
 
 
 # ----------------------------------------------------------------- building
@@ -148,7 +98,6 @@ func _build() -> void:
 	_root.custom_minimum_size = Vector2(360, 0)
 	add_child(_root)
 
-
 func _ready() -> void:
 	var vp := get_viewport()
 	if vp != null and not vp.size_changed.is_connected(_on_viewport_resized):
@@ -157,13 +106,13 @@ func _ready() -> void:
 		resized.connect(_on_viewport_resized)
 
 
+
 ## Re-fit the screen when the window (or the hosting rect) changes size —
 ## 1152x648 and 960x540 are the reference targets. The overlay is inert while
 ## hidden, so this only rebuilds an open screen.
 func _on_viewport_resized() -> void:
 	if visible:
 		_rebuild()
-
 
 func _viewport_size() -> Vector2:
 	if size.x >= 2.0 and size.y >= 2.0:
@@ -177,25 +126,6 @@ func _viewport_size() -> Vector2:
 			return Vector2(w.size)
 	return Vector2(1152, 648)
 
-
-## The map screen is a two-column panel (catalog list + route preview) that has to
-## stay inside the window at both reference resolutions.
-func _maps_panel_size() -> Vector2:
-	var vp := _viewport_size()
-	return Vector2(
-		minf(MAPS_PANEL_MAX.x, maxf(320.0, vp.x - VIEW_MARGIN * 2.0)),
-		minf(MAPS_PANEL_MAX.y, maxf(280.0, vp.y - VIEW_MARGIN * 2.0)))
-
-
-## Title screen = illustration; picker and settings = clean board behind.
-func _apply_cover() -> void:
-	var on := _screen == "menu" and _cover != null and _cover.texture != null
-	_landscape.visible = not on
-	_embers.visible = on and _screen == "menu" and (_settings == null or _settings.get_int("graphics", "effects_level") > 0)
-	if _cover != null:
-		_cover.visible = on
-	if _scrim != null:
-		_scrim.visible = on
 
 
 func _rebuild() -> void:
@@ -272,6 +202,7 @@ func _rebuild() -> void:
 		move_to_front()
 
 
+
 ## Screen heading: gold wordmark, then a thin gold incision — the same
 ## hierarchy the upgrade card uses (heading, hairline, content, main action).
 func _title(vb: VBoxContainer, text: String) -> void:
@@ -289,6 +220,7 @@ func _title(vb: VBoxContainer, text: String) -> void:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(sub)
 	vb.add_child(Kit.hrule(0))
+
 
 
 ## A wrapping text block with a bounded height. RichTextLabel keeps a small
@@ -309,6 +241,7 @@ func _wrapped(font: Font, size_px: int, col: Color, min_h: float) -> RichTextLab
 	return r
 
 
+
 # ----------------------------------------------------------------- menu
 ## S7: the heraldic crest sits ABOVE the wordmark — the one large accent of the
 ## title screen, on the painted glade, not another framed plate.
@@ -325,6 +258,7 @@ func _crest(vb: VBoxContainer) -> void:
 	vb.add_child(cr)
 
 
+
 ## A menu button from the same console family: the main action is the lit carved
 ## rail, the rest are the painted scroll banners — no six identical frames.
 func _grove_button(b: Button, primary: bool, height: float = 44.0) -> void:
@@ -336,7 +270,6 @@ func _grove_button(b: Button, primary: bool, height: float = 44.0) -> void:
 	for state in ["font_color","font_hover_color","font_pressed_color"]:
 		b.add_theme_color_override(state,Kit.C_BG if primary else Kit.C_PAPER)
 	b.add_theme_font_size_override("font_size",17 if primary else 16)
-
 
 func _build_menu(vb: VBoxContainer) -> void:
 	_crest(vb)
@@ -398,213 +331,6 @@ func _build_menu(vb: VBoxContainer) -> void:
 	
 
 
-# ----------------------------------------------------------------- maps
-## Compact, adaptive picker: a scrollable catalog list on the left, a readable
-## route preview on the right, then the mode switch and explicit Старт/Назад.
-## Rows come from the catalog only — no fixed map count — and picking a row only
-## changes the selection + preview; a match starts on «Старт» alone.
-func _build_maps(vb: VBoxContainer) -> void:
-	var Maps = _maps_module()
-	var ids: Array = Maps.ids() if Maps != null else []
-	_title(vb, "Выбор карты")
-
-	var body := HBoxContainer.new()
-	body.add_theme_constant_override("separation", 12)
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	vb.add_child(body)
-
-	# --- left: catalog list, scrollable so a long catalog is never clipped
-	var left := VBoxContainer.new()
-	left.custom_minimum_size = Vector2(250, 0)
-	left.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(left)
-	left.add_child(Kit.label("Карты (%d)" % ids.size(), Kit.font_body(), 13, Kit.C_MUTED, false))
-	_map_list = ScrollContainer.new()
-	_map_list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_map_list.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	_map_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left.add_child(_map_list)
-	var list_vb := VBoxContainer.new()
-	list_vb.add_theme_constant_override("separation", 6)
-	list_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_map_list.add_child(list_vb)
-	var group := ButtonGroup.new()
-	for mid in ids:
-		var id := String(mid)
-		var m: Dictionary = Maps.find(id)
-		var map_name: String = _l10n("map.name." + id, String(m.get("name", id)))
-		# Fork maps are an isolated experimental possibility (sprint §2.1): clearly
-		# labelled, never the default, so a branching route cannot leak into main play.
-		var experimental: bool = String(m.get("kind", "linear")) == "fork"
-		var btn := Kit.button(map_name + (" · развилка" if experimental else ""), Vector2(0, 36))
-		btn.toggle_mode = true
-		btn.button_group = group
-		btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		btn.tooltip_text = String(m.get("preview", ""))
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.add_theme_stylebox_override("pressed", Kit.WorldTheme.tab_style(true, false))
-		btn.pressed.connect(func(sel = id) -> void: select_map(String(sel)))
-		list_vb.add_child(btn)
-		_map_buttons[id] = btn
-
-	# --- right: route preview built straight from Maps.routes()
-	var right := VBoxContainer.new()
-	right.add_theme_constant_override("separation", 8)
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(right)
-	_preview_title = Kit.label("", Kit.font_head(), 32 if _screen=="menu" else 20, Kit.C_GOLD, false)
-	right.add_child(_preview_title)
-	# Secondary text: brighter than C_MUTED and one step larger — the dark muted
-	# 11 px line merged with the schema at 960x540.
-	_preview_meta = Kit.label("", Kit.font_body(), 13, Kit.C_PAPER, false)
-	right.add_child(_preview_meta)
-	_preview = MapPreview.new()
-	_preview.animate = _settings == null or _settings.get_int("graphics", "effects_level") > 0
-	right.add_child(_preview)
-	_preview_hint = _wrapped(Kit.font_body(), 13, Kit.C_PAPER, 38.0)
-	right.add_child(_preview_hint)
-	_preview_route = _wrapped(Kit.font_mono(), 12, Kit.C_MUTED.lightened(0.35), 34.0)
-	right.add_child(_preview_route)
-
-	# --- mode choice (sprint §2.2): strictly one of the two
-	vb.add_child(Kit.hrule(0))
-	var mode_row := HBoxContainer.new()
-	mode_row.add_theme_constant_override("separation", 8)
-	vb.add_child(mode_row)
-	mode_row.add_child(Kit.label("Кампания · 50 волн", Kit.font_body(), 13, Kit.C_PAPER, false))
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mode_row.add_child(spacer)
-	for pair in [["endless", "Бесконечный"], ["campaign", "Кампания"]]:
-		var mode_id := String(pair[0])
-		# Selection lives only in button_pressed/pressed, never in the persistent
-		# normal style: otherwise the initially selected mode stays gold forever.
-		var mb := Kit.button(String(pair[1]), Vector2(150, 36), false)
-		mb.toggle_mode = true
-		mb.button_pressed = _mode == mode_id
-		mb.add_theme_stylebox_override("pressed", Kit.WorldTheme.tab_style(true, false))
-		mb.pressed.connect(func(sel = mode_id) -> void: _set_mode(String(sel)))
-		mode_row.add_child(mb)
-		_mode_buttons[mode_id] = mb
-
-	# --- explicit actions: a match starts only here, «Назад» cancels
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 8)
-	vb.add_child(actions)
-	_btn_start = Kit.button("Старт", Vector2(0, 44), true)
-	_grove_button(_btn_start,true)
-	_btn_start.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_btn_start.pressed.connect(_start)
-	actions.add_child(_btn_start)
-	_btn_back = Kit.button("Назад", Vector2(0, 44))
-	_btn_back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_btn_back.pressed.connect(func() -> void: open("menu"))
-	actions.add_child(_btn_back)
-
-	# Initial selection: keeps the current choice across a resize/rebuild, falls
-	# back to the catalog default. Selection only highlights a row and fills the
-	# preview — it never starts a match.
-	var keep := _selected_map
-	_selected_map = ""
-	if not ids.is_empty():
-		var first := String(Maps.DEFAULT_ID) if ids.has(String(Maps.DEFAULT_ID)) else String(ids[0])
-		if keep != "" and _map_buttons.has(keep):
-			first = keep
-		select_map(first)
-	else:
-		_preview.load_map("")
-		_update_preview_text()
-
-
-## Highlight one catalog map and re-render the preview. Never emits new_game.
-func select_map(id: String) -> void:
-	if not _map_buttons.has(id):
-		return
-	_selected_map = id
-	for key in _map_buttons:
-		(_map_buttons[key] as Button).button_pressed = String(key) == id
-	if _preview != null:
-		_preview.load_map(id)
-	_update_preview_text()
-
-
-## Mode switch. Campaign and endless are strictly mutually exclusive: both
-## buttons are re-stated from the single `_mode` source of truth.
-func _set_mode(mode: String) -> void:
-	if mode != "endless" and mode != "campaign":
-		return
-	_mode = mode
-	for key in _mode_buttons:
-		(_mode_buttons[key] as Button).button_pressed = String(key) == mode
-	_update_preview_text()
-
-
-## Explicit start: exactly one signal per press, and only while the picker is open.
-func _start() -> void:
-	if not visible or _selected_map == "" or not _map_buttons.has(_selected_map):
-		return
-	var map_id := _selected_map
-	var mode := _mode
-	close()
-	new_game_requested.emit(map_id, mode)
-
-
-func _update_preview_text() -> void:
-	if _preview == null or _preview_title == null:
-		return
-	var Maps = _maps_module()
-	if _selected_map == "" or not _preview.is_loaded():
-		_preview_title.text = "Нет карт в каталоге"
-		_preview_meta.text = ""
-		_preview_hint.text = "Каталог карт пуст — выбирать нечего."
-		_preview_route.text = ""
-		return
-	var id := _selected_map
-	var st: Dictionary = Maps.stats(id) if Maps != null else {}
-	_preview_title.text = _l10n("map.name." + id, _preview.map_name())
-	var meta: Array = []
-	var diff := String(st.get("difficulty", ""))
-	if diff != "":
-		meta.append(diff)
-	if _preview.is_fork():
-		meta.append("развилка, %d рукава" % _preview.arm_count())
-	else:
-		meta.append("один маршрут")
-	var cells := int(st.get("cells", 0))
-	if cells > 0:
-		meta.append("%d клеток" % cells)
-	_preview_meta.text = " · ".join(PackedStringArray(meta))
-	_preview_hint.text = _l10n("map.preview." + id, _preview.hint())
-	var entry: Vector2i = _preview.start_cell()
-	var exit: Vector2i = _preview.end_cell()
-	if _preview.is_fork():
-		var parts: Array = []
-		var lengths: Array = _preview.arm_lengths()
-		for i in range(lengths.size()):
-			var arm_name := String(Maps.branch_name(i)) if Maps != null else "рукав %d" % (i + 1)
-			parts.append("%s %d кл." % [arm_name, int(lengths[i])])
-		_preview_route.text = "вход (%d,%d) → выход (%d,%d)\n%s · общий хвост %d кл." % [
-			entry.x, entry.y, exit.x, exit.y,
-			", ".join(PackedStringArray(parts)), _preview.merge_cells().size()]
-	else:
-		_preview_route.text = "вход (%d,%d) → выход (%d,%d) · %d клеток" % [
-			entry.x, entry.y, exit.x, exit.y, int(st.get("cells", 0))]
-
-
-func _maps_module():
-	if _sim != null and _sim.has_method("get"):
-		var sc = _sim.get_script()
-		if sc != null:
-			var map = (sc.get_script_constant_map() as Dictionary).get("Maps", null)
-			if map != null:
-				return map
-	# fall back to the module by path
-	var p := "res://scripts/m2/maps.gd"
-	if ResourceLoader.exists(p):
-		return load(p)
-	return null
-
 
 ## Localised string with an in-code fallback (the sim's own Russian value).
 func _l10n(key: String, fallback: String) -> String:
@@ -612,6 +338,7 @@ func _l10n(key: String, fallback: String) -> String:
 	if tr != key:
 		return tr
 	return fallback
+
 
 
 # ----------------------------------------------------------------- settings
@@ -638,7 +365,6 @@ func _build_settings(vb: VBoxContainer) -> void:
 	var btn_back := Kit.button("Назад", Vector2(320, 40))
 	btn_back.pressed.connect(func() -> void: open("menu"))
 	vb.add_child(btn_back)
-
 
 func _setting_row(col: VBoxContainer, section: String, key: String) -> void:
 	var spec: Dictionary = SettingsStore.SPEC[section][key]
@@ -673,14 +399,12 @@ func _setting_row(col: VBoxContainer, section: String, key: String) -> void:
 		row.add_child(slider)
 		row.add_child(number)
 
-
 func _apply_bool(sec: String, key: String) -> void:
 	if _settings == null:
 		return
 	var cur: bool = _settings.get_bool(sec, key)
 	_settings.apply(sec, key, not cur)
 	_after_apply()
-
 
 func _apply_num(sec: String, key: String, v: float) -> void:
 	if _settings == null:
@@ -690,7 +414,6 @@ func _apply_num(sec: String, key: String, v: float) -> void:
 	else:
 		_settings.apply(sec, key, v)
 	_after_apply()
-
 
 func _cycle_option(sec: String, key: String) -> void:
 	if _settings == null:
@@ -704,217 +427,24 @@ func _cycle_option(sec: String, key: String) -> void:
 	_rebuild()
 
 
+
 ## Push audio settings into the AudioEngine autoload after any change (Phase D).
 func _after_apply() -> void:
 	var eng = get_node_or_null("/root/AudioEngine")
 	if eng != null and eng.has_method("apply_settings") and _settings != null:
 		eng.apply_settings(_settings)
 
-const CodexArt := preload("res://scripts/ui/spell_art.gd")
-const Bestiary := preload("res://scripts/ui/bestiary.gd")
-const Towers := preload("res://scripts/ui/tower_parts.gd")
-const Combos := preload("res://scripts/m2/combos.gd")
-const Wardens := preload("res://scripts/m2/wardens.gd")
-var journal := preload("res://scripts/discoveries.gd").new()
-var enemy_data := []
-var sprites := preload("res://scripts/ui/sprite_renderer.gd").new()
-
-
-func _page_icon(tex: Texture2D, width: int) -> TextureRect:
-	var icon := TextureRect.new()
-	icon.texture = tex
-	icon.custom_minimum_size = Vector2(width,width)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	return icon
-
-func _journal_page(vb: VBoxContainer) -> void:
-	var recipes := _screen == "combos"
-	_title(vb,"Комбо" if recipes else "Противники")
-	var sc := ScrollContainer.new()
-	var stride := 146 if recipes else 118
-	sc.custom_minimum_size.y = maxi(1,floori(minf(_viewport_size().y-180,480)/stride))*stride-8
-	sc.get_v_scroll_bar().custom_minimum_size.x = 12
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	vb.add_child(sc)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation",8)
-	sc.add_child(list)
-	var entries := []
-	if recipes:
-		for code in Combos.TABLE:
-			if journal.combos.has(code):
-				var data: Array = Combos.TABLE[code]
-				entries.append([code,("Великое · " if code in Combos.GREAT else "")+data[0],preload("res://scripts/ui/combo_notes.gd").TEXT[code],data])
-	else:
-		for foe in enemy_data:
-			if journal.enemies.has(foe[0]):
-				entries.append(foe)
-		for wave in Wardens.NAMES:
-			var title: String = Wardens.NAMES[wave]
-			if journal.enemies.has(title):
-				entries.append([title,title,Wardens.describe(wave)])
-	if entries.is_empty():
-		var note := Kit.label("Здесь появятся сочетания, которые сработали в бою.\nОткройте особые способности соседних башен." if recipes else "Здесь появятся противники, которых вы встретите на пути к Древу.",Kit.font_body(),17,Kit.C_PAPER)
-		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		note.custom_minimum_size.y = sc.custom_minimum_size.y
-		list.add_child(note)
-	for entry in entries:
-		var panel := PanelContainer.new()
-		panel.custom_minimum_size.y = stride-8
-		panel.add_theme_stylebox_override("panel",Kit.WorldTheme.surface(Color("33281f"),Color("745631"),Vector2(15,10)))
-		list.add_child(panel)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation",15)
-		panel.add_child(row)
-		var key: String = entry[0]
-		if recipes:
-			row.add_child(_page_icon(CodexArt.texture("combo/"+key),62))
-		elif Bestiary.portrait(key)!=null:
-			row.add_child(_page_icon(Bestiary.portrait(key),84))
-		else:
-			var form := "large" if key in Wardens.NAMES.values() else ("small" if key in ["normal","split","parasite"] else "medium")
-			var frame := sprites.enemy_walk_frame(form,0.2,"s")
-			if frame.has("texture"):
-				var atlas := AtlasTexture.new()
-				atlas.atlas = frame.texture
-				var crop := preload("res://scripts/ui/actor_art.gd").enemy_content(form).grow(9).intersection(Rect2(0,0,256,256))
-				atlas.region = Rect2(frame.src.position+crop.position,crop.size)
-				var portrait := _page_icon(atlas,76)
-				portrait.modulate = Color(1.4,1.32,1.18)
-				if form=="large":
-					portrait.modulate = Color(1.8,1.28,0.48)
-				row.add_child(portrait)
-				if form!="large":
-					portrait.draw.connect(_portrait_mark.bind(portrait,key))
-		var body := VBoxContainer.new()
-		body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		body.alignment = BoxContainer.ALIGNMENT_CENTER
-		row.add_child(body)
-		body.add_child(Kit.label(entry[1],Kit.font_head(),18,Kit.C_GOLD))
-		body.add_child(Kit.label(entry[2],Kit.font_body(),15,Kit.C_PAPER))
-		var tale := Lore.combo(key) if recipes else Lore.foe(key)
-		body.add_child(Kit.label(tale,Kit.font_body(),14,Kit.C_MUTED.lightened(0.14)))
-		if recipes:
-			var items := HBoxContainer.new()
-			body.add_child(items)
-			for i in key.length():
-				var id: String = Combos.TYPES[key[i]]
-				var icon := _page_icon(Towers.part(id),34)
-				icon.tooltip_text = _sim.TYPES[id].name
-				icon.mouse_filter = Control.MOUSE_FILTER_STOP
-				items.add_child(icon)
-				if i==0:
-					var lead := Kit.label("ведущая",Kit.font_body(),13,Kit.C_GOLD,false)
-					lead.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-					items.add_child(lead)
-				if i+1<key.length():
-					items.add_child(Kit.label(" + ",Kit.font_body(),16,Kit.C_GOLD,false))
-			var stats := VBoxContainer.new()
-			stats.alignment = BoxContainer.ALIGNMENT_CENTER
-			row.add_child(stats)
-			stats.add_child(Kit.label("Сила %d"%entry[3][3],Kit.font_mono(),13,Kit.C_GOLD,false))
-			stats.add_child(Kit.label("%.1f с"%entry[3][1],Kit.font_mono(),13,Kit.C_MUTED,false))
-	var back_button := Kit.button("Назад",Vector2(0,40))
-	back_button.pressed.connect(back)
-	vb.add_child(back_button)
-
-func _portrait_mark(icon: TextureRect, kind: String) -> void:
-	var center := icon.size-Vector2(13,13)
-	icon.draw_circle(center,12,Color("23170e"))
-	icon.draw_circle(center,12,Kit.C_GOLD,false,1,true)
-	preload("res://scripts/ui/actor_art.gd").chaos_marker(icon,center,6,kind,Kit.C_PAPER)
-
-
-const Lore := preload("res://scripts/ui/chronicle.gd")
-const Talents := preload("res://scripts/m2/talents.gd")
-const Model := preload("res://scripts/ui/chronicle_model.gd")
-const Scenes := preload("res://assets/animation/chronicle.png")
-const Catalog := preload("res://scripts/sim.gd")
-
-func _turn_page(branch: int, relic: int) -> void:
-	_branch = branch
-	_relic = relic
-	_rebuild()
-
-
-func _branches(vb: VBoxContainer) -> void:
-	_title(vb,"Шесть ветвей")
-	var tabs := HBoxContainer.new()
-	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
-	vb.add_child(tabs)
-	var names := Catalog.FACTIONS.keys()
-	for i in names.size():
-		var page := Kit.button(names[i],Vector2(0,34),i==_branch)
-		page.add_theme_font_size_override("font_size",14 if _viewport_size().x<860 else 16)
-		page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		page.pressed.connect(_turn_page.bind(i,0))
-		tabs.add_child(page)
-
-	var family: String = names[_branch]
-	var group: Array = Catalog.FACTIONS[family]
-	var id: String = group[_relic]
-	var small := _viewport_size().y < 595 or _viewport_size().x<875
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size.y = clampf(_viewport_size().y-205,162,432)
-	scroll.get_v_scroll_bar().custom_minimum_size.x = 10
-	vb.add_child(scroll)
-	var spread := HBoxContainer.new()
-	spread.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	spread.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	spread.add_theme_constant_override("separation",20)
-	scroll.add_child(spread)
-	var illustration := VBoxContainer.new()
-	illustration.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	illustration.size_flags_stretch_ratio = 0.92
-	illustration.add_theme_constant_override("separation",10)
-	spread.add_child(illustration)
-	var art := AtlasTexture.new()
-	art.atlas = Scenes
-	var region := Scenes.get_size()/Vector2(2,3)
-	art.region = Rect2(Vector2(_branch%2,floori(_branch/2.0))*region,region).grow(-3)
-	art.filter_clip = true
-	var image := TextureRect.new()
-	image.texture = art
-	image.custom_minimum_size.y = 153 if small else 202
-	image.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	illustration.add_child(image)
-	illustration.add_child(Kit.label(family,Kit.font_head(),20,Kit.C_GOLD))
-	illustration.add_child(Kit.label(Lore.faction(family),Kit.font_body(),15 if small else 17,Kit.C_PAPER))
-
-	var page := VBoxContainer.new()
-	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	page.add_theme_constant_override("separation",6 if small else 9)
-	spread.add_child(page)
-	var row := HBoxContainer.new()
-	page.add_child(row)
-	for i in group.size():
-		var item := Kit.button("",Vector2(0,42),_relic==i)
-		item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		item.icon = Towers.part(group[i])
-		item.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		item.expand_icon = true
-		item.tooltip_text = Catalog.TYPES[group[i]].name
-		item.pressed.connect(_turn_page.bind(_branch,i))
-		row.add_child(item)
-	var model := Model.new(id,_settings==null or _settings.get_int("graphics","effects_level")>0)
-	model.custom_minimum_size.y = 64 if small else 112
-	model.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	page.add_child(model)
-	var nameplate := Kit.label(Catalog.TYPES[id].name,Kit.font_head(),21,Kit.C_GOLD)
-	nameplate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	page.add_child(nameplate)
-	var entry: Array = Talents.DATA[id]
-	page.add_child(Kit.label("%s   ·   %s" % [entry[0],Talents.hint(id)],Kit.font_body(),15 if small else 16,Kit.C_GOLD))
-	page.add_child(Kit.label(entry[3],Kit.font_body(),15 if small else 16,Kit.C_PAPER))
-	page.add_child(Kit.hrule(0))
-	page.add_child(Kit.label(Lore.story(id),Kit.font_body(),15 if small else 17,Kit.C_PAPER))
-	var leave := Kit.button("Назад",Vector2(0,40))
-	leave.pressed.connect(back)
-	vb.add_child(leave)
+# --- delegation wrappers ---
+func _maps_panel_size() -> Vector2: return MenuMaps._maps_panel_size(self)
+func _apply_cover() -> void: return MenuMaps._apply_cover(self)
+func _build_maps(vb: VBoxContainer) -> void: return MenuMaps._build_maps(self, vb)
+func select_map(id: String) -> void: return MenuMaps.select_map(self, id)
+func _set_mode(mode: String) -> void: return MenuMaps._set_mode(self, mode)
+func _start() -> void: return MenuMaps._start(self)
+func _update_preview_text() -> void: return MenuMaps._update_preview_text(self)
+func _maps_module(): return MenuMaps._maps_module(self)
+func _page_icon(tex: Texture2D, width: int) -> TextureRect: return MenuJournal._page_icon(self, tex, width)
+func _journal_page(vb: VBoxContainer) -> void: return MenuJournal._journal_page(self, vb)
+func _portrait_mark(icon: TextureRect, kind: String) -> void: return MenuJournal._portrait_mark(self, icon, kind)
+func _turn_page(branch: int, relic: int) -> void: return MenuJournal._turn_page(self, branch, relic)
+func _branches(vb: VBoxContainer) -> void: return MenuJournal._branches(self, vb)

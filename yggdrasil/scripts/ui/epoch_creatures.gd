@@ -37,29 +37,23 @@ static func surface(h,e: Dictionary,body: Rect2,dir: String) -> void:
 	var facing := -1.0 if dir=="w" else 1.0
 	if e.get("frozen",0)>0 and e.get("holds",{}).has("ice"):
 		Art.light(h,p,unit*1.12,Color("91ddff"),0.54)
-		for i in [-1,0,1]:
-			Ground.crystal(h,foot+Vector2.RIGHT*unit*i*0.34,unit*(0.38+absf(i)*0.24),i*0.29,false)
+		Ground.stamp(h,Ground.ICE,foot,unit*1.6,false,0,1,false,1.65)
 	elif e.get("burn",0)>0 or (e.has("born") and e.get("adaptation")=="fire"):
 		Magic.paint(h,Magic.FLAME,p-Vector2(0,unit*0.3),unit*(0.95+0.14*sin(t*7+e.get("id",0))),0.95,-0.28*facing)
 	elif e.get("poison",0)>0:
 		Art.light(h,foot,unit*0.86,Color("bdd538"),0.56)
-		for i in 2:
-			var v := fposmod(t*1.3+e.get("id",0)*0.17+i*0.48,1)
-			h.draw_circle(foot-Vector2(facing*(0.33+v*0.46),v)*unit,unit*0.08,Color("d9f074",sin(PI*v)))
-	if e.get("charge",0)>0 and not h._reduced_effects:
-		Ground.arc(h,p-Vector2(unit*0.58,0),p+Vector2(unit*0.58,0),t,e.get("id",0),0.65)
+		Ground.stamp(h,Ground.GAS,foot-Vector2(facing*0.38,0.28)*unit,unit*1.32,true,0,0.85,facing<0)
+	if e.get("charge",0)>0:
+		var flicker := 0.0 if h._reduced_effects else sin(t*12+e.get("id",0))
+		Ground.stamp(h,Ground.ION,p,unit*1.5,false,0.1*flicker,0.82+0.15*flicker)
 	if e.has("prismatic"):
-		Ground.crystal(h,p,unit*0.64,-0.32*facing,true)
+		Ground.stamp(h,Ground.PRISM,p-Vector2(0,unit*0.22),unit*1.35,facing<0)
 	if e.has("thief") or e.has("loot"):
 		var full := e.has("loot")
 		var pack := p-Vector2(facing*0.27,0.15)*unit
-		h.draw_circle(pack,unit*0.29,Color("351c16"))
-		h.draw_circle(pack,unit*0.22,Color("ad6923" if full else "735139"))
-		h.draw_arc(pack,unit*0.23,0,PI,10,Color("e6b255"),1.35,true)
-		if full:
-			Art.light(h,pack,unit*0.89,Color("ffbc25"),0.82)
-			for i in 3:
-				h.draw_circle(pack+unit*Vector2((i-1)*0.16,-0.21+0.06*(i%2)),unit*0.106,Color("fff48d"))
+		if full: Art.light(h,pack,unit*0.89,Color("ffbc25"),0.82)
+		var width := unit*(2.0 if full else 1.45)
+		Ground.stamp(h,Ground.AMBER,pack-Vector2.RIGHT*facing*width*0.27,width,false,0,1.0 if full else 0.77,facing<0)
 	if e.get("holds",{}).has("emerge"):
 		var v := 1.0-float(e.holds.emerge)/0.45
 		for i in [-1,1]:

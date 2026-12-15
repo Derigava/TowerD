@@ -149,7 +149,10 @@ static func draw_zones(h) -> void:
 	if h.sim.has_method("route_cells"):
 		h._fires.prepare(h.sim.road_strokes)
 		h._vines.prepare(h.sim.road_strokes,0.0 if h._reduced_effects else h._painted_fx.clock)
-		h.WeatherArt.field(h)
+		if h.WeatherArt.count(h)>0:
+			var road = h.sim.memory.world.road
+			for site in road.sites.values():
+				if site.has("root"): h._vines.grow(road.point(h.sim,site),0.73,0.87)
 	var fx = h.sim.get("_fx")
 	if fx == null:
 		return
@@ -194,6 +197,7 @@ static func draw_painted_zones(h, zones: Array) -> void:
 			var held := smoothstep(0,0.22,e.get("holds",{}).get("snare",0.0))
 			h._vines.catch_at(h._enemy_draw_pos(e),held,bind)
 	h._vines.draw_bank(h,h._origin,h._cell,false)
+	h.WeatherArt.field(h)
 
 static func draw_mines(h) -> void:
 	var fx = h.sim.get("_fx")

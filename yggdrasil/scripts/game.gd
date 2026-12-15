@@ -1,8 +1,6 @@
 extends "res://scripts/game_base.gd"
 
-# --- modular modules ---
 const GameExpedition := preload("res://scripts/game_expedition.gd")
-
 
 func _ready() -> void:
 	# Test and packaging smoke runs must not write to the player's save.
@@ -124,11 +122,9 @@ func _reset_match() -> void:
 	else:
 		_normal_has_save = true
 
-
 func _notice(text: String) -> void:
 	if hud != null and hud.has_method("set_notice"):
 		hud.set_notice(text)
-
 
 ## True while a background write is running (kept public for tests/diagnostics).
 func is_saving() -> bool:
@@ -136,7 +132,6 @@ func is_saving() -> bool:
 
 func _save_allowed() -> bool:
 	return not _expedition_mode and not save_path.is_empty() and not _save_blocked
-
 
 ## Serialize the versioned shell. Empty when there is nothing to persist.
 func _payload() -> String:
@@ -167,7 +162,6 @@ func _poll_background_save() -> void:
 	else:
 		save_retry = 2.0
 		_notice("Не удалось сохранить прогресс; предыдущее сохранение не заменено.")
-
 
 ## Blocking, crash-safe flush: tests, app pause and explicit reset use this so
 ## the file is durable before the caller proceeds.
@@ -210,7 +204,7 @@ func load_checkpoint() -> bool:
 	_normal_has_save = true
 	return true
 
-# --- delegation wrappers ---
+# Stable entry points for scenes, callbacks and tests.
 func _connect_expedition_ui() -> void: return GameExpedition._connect_expedition_ui(self)
 func _expedition_physics(delta: float) -> void: return GameExpedition._expedition_physics(self, delta)
 func _sync_expedition_progress(force: bool) -> void: return GameExpedition._sync_expedition_progress(self, force)

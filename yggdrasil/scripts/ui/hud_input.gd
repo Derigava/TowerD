@@ -1,310 +1,297 @@
 extends RefCounted
-# generated module: hud_input.gd
 
 # ==========================================================================
 # input
 # ==========================================================================
-static func notification_cb(_hudr, what: int) -> void:
-	if what == _hudr.NOTIFICATION_APPLICATION_FOCUS_OUT or what == _hudr.NOTIFICATION_APPLICATION_PAUSED:
-		_hudr._reset_board_gesture()
-		_hudr._reset_palette_drag()
-		_hudr._panel_drag_active = false
-		if _hudr._supply_mode != "":
-			_hudr._cancel_supply_mode(true)
-			_hudr.set_notice("Выбор припаса отменён")
-		_hudr._axis_mode = false
-		_hudr._axis_pending_a = null
+static func notification_cb(hud, what: int) -> void:
+	if what == hud.NOTIFICATION_APPLICATION_FOCUS_OUT or what == hud.NOTIFICATION_APPLICATION_PAUSED:
+		_reset_board_gesture(hud)
+		_reset_palette_drag(hud)
+		hud._panel_drag_active = false
+		if hud._supply_mode != "":
+			hud._cancel_supply_mode(true)
+			hud.set_notice("Выбор припаса отменён")
+		hud._axis_mode = false
+		hud._axis_pending_a = null
 
-static func _reset_board_gesture(_hudr) -> void:
-	_hudr._drag_active = false
-	_hudr._drag_moved = false
-	_hudr._touches.clear()
-	_hudr._pinch_active = false
-	_hudr._pinch_dist = -1.0
+static func _reset_board_gesture(hud) -> void:
+	hud._drag_active = false
+	hud._drag_moved = false
+	hud._touches.clear()
+	hud._pinch_active = false
+	hud._pinch_dist = -1.0
 
-static func _camera_locked(_hudr) -> bool:
-	return _hudr._pal_drag_pressed or _hudr._drag_on or _hudr._supply_mode != "" or _hudr._axis_mode or _hudr._bag_open
+static func _camera_locked(hud) -> bool:
+	return hud._pal_drag_pressed or hud._drag_on or hud._supply_mode != "" or hud._axis_mode or hud._bag_open
 
-static func gui_input_cb(_hudr, event: InputEvent) -> void:
-	if _hudr._pal_drag_pressed:
+static func gui_input_cb(hud, event: InputEvent) -> void:
+	if hud._pal_drag_pressed:
 		return  # A second finger must not start a pan, pinch or board tap.
 	if event is InputEventMouseButton:
-		_hudr._on_mouse_button(event)
+		hud._on_mouse_button(event)
 		return
 	if event is InputEventMouseMotion:
-		_hudr._on_mouse_motion(event)
+		hud._on_mouse_motion(event)
 		return
 	if event is InputEventScreenTouch:
-		_hudr._on_screen_touch(event)
+		hud._on_screen_touch(event)
 		return
 	if event is InputEventScreenDrag:
-		_hudr._on_screen_drag(event)
+		hud._on_screen_drag(event)
 		return
-
-
 
 ## Mouse + emulated touch (pointing/emulate_mouse_from_touch=true): a press
 ## that does not travel beyond TAP_SLOP is a tap; further travel pans the board.
-static func _on_mouse_button(_hudr, e: InputEventMouseButton) -> void:
+static func _on_mouse_button(hud, e: InputEventMouseButton) -> void:
 	if e.button_index == MOUSE_BUTTON_WHEEL_UP and e.pressed:
-		if not _hudr._camera_locked():
-			_hudr._zoom_at(e.position, _hudr._settings_store.get_float("controls", "zoom_step"))
+		if not _camera_locked(hud):
+			hud._zoom_at(e.position, hud._settings_store.get_float("controls", "zoom_step"))
 		return
 	if e.button_index == MOUSE_BUTTON_WHEEL_DOWN and e.pressed:
-		if not _hudr._camera_locked():
-			_hudr._zoom_at(e.position, 1.0 / _hudr._settings_store.get_float("controls", "zoom_step"))
+		if not _camera_locked(hud):
+			hud._zoom_at(e.position, 1.0 / hud._settings_store.get_float("controls", "zoom_step"))
 		return
-	if _hudr._pinch_active:
+	if hud._pinch_active:
 		return   # two fingers own the view; ignore the emulated mouse stream
 	if e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed:
-			_hudr._suppress_tap = false
-			_hudr._drag_active = true
-			_hudr._drag_button = e.button_index
-			_hudr._drag_moved = false
-			_hudr._drag_start = e.position
-			_hudr._pointer = e.position
+			hud._suppress_tap = false
+			hud._drag_active = true
+			hud._drag_button = e.button_index
+			hud._drag_moved = false
+			hud._drag_start = e.position
+			hud._pointer = e.position
 		else:
-			var was_left: bool = _hudr._drag_active and _hudr._drag_button == MOUSE_BUTTON_LEFT
-			_hudr._drag_active = false
-			if was_left and not e.canceled and not _hudr._drag_moved and not _hudr._suppress_tap:
-				_hudr._handle_tap(e.position)
+			var was_left: bool = hud._drag_active and hud._drag_button == MOUSE_BUTTON_LEFT
+			hud._drag_active = false
+			if was_left and not e.canceled and not hud._drag_moved and not hud._suppress_tap:
+				hud._handle_tap(e.position)
 		return
 	if e.button_index == MOUSE_BUTTON_MIDDLE or e.button_index == MOUSE_BUTTON_RIGHT:
 		if e.pressed:
-			_hudr._drag_active = true
-			_hudr._drag_button = e.button_index
-			_hudr._drag_moved = false
-			_hudr._drag_start = e.position
+			hud._drag_active = true
+			hud._drag_button = e.button_index
+			hud._drag_moved = false
+			hud._drag_start = e.position
 		else:
-			_hudr._drag_active = false
+			hud._drag_active = false
 
-static func _on_mouse_motion(_hudr, e: InputEventMouseMotion) -> void:
-	_hudr._pointer = e.position
-	_hudr._update_hover(e.position)
-	if _hudr._pinch_active:
+static func _on_mouse_motion(hud, e: InputEventMouseMotion) -> void:
+	hud._pointer = e.position
+	hud._update_hover(e.position)
+	if hud._pinch_active:
 		return
-	if _hudr._drag_active:
-		if not _hudr._drag_moved and e.position.distance_to(_hudr._drag_start) <= _hudr.TAP_SLOP:
+	if hud._drag_active:
+		if not hud._drag_moved and e.position.distance_to(hud._drag_start) <= hud.TAP_SLOP:
 			return
-		_hudr._drag_moved = true
-		if _hudr._camera_locked():
+		hud._drag_moved = true
+		if _camera_locked(hud):
 			return
-		if _hudr._board_viewport().has_point(_hudr._drag_start):
-			_hudr._pan_by(e.relative)
+		if hud._board_viewport().has_point(hud._drag_start):
+			hud._pan_by(e.relative)
 
-static func _on_screen_touch(_hudr, e: InputEventScreenTouch) -> void:
-	if _hudr._camera_locked():
-		_hudr._touches.erase(e.index)
-		if _hudr._touches.size() < 2:
-			_hudr._pinch_active = false
-			_hudr._pinch_dist = -1.0
+static func _on_screen_touch(hud, e: InputEventScreenTouch) -> void:
+	if _camera_locked(hud):
+		hud._touches.erase(e.index)
+		if hud._touches.size() < 2:
+			hud._pinch_active = false
+			hud._pinch_dist = -1.0
 		return
 	if e.pressed and not e.canceled:
-		if not _hudr._board_viewport().has_point(e.position):
+		if not hud._board_viewport().has_point(e.position):
 			return
-		_hudr._touches[e.index] = e.position
-		if _hudr._touches.size() >= 2:
-			_hudr._pinch_active = true
-			_hudr._pinch_dist = _hudr._two_dist()
-			_hudr._drag_active = false
-			_hudr._suppress_tap = true
+		hud._touches[e.index] = e.position
+		if hud._touches.size() >= 2:
+			hud._pinch_active = true
+			hud._pinch_dist = _two_dist(hud)
+			hud._drag_active = false
+			hud._suppress_tap = true
 	else:
-		_hudr._touches.erase(e.index)
-		if _hudr._touches.size() < 2:
-			_hudr._pinch_active = false
-			_hudr._pinch_dist = -1.0
-
-
+		hud._touches.erase(e.index)
+		if hud._touches.size() < 2:
+			hud._pinch_active = false
+			hud._pinch_dist = -1.0
 
 ## Touch drags: a single finger is delivered through the emulated mouse stream
 ## (panning), so only a two-finger pinch is handled here — this keeps a device
 ## from panning twice for one finger and keeps pinch and tap from fighting.
-static func _on_screen_drag(_hudr, e: InputEventScreenDrag) -> void:
-	if _hudr._camera_locked():
+static func _on_screen_drag(hud, e: InputEventScreenDrag) -> void:
+	if _camera_locked(hud):
 		return
-	if _hudr._touches.has(e.index):
-		_hudr._touches[e.index] = e.position
-	if _hudr._touches.size() < 2:
+	if hud._touches.has(e.index):
+		hud._touches[e.index] = e.position
+	if hud._touches.size() < 2:
 		return
-	var d = _hudr._two_dist()
-	if _hudr._pinch_dist > 0.0 and d > 0.0:
-		_hudr._zoom_at(_hudr._two_mid(), d / _hudr._pinch_dist)
-	_hudr._pinch_dist = d
-	_hudr._pinch_active = true
+	var d = _two_dist(hud)
+	if hud._pinch_dist > 0.0 and d > 0.0:
+		hud._zoom_at(_two_mid(hud), d / hud._pinch_dist)
+	hud._pinch_dist = d
+	hud._pinch_active = true
 
-static func _two_dist(_hudr) -> float:
-	var keys: Array = _hudr._touches.keys()
+static func _two_dist(hud) -> float:
+	var keys: Array = hud._touches.keys()
 	if keys.size() < 2:
 		return -1.0
-	return (_hudr._touches[keys[0]] as Vector2).distance_to(_hudr._touches[keys[1]] as Vector2)
+	return (hud._touches[keys[0]] as Vector2).distance_to(hud._touches[keys[1]] as Vector2)
 
-static func _two_mid(_hudr) -> Vector2:
-	var keys: Array = _hudr._touches.keys()
+static func _two_mid(hud) -> Vector2:
+	var keys: Array = hud._touches.keys()
 	if keys.size() < 2:
-		return _hudr._pointer
-	return ((_hudr._touches[keys[0]] as Vector2) + (_hudr._touches[keys[1]] as Vector2)) * 0.5
+		return hud._pointer
+	return ((hud._touches[keys[0]] as Vector2) + (hud._touches[keys[1]] as Vector2)) * 0.5
 
-static func _update_hover(_hudr, p: Vector2) -> void:
-	var c = _hudr._pos_to_cell(p)
-	if c != _hudr._hover:
-		_hudr._hover = c
+static func _update_hover(hud, p: Vector2) -> void:
+	var c = hud._pos_to_cell(p)
+	if c != hud._hover:
+		hud._hover = c
 		# live link feedback while choosing a host
-		if _hudr._attach_src.x >= 0 and _hudr._in_board(c):
-			var err = String(_hudr.sim.attach_error(_hudr._attach_src, c))
-			if err == "" and _hudr._tower_at(c).size() > 0:
-				_hudr.set_notice("Соединение возможно — нажмите на башню-носитель")
-		_hudr.queue_redraw()
+		if hud._attach_src.x >= 0 and hud._in_board(c):
+			var err = String(hud.sim.attach_error(hud._attach_src, c))
+			if err == "" and hud._tower_at(c).size() > 0:
+				hud.set_notice("Соединение возможно — нажмите на башню-носитель")
+		hud.queue_redraw()
 
-static func _handle_tap(_hudr, p: Vector2) -> void:
-	var m = _hudr._active_modal()
-	if m == _hudr.MODAL_PAUSE and _hudr._mobile and _hudr._board_viewport().has_point(p):
-		_hudr._toggle_pause()
+static func _handle_tap(hud, p: Vector2) -> void:
+	var m = hud._active_modal()
+	if m == hud.MODAL_PAUSE and hud._mobile and hud._board_viewport().has_point(p):
+		hud._toggle_pause()
 		return
-	if m != _hudr.MODAL_NONE:
+	if m != hud.MODAL_NONE:
 		# confirm / end / pause own the input; their own Buttons handle clicks
 		return
-	if _hudr._bag_panel != null and _hudr._bag_panel.visible and _hudr._bag_panel.get_rect().has_point(p):
+	if hud._bag_panel != null and hud._bag_panel.visible and hud._bag_panel.get_rect().has_point(p):
 		return
-	if _hudr._axis_mode:
-		_hudr._handle_axis_tap(p)
+	if hud._axis_mode:
+		hud._handle_axis_tap(p)
 		return
-	if _hudr._supply_mode != "":
-		_hudr._handle_supply_tap(p)
+	if hud._supply_mode != "":
+		hud._handle_supply_tap(p)
 		return
-	if _hudr._lbl_wave_preview.visible and _hudr._lbl_wave_preview.get_rect().has_point(p):
-		_hudr.set_notice(_hudr._forecast_detail)
+	if hud._lbl_wave_preview.visible and hud._lbl_wave_preview.get_rect().has_point(p):
+		hud.set_notice(hud._forecast_detail)
 		return
-	var c = _hudr._pos_to_cell(p)
-	if _hudr._attach_src.x >= 0:
-		if _hudr._in_board(c):
-			_hudr._confirm_attach(c)
+	var c = hud._pos_to_cell(p)
+	if hud._attach_src.x >= 0:
+		if hud._in_board(c):
+			hud._confirm_attach(c)
 		return
-	if _hudr._in_board(c) and _hudr._tower_at(c).size() > 0:
-		_hudr._select(c)
+	if hud._in_board(c) and hud._tower_at(c).size() > 0:
+		hud._select(c)
 		return
-	if _hudr._build_type != "":
-		if _hudr._in_board(c):
-			_hudr._do_build(c)
+	if hud._build_type != "":
+		if hud._in_board(c):
+			hud._do_build(c)
 		return
 	# neutral mode: a tap on an enemy shows its type + statuses; it never blocks
 	# building (that branch is handled above while a build type is selected).
-	var e = _hudr._enemy_at(p)
+	var e = hud._enemy_at(p)
 	if not e.is_empty():
-		_hudr._inspect_enemy(e)
+		hud._inspect_enemy(e)
 		return
-	_hudr._clear_selection()
-
-
+	_clear_selection(hud)
 
 # ==========================================================================
 # actions (all via sim API)
 # ==========================================================================
-static func _on_palette(_hudr, id: String) -> void:
+static func _on_palette(hud, id: String) -> void:
 	# A drag that ended over the board also fires this button's `pressed`
 	# signal; swallow it so a single gesture never buys twice (1.0.1).
-	if _hudr._suppress_palette_tap:
-		_hudr._suppress_palette_tap = false
+	if hud._suppress_palette_tap:
+		hud._suppress_palette_tap = false
 		return
-	if _hudr._build_type == id:
-		_hudr._build_type = ""
-		_hudr._hide_palette_desc()
+	if hud._build_type == id:
+		hud._build_type = ""
+		_hide_palette_desc(hud)
 	else:
-		_hudr._build_type = id
-		if _hudr._mobile:
-			_hudr._hover = Vector2i(-1,-1)
-		_hudr._clear_selection()
-		_hudr._show_palette_desc(id)
-		if _hudr._ok():
-			var info: Dictionary = _hudr._types().get(id, {})
-			_hudr.set_notice("Выбрано: %s (%d материи). Перетащите на поле или выберите свободное место." % [String(info.get("name", id)), int(info.get("cost", 0))])
-	_hudr.queue_redraw()
-
-
+		hud._build_type = id
+		if hud._mobile:
+			hud._hover = Vector2i(-1,-1)
+		_clear_selection(hud)
+		hud._show_palette_desc(id)
+		if hud._ok():
+			var info: Dictionary = hud._types().get(id, {})
+			hud.set_notice("Выбрано: %s (%d материи). Перетащите на поле или выберите свободное место." % [String(info.get("name", id)), int(info.get("cost", 0))])
+	hud.queue_redraw()
 
 # ==========================================================================
 # 1.0.1 — palette pre-purchase description (touch, not hover)
 # ==========================================================================
-static func _describe(_hudr, id: String) -> String:
-	var types = _hudr._types()
+static func _describe(hud, id: String) -> String:
+	var types = hud._types()
 	var info: Dictionary = types.get(id, {})
 	var lines: Array[String] = []
 	lines.append("%s · %d материи" % [String(info.get("name", id)), int(info.get("cost", 0))])
-	var role = _hudr._role_of(id)
+	var role = hud._role_of(id)
 	if role != "":
 		lines.append("Роль: %s" % role)
 	var desc = String(info.get("description", ""))
 	if desc != "":
 		lines.append(desc)
-	if _hudr.Talents.DATA.has(id):
-		lines.append("%s · %s" % [_hudr.Talents.DATA[id][0],_hudr.Talents.hint(id)])
+	if hud.Talents.DATA.has(id):
+		lines.append("%s · %s" % [hud.Talents.DATA[id][0],hud.Talents.hint(id)])
 	else:
 		lines.append("Перетащите на поле или выберите свободное место.")
 	return "\n".join(lines)
 
-static func _show_palette_desc(_hudr, id: String) -> void:
-	if not _hudr._desc_panel or not _hudr._lbl_desc:
+static func _show_palette_desc(hud, id: String) -> void:
+	if not hud._desc_panel or not hud._lbl_desc:
 		return
-	var txt = _hudr._describe(id)
-	if _hudr._lbl_desc.text != txt:
-		_hudr._lbl_desc.text = txt
-		_hudr._desc_panel.reset_size()
-	_hudr._desc_panel.visible = _hudr._active_modal() == _hudr.MODAL_NONE
-	_hudr._position_palette_desc()
+	var txt = hud._describe(id)
+	if hud._lbl_desc.text != txt:
+		hud._lbl_desc.text = txt
+		hud._desc_panel.reset_size()
+	hud._desc_panel.visible = hud._active_modal() == hud.MODAL_NONE
+	_position_palette_desc(hud)
 
-static func _hide_palette_desc(_hudr) -> void:
-	if _hudr._desc_panel:
-		_hudr._desc_panel.visible = false
-
-
+static func _hide_palette_desc(hud) -> void:
+	if hud._desc_panel:
+		hud._desc_panel.visible = false
 
 ## Place the description just above the palette bar, inside the board band and
 ## clear of the top bar (so it never runs under a fixed element).
-static func _position_palette_desc(_hudr) -> void:
-	if not _hudr._desc_panel or not _hudr._desc_panel.visible:
+static func _position_palette_desc(hud) -> void:
+	if not hud._desc_panel or not hud._desc_panel.visible:
 		return
-	_hudr._desc_panel.reset_size()
-	var pw = _hudr._desc_panel.size.x
-	var ph = _hudr._desc_panel.size.y
-	var x: float = clampf(_hudr.PAD, _hudr.PAD, maxf(_hudr.PAD, _hudr._W - pw - _hudr.PAD))
-	var y: float = _hudr._H - _hudr.PALETTE_H - ph - 8.0
-	var band_top = _hudr.TOPBAR_H + _hudr.WAVE_STRIP_H
-	y = clampf(y, band_top + _hudr.PAD, maxf(band_top + _hudr.PAD, _hudr._H - _hudr.PALETTE_H - ph - 4.0))
-	_hudr._desc_panel.position = Vector2(x, y)
+	hud._desc_panel.reset_size()
+	var pw = hud._desc_panel.size.x
+	var ph = hud._desc_panel.size.y
+	var x: float = clampf(hud.PAD, hud.PAD, maxf(hud.PAD, hud._W - pw - hud.PAD))
+	var y: float = hud._H - hud.PALETTE_H - ph - 8.0
+	var band_top = hud.TOPBAR_H + hud.WAVE_STRIP_H
+	y = clampf(y, band_top + hud.PAD, maxf(band_top + hud.PAD, hud._H - hud.PALETTE_H - ph - 4.0))
+	hud._desc_panel.position = Vector2(x, y)
 
-static func _do_build(_hudr, c: Vector2i, id: String) -> void:
-	if not _hudr._ok():
+static func _do_build(hud, c: Vector2i, id: String) -> void:
+	if not hud._ok():
 		return
 	# `id` lets a drag & drop place a specific type without disturbing the
 	# current palette selection (1.0.1); a plain tap passes nothing.
-	var bid = id if id != "" else _hudr._build_type
+	var bid = id if id != "" else hud._build_type
 	if bid == "":
 		return
-	var ok: bool = _hudr.sim.build(c, bid)
+	var ok: bool = hud.sim.build(c, bid)
 	if ok:
-		_hudr.set_notice("Построено: %s" % _hudr._type_name(bid))
-		_hudr._sfx("tower_build")
+		hud.set_notice("Построено: %s" % hud._type_name(bid))
+		hud._sfx("tower_build")
 		# Touch has no resting pointer. Clear the floating preview after
 		# success, but keep the selection on a rejected spot for retry.
-		if _hudr._mobile and id.is_empty():
-			_hudr._build_type = ""
-			_hudr._hover = Vector2i(-1,-1)
-			_hudr._hide_palette_desc()
+		if hud._mobile and id.is_empty():
+			hud._build_type = ""
+			hud._hover = Vector2i(-1,-1)
+			_hide_palette_desc(hud)
 	else:
-		_hudr.set_notice(_hudr._build_message(c, bid))
-		_hudr._sfx("ui_error")
-	_hudr.refresh()
+		hud.set_notice(hud._build_message(c, bid))
+		hud._sfx("ui_error")
+	hud.refresh()
 
-static func _build_message(_hudr, c: Vector2i, id: String) -> String:
+static func _build_message(hud, c: Vector2i, id: String) -> String:
 	# New sim exposes build_error(cell,id); M1 sim only has last_error.
-	if _hudr.sim.has_method("build_error"):
-		var e = String(_hudr.sim.build_error(c, id))
+	if hud.sim.has_method("build_error"):
+		var e = String(hud.sim.build_error(c, id))
 		if e != "":
 			return e
-	var le = String(_hudr.sim.last_error)
+	var le = String(hud.sim.last_error)
 	return le if le != "" else "Нельзя построить здесь"
-
-
 
 # ==========================================================================
 # 1.0.1 — real drag & drop: palette -> board
@@ -313,7 +300,7 @@ static func _build_message(_hudr, c: Vector2i, id: String) -> String:
 ## starts a drag (never a board pan — the button owns the gesture), a release
 ## over a valid cell builds once, and every ending path clears the drag state so
 ## no incomplete gesture is ever left dangling.
-static func _on_palette_gui(_hudr, ev: InputEvent, sid: String, btn: Button) -> void:
+static func _on_palette_gui(hud, ev: InputEvent, sid: String, btn: Button) -> void:
 	# Godot sends an emulated mouse event *before* the first finger's event,
 	# but none for other fingers. Use the captured touch stream for every card.
 	var touch = ev is InputEventScreenTouch or ev is InputEventScreenDrag
@@ -324,113 +311,109 @@ static func _on_palette_gui(_hudr, ev: InputEvent, sid: String, btn: Button) -> 
 	if not motion and not touch and not (ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT):
 		return
 	var index: int = ev.index if touch else -1
-	if _hudr._pal_drag_pressed and _hudr._pal_touch_index != index:
+	if hud._pal_drag_pressed and hud._pal_touch_index != index:
 		btn.accept_event()
 		return
 	if touch:
 		btn.accept_event()
-	if btn.disabled or _hudr._palette_blocked() or ev.is_canceled():
-		_hudr._reset_palette_drag()
+	if btn.disabled or _palette_blocked(hud) or ev.is_canceled():
+		_reset_palette_drag(hud)
 		btn.accept_event()
 		return
-	var p = _hudr._pal_gui_pos(btn, ev.position)
+	var p = hud._pal_gui_pos(btn, ev.position)
 	if motion:
-		if _hudr._pal_drag_pressed:
-			_hudr._move_palette_drag(p, sid)
-			if _hudr._drag_on:
+		if hud._pal_drag_pressed:
+			hud._move_palette_drag(p, sid)
+			if hud._drag_on:
 				btn.accept_event()
 	elif ev.pressed:
-		_hudr._reset_board_gesture()
-		_hudr._pal_drag_pressed = true
-		_hudr._pal_touch_index = index
-		_hudr._suppress_palette_tap = false
-		_hudr._pdrag_start = p
-		_hudr._drag_pos = p
-	elif _hudr._pal_drag_pressed:
-		_hudr._move_palette_drag(p, sid)  # a quick swipe may only deliver press and release
-		if _hudr._drag_on:
-			_hudr._end_palette_drag()
+		_reset_board_gesture(hud)
+		hud._pal_drag_pressed = true
+		hud._pal_touch_index = index
+		hud._suppress_palette_tap = false
+		hud._pdrag_start = p
+		hud._drag_pos = p
+	elif hud._pal_drag_pressed:
+		hud._move_palette_drag(p, sid)  # a quick swipe may only deliver press and release
+		if hud._drag_on:
+			_end_palette_drag(hud)
 			btn.accept_event()
 		else:
-			_hudr._reset_palette_drag()
+			_reset_palette_drag(hud)
 			if touch and btn.get_rect().has_point(p):
-				_hudr._on_palette(sid)
+				hud._on_palette(sid)
 
-static func _palette_blocked(_hudr) -> bool:
-	return _hudr._active_modal() != _hudr.MODAL_NONE or _hudr._menu_overlay.visible or _hudr._onboarding.visible or (_hudr._expedition_overlay != null and _hudr._expedition_overlay.visible) or _hudr._bag_open or _hudr._supply_mode != "" or _hudr._axis_mode
+static func _palette_blocked(hud) -> bool:
+	return hud._active_modal() != hud.MODAL_NONE or hud._menu_overlay.visible or hud._onboarding.visible or (hud._expedition_overlay != null and hud._expedition_overlay.visible) or hud._bag_open or hud._supply_mode != "" or hud._axis_mode
 
-static func _reset_palette_drag(_hudr) -> void:
-	_hudr._pal_drag_pressed = false
-	_hudr._pal_touch_index = -1
-	_hudr._drag_on = false
-	_hudr._drag_type = ""
-	_hudr._drag_cell = Vector2i(-1, -1)
-	_hudr.queue_redraw()
+static func _reset_palette_drag(hud) -> void:
+	hud._pal_drag_pressed = false
+	hud._pal_touch_index = -1
+	hud._drag_on = false
+	hud._drag_type = ""
+	hud._drag_cell = Vector2i(-1, -1)
+	hud.queue_redraw()
 
-static func _move_palette_drag(_hudr, p: Vector2, sid: String) -> void:
-	_hudr._drag_pos = p
-	_hudr._pointer = p
-	if not _hudr._drag_on and p.distance_to(_hudr._pdrag_start) > _hudr.TAP_SLOP:
-		_hudr._drag_on = true
-		_hudr._drag_type = sid
-		_hudr._build_type = ""
-		_hudr._hide_palette_desc()
+static func _move_palette_drag(hud, p: Vector2, sid: String) -> void:
+	hud._drag_pos = p
+	hud._pointer = p
+	if not hud._drag_on and p.distance_to(hud._pdrag_start) > hud.TAP_SLOP:
+		hud._drag_on = true
+		hud._drag_type = sid
+		hud._build_type = ""
+		_hide_palette_desc(hud)
 		# Closing an inspector at fit would move and rescale the field
 		# underneath the finger. Leave it open for this one-shot gesture.
-		if not _hudr._action_panel.visible or not is_equal_approx(_hudr._view_zoom, 1.0):
-			_hudr._clear_selection()
-		_hudr.set_notice("Перетащите «%s» на свободное место" % _hudr._type_name(sid))
-	if _hudr._drag_on:
-		var covered = _hudr._action_panel.visible and _hudr._action_panel.get_rect().has_point(p)
-		_hudr._drag_cell = _hudr._pos_to_cell(p) if not covered and _hudr._board_viewport().has_point(p) else Vector2i(-1, -1)
-		_hudr.queue_redraw()
-
-
+		if not hud._action_panel.visible or not is_equal_approx(hud._view_zoom, 1.0):
+			_clear_selection(hud)
+		hud.set_notice("Перетащите «%s» на свободное место" % hud._type_name(sid))
+	if hud._drag_on:
+		var covered = hud._action_panel.visible and hud._action_panel.get_rect().has_point(p)
+		hud._drag_cell = hud._pos_to_cell(p) if not covered and hud._board_viewport().has_point(p) else Vector2i(-1, -1)
+		hud.queue_redraw()
 
 ## Map a palette button's LOCAL event position into HUD space (the button owns
 ## the pointer while pressed, so its local coords stay valid off its rect).
-static func _pal_gui_pos(_hudr, btn: Button, local: Vector2) -> Vector2:
-	return btn.get_global_position() + local - _hudr.get_global_position()
-
-
+static func _pal_gui_pos(hud, btn: Button, local: Vector2) -> Vector2:
+	return btn.get_global_position() + local - hud.get_global_position()
 
 ## Finish a drag: build on a free cell, select an occupied one, otherwise cancel.
-static func _end_palette_drag(_hudr) -> void:
-	var dropped = _hudr._drag_type
-	var cell = _hudr._drag_cell
-	var on_board = _hudr._in_board(cell) and dropped != ""
+static func _end_palette_drag(hud) -> void:
+	var dropped = hud._drag_type
+	var cell = hud._drag_cell
+	var on_board = hud._in_board(cell) and dropped != ""
 	# Only the real mouse can trigger Button.pressed at the end of a drag.
-	_hudr._suppress_palette_tap = _hudr._pal_touch_index < 0
-	_hudr._reset_palette_drag()
+	hud._suppress_palette_tap = hud._pal_touch_index < 0
+	_reset_palette_drag(hud)
 	if not on_board:
-		_hudr.set_notice("Перетаскивание отменено")
-		_hudr.queue_redraw()
+		hud.set_notice("Перетаскивание отменено")
+		hud.queue_redraw()
 		return
-	if _hudr._ok() and _hudr._tower_at(cell).size() > 0:
-		_hudr._select(cell)
+	if hud._ok() and hud._tower_at(cell).size() > 0:
+		hud._select(cell)
 		return
-	_hudr._do_build(cell, dropped)
-	_hudr.queue_redraw()
+	hud._do_build(cell, dropped)
+	hud.queue_redraw()
 
-static func _select(_hudr, c: Vector2i) -> void:
-	_hudr._selected = c
-	_hudr._build_type = ""
-	_hudr._enemy_id = -1
-	_hudr._panel_dragged = false      # a fresh selection starts at the auto position
-	_hudr._panel_drag_active = false
-	if _hudr._enemy_panel:
-		_hudr._enemy_panel.visible = false
-	_hudr._update_action_panel()
-	_hudr.queue_redraw()
+static func _select(hud, c: Vector2i) -> void:
+	hud._selected = c
+	hud._build_type = ""
+	hud._enemy_id = -1
+	hud._panel_dragged = false      # a fresh selection starts at the auto position
+	hud._panel_drag_active = false
+	if hud._enemy_panel:
+		hud._enemy_panel.visible = false
+	hud._update_action_panel()
+	hud.queue_redraw()
 
-static func _clear_selection(_hudr) -> void:
-	_hudr._selected = Vector2i(-1, -1)
-	_hudr._attach_src = Vector2i(-1, -1)
-	_hudr._enemy_id = -1
-	_hudr._panel_dragged = false
-	_hudr._panel_drag_active = false
-	if _hudr._action_panel:
-		_hudr._action_panel.visible = false
-	if _hudr._enemy_panel:
-		_hudr._enemy_panel.visible = false
-	_hudr.queue_redraw()
+static func _clear_selection(hud) -> void:
+	hud._selected = Vector2i(-1, -1)
+	hud._attach_src = Vector2i(-1, -1)
+	hud._enemy_id = -1
+	hud._panel_dragged = false
+	hud._panel_drag_active = false
+	if hud._action_panel:
+		hud._action_panel.visible = false
+	if hud._enemy_panel:
+		hud._enemy_panel.visible = false
+	hud.queue_redraw()

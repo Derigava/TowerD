@@ -58,7 +58,6 @@ static func readouts(h) -> void:
 	h._btn_auto.tooltip_text = "После зачистки отсчитывать время до новой волны. Первую запустите вручную."
 	h._btn_auto.pressed.connect(h._toggle_auto)
 
-
 static func controls(h) -> void:
 	# --- control buttons ---
 	h._btn_pause = Button.new(); h._btn_pause.text = "Пауза"
@@ -232,7 +231,6 @@ static func inspector(h) -> void:
 	h._btn_close.pressed.connect(h._clear_selection)
 	h.add_child(h._action_panel)
 
-
 static func info_panels(h) -> void:
 	# --- pre-purchase description panel (1.0.1: readable on touch, not a hover) ---
 	# Shown the moment a palette button is tapped, so a player learns what a tower
@@ -261,7 +259,6 @@ static func info_panels(h) -> void:
 	h._lbl_enemy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	evbox.add_child(h._lbl_enemy)
 	h.add_child(h._enemy_panel)
-
 
 static func modals(h) -> void:
 	# --- reset confirmation ---
@@ -316,7 +313,6 @@ static func modals(h) -> void:
 	h.add_child(h._end_panel)
 	h._end_panel.z_index = 10
 
-
 static func notices(h) -> void:
 	# --- notice chip ---
 	h._notice_panel = PanelContainer.new()
@@ -329,7 +325,6 @@ static func notices(h) -> void:
 	h._notice_panel.add_child(h._lbl_notice)
 	h.add_child(h._notice_panel)
 	h._notice_panel.z_index = 30
-
 
 static func menus(h) -> void:
 	# --- main menu / map select / settings overlay (M6) ---

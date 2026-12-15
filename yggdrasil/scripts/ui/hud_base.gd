@@ -198,4 +198,3 @@ const STAT_ORDER: Array = ["rate", "damage", "range"]
 ## than this is wrapped at a word boundary instead of clipping on a phone.
 const LINK_LINE_MAX: int = 56
 const STAT_LABEL: Dictionary = {"rate": "Темп", "damage": "Сила", "range": "Радиус"}
-

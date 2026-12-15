@@ -1,5 +1,4 @@
 extends "res://scripts/expedition/run_base.gd"
-# generated module: run_decode.gd
 
 static func _decode(
 	data: Dictionary,

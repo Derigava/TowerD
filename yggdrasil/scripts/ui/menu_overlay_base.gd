@@ -53,35 +53,6 @@ var _map_list: ScrollContainer = null
 var _btn_start: Button = null
 var _btn_back: Button = null
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 const CodexArt := preload("res://scripts/ui/spell_art.gd")
 const Bestiary := preload("res://scripts/ui/bestiary.gd")
 const Towers := preload("res://scripts/ui/tower_parts.gd")
@@ -91,16 +62,8 @@ var journal := preload("res://scripts/discoveries.gd").new()
 var enemy_data := []
 var sprites := preload("res://scripts/ui/sprite_renderer.gd").new()
 
-
-
-
-
-
 const Lore := preload("res://scripts/ui/chronicle.gd")
 const Talents := preload("res://scripts/m2/talents.gd")
 const Model := preload("res://scripts/ui/chronicle_model.gd")
 const Scenes := preload("res://assets/animation/chronicle.png")
 const Catalog := preload("res://scripts/sim.gd")
-
-
-

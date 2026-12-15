@@ -58,7 +58,6 @@ const MAX_ACTIVE_WAVES: int = 6
 ## Late waves must get harder in more than raw HP: an agitator speed bonus stays
 ## bounded and the healer can never fully refill the pool.
 
-
 const SENTINEL: Vector2i = Vector2i(-1, -1)
 const MAX_LEVEL: int = 3
 
@@ -249,8 +248,6 @@ const Memory := preload("res://scripts/m2/chaos_memory.gd")
 const Confluence := preload("res://scripts/m2/confluence.gd")
 var memory := Memory.new()
 
-
-
 var lasers := preload("res://scripts/m2/laser_chain.gd").new()
 var volley := preload("res://scripts/m2/volley.gd").new()
 const Combos = preload("res://scripts/m2/combos.gd")
@@ -318,8 +315,6 @@ var _routes: Dictionary = {}
 ## Cells that belong to a route but not to `path` (fork arms + merge tail).
 var _extra_route_cells: Dictionary = {}
 var road_strokes: Array[PackedVector2Array] = []
-## Explicit route given through new_game_path() ([]) = use the map's own route.
-var _explicit_path: Array = []
 var _next_id: int = 1
 var _cd: Dictionary = {}      # cell -> cooldown remaining
 var _ramp: Dictionary = {}    # cell -> {id, time}
@@ -339,64 +334,6 @@ var _recipe_locks: Dictionary = {}    # leader -> Array[Vector2i]
 # towers/zones query the same enemy slot in one tick. Cleared once per step().
 var _ep_cache: Dictionary = {}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 # ---------------------------------------------------------------- time tear
 const TOWER_RUNTIME_KEYS: Array = [
 	"skill_cd", "flash", "salvo", "delay", "satellites", "spin", "aim",
@@ -404,43 +341,4 @@ const TOWER_RUNTIME_KEYS: Array = [
 	"combo_cd", "last_combo", "combo_lead",
 ]
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 const Combat := preload("res://scripts/m2/tower_combat.gd")
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

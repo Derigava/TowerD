@@ -40,36 +40,3 @@ var _continue_button: Button = null
 var selected_mirror: bool = false
 var _pending_offer_id: String = ""
 var _selected_offer_id: String = ""
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

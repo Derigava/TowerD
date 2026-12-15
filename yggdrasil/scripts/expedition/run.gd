@@ -1,9 +1,7 @@
 extends "res://scripts/expedition/run_base.gd"
 class_name ExpeditionRun
 
-# --- modular modules ---
 const RunDecode := preload("res://scripts/expedition/run_decode.gd")
-
 
 func start_new(
 	run_id: String,
@@ -271,8 +269,6 @@ func to_dict() -> Dictionary:
 		"battle": (battle as Dictionary).duplicate(true) if battle is Dictionary else null,
 	}
 
-
-
 ## Decode into locals and commit only after every invariant has passed. A failed
 ## restore changes no run field (last_error is the sole diagnostic exception).
 func restore(
@@ -305,7 +301,7 @@ func _fail(message: String) -> bool:
 	last_error = message
 	return false
 
-# --- delegation wrappers ---
+# Stable entry points for scenes, callbacks and tests.
 static func _decode(
 	data: Dictionary,
 	sim_factions: Dictionary,

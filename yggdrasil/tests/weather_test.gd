@@ -17,6 +17,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	observations()
+	field_cycle()
 	planning()
 	behaviour()
 	await screen()
@@ -60,6 +61,33 @@ func observations() -> void:
 	s.build(c,"collector")
 	for i in 8: s.upgrade_stat(c,"damage")
 	check(Observations.collect(s,s.memory.stats).has("gold"),"economy")
+
+func field_cycle() -> void:
+	var s := Sim.new()
+	var road := [Vector2i(0,3),Vector2i(1,3),Vector2i(2,3),Vector2i(3,3)]
+	check(s.new_game_path(road) and s.route_cells().size()==4,"custom road retained")
+	check(s.build(Vector2i(1,2),"roots"),"short road build")
+	check(Observations.collect(s,s.memory.stats).has("roots"),"coverage uses active road")
+	s.reset()
+	check(s.path.size()==15,"custom path does not survive reset")
+	s.wave = 4
+	s.material = 9999
+	for i in 4: check(s.build(Vector2i(3+i,2),"laser"),"laser line")
+	check(s.start_wave(),"field start")
+	var entry: Dictionary = s.active_waves[0]
+	entry.spawned = entry.total
+	s._check_wave_end()
+	check(s.memory.pending=="beam","completion schedules next wave")
+	var plan := s._build_spawn_plan(s.wave_config(5))
+	check(s.start_wave() and s.active_waves[0].plan==plan,"base plan unchanged")
+	check(s.memory.active=="beam" and not s.memory.notice.is_empty(),"launch notice")
+	s.step(0.01)
+	check(s.start_wave(),"overlap")
+	check(s.memory.active=="beam" and s.memory.notice.is_empty(),"no duplicate notice")
+	s.enemies.clear()
+	s.active_waves[0].spawned = s.active_waves[0].total
+	s._check_wave_end()
+	check(s.memory.active.is_empty() and s.active_waves.size()==1,"weather ends with owning wave")
 
 func planning() -> void:
 	var s := Sim.new()

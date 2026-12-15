@@ -1,9 +1,7 @@
 extends "res://scripts/ui/menu_overlay_base.gd"
 
-# --- modular modules ---
 const MenuMaps := preload("res://scripts/ui/menu_maps.gd")
 const MenuJournal := preload("res://scripts/ui/menu_journal.gd")
-
 
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -11,8 +9,6 @@ func _init() -> void:
 	visible = false
 	z_index = 40
 	_build()
-
-
 
 ## Wire the sim + a SettingsStore. Safe to call repeatedly (rebuilds rows).
 func bind(sim, settings) -> void:
@@ -48,8 +44,6 @@ func close() -> void:
 
 func is_open() -> bool:
 	return visible
-
-
 
 # ----------------------------------------------------------------- building
 func _build() -> void:
@@ -105,8 +99,6 @@ func _ready() -> void:
 	if not resized.is_connected(_on_viewport_resized):
 		resized.connect(_on_viewport_resized)
 
-
-
 ## Re-fit the screen when the window (or the hosting rect) changes size —
 ## 1152x648 and 960x540 are the reference targets. The overlay is inert while
 ## hidden, so this only rebuilds an open screen.
@@ -125,8 +117,6 @@ func _viewport_size() -> Vector2:
 		if w != null:
 			return Vector2(w.size)
 	return Vector2(1152, 648)
-
-
 
 func _rebuild() -> void:
 	_apply_cover()
@@ -201,8 +191,6 @@ func _rebuild() -> void:
 	if is_inside_tree():
 		move_to_front()
 
-
-
 ## Screen heading: gold wordmark, then a thin gold incision — the same
 ## hierarchy the upgrade card uses (heading, hairline, content, main action).
 func _title(vb: VBoxContainer, text: String) -> void:
@@ -221,8 +209,6 @@ func _title(vb: VBoxContainer, text: String) -> void:
 	vb.add_child(sub)
 	vb.add_child(Kit.hrule(0))
 
-
-
 ## A wrapping text block with a bounded height. RichTextLabel keeps a small
 ## minimum size (a plain autowrap Label reports the whole text as its minimum
 ## height and would stretch the panel past the window).
@@ -240,8 +226,6 @@ func _wrapped(font: Font, size_px: int, col: Color, min_h: float) -> RichTextLab
 	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return r
 
-
-
 # ----------------------------------------------------------------- menu
 ## S7: the heraldic crest sits ABOVE the wordmark — the one large accent of the
 ## title screen, on the painted glade, not another framed plate.
@@ -256,8 +240,6 @@ func _crest(vb: VBoxContainer) -> void:
 	cr.custom_minimum_size = Vector2(0, 64)
 	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(cr)
-
-
 
 ## A menu button from the same console family: the main action is the lit carved
 ## rail, the rest are the painted scroll banners — no six identical frames.
@@ -330,16 +312,12 @@ func _build_menu(vb: VBoxContainer) -> void:
 				node.custom_minimum_size.y = 28
 	
 
-
-
 ## Localised string with an in-code fallback (the sim's own Russian value).
 func _l10n(key: String, fallback: String) -> String:
 	var tr := L10n.t(key)
 	if tr != key:
 		return tr
 	return fallback
-
-
 
 # ----------------------------------------------------------------- settings
 func _build_settings(vb: VBoxContainer) -> void:
@@ -426,15 +404,13 @@ func _cycle_option(sec: String, key: String) -> void:
 	_after_apply()
 	_rebuild()
 
-
-
 ## Push audio settings into the AudioEngine autoload after any change (Phase D).
 func _after_apply() -> void:
 	var eng = get_node_or_null("/root/AudioEngine")
 	if eng != null and eng.has_method("apply_settings") and _settings != null:
 		eng.apply_settings(_settings)
 
-# --- delegation wrappers ---
+# Stable entry points for scenes, callbacks and tests.
 func _maps_panel_size() -> Vector2: return MenuMaps._maps_panel_size(self)
 func _apply_cover() -> void: return MenuMaps._apply_cover(self)
 func _build_maps(vb: VBoxContainer) -> void: return MenuMaps._build_maps(self, vb)

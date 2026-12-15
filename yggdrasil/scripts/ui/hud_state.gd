@@ -179,9 +179,6 @@ var _lbl_wave_preview: Label
 var _enemy_panel: PanelContainer
 var _lbl_enemy: Label
 
-
-
-
 var journal := preload("res://scripts/discoveries.gd").new()
 const Spells := preload("res://scripts/ui/spell_art.gd")
 
@@ -194,186 +191,6 @@ const BondArt := preload("res://scripts/ui/bond_art.gd")
 var _routes := preload("res://scripts/ui/route_motion.gd").new()
 var _bonds := preload("res://scripts/ui/bonds.gd").new()
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 # ==========================================================================
 # widget sync
 # ==========================================================================
@@ -381,34 +198,8 @@ var _forecast_detail := ""
 var _forecast_key := []
 var _forecast_line := ""
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 var _world := preload("res://scripts/ui/living_world.gd").new()
 var _forest := preload("res://scripts/ui/forest_edges.gd").new()
-
-
-
-
-
-
-
-
-
-
-
 
 # Place health bars once, after the combat layer.
 var _victim_points := {}
@@ -416,16 +207,10 @@ var _health_bars := []
 var _statuses := preload("res://scripts/ui/status_icons.gd").new()
 var _active_areas := []
 
-
-
-
 ## Long-lived zones (fire/roots/recipe growth) reuse the runtime list as safe,
 ## read-only cosmetic data.
 var _fires := preload("res://scripts/ui/road_fire.gd").new()
 var _vines := preload("res://scripts/ui/road_vines.gd").new()
-
-
-
 
 # The ground pivot never turns. The upper assembly has its own bearing,
 # and the same local pivot is used when a projectile leaves the sprite.
@@ -436,33 +221,3 @@ var _tracking := {}
 var _aim_clock := 0.0
 
 const Actors := preload("res://scripts/ui/board_actors.gd")
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

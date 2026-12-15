@@ -1,8 +1,6 @@
 extends "res://scripts/ui/expedition_overlay_base.gd"
 
-# --- modular modules ---
 const ExpeditionScreens := preload("res://scripts/ui/expedition_screens.gd")
-
 
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -274,7 +272,7 @@ func _vow_names(ids: Array) -> String:
 			names.append(String(vow["title"]))
 	return ", ".join(names)
 
-# --- delegation wrappers ---
+# Stable entry points for scenes, callbacks and tests.
 func _heading(parent: VBoxContainer, text: String, subtitle: String = "") -> void: return ExpeditionScreens._heading(self, parent, text, subtitle)
 func _build_setup(parent: VBoxContainer) -> void: return ExpeditionScreens._build_setup(self, parent)
 func _build_replace_confirmation(parent: VBoxContainer) -> void: return ExpeditionScreens._build_replace_confirmation(self, parent)

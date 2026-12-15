@@ -131,6 +131,7 @@ func _on_vp_resized() -> void:
 # node construction (fully programmatic — no .tscn)
 # ==========================================================================
 func _setup_nodes() -> void:
+	_sky.setup(self)
 	Widgets.setup_nodes(self)
 	_btn_wave.pressed.connect(_start_wave)
 
@@ -155,7 +156,8 @@ func _start_wave() -> void:
 func _draw() -> void:
 	var W := _W
 	var H := _H
-	draw_rect(Rect2(Vector2.ZERO, Vector2(W, H)), C_BG, true)
+	if not _sky.prepare(self):
+		draw_rect(Rect2(Vector2.ZERO, Vector2(W, H)), C_BG, true)
 
 	# S7: the whole band between the command bar and the shop is the painted
 	# glade, drawn once (no repeated grass squares, no seam). The board keeps its
@@ -164,7 +166,7 @@ func _draw() -> void:
 	_draw_board()
 	if _ok():
 		_draw_path()
-		WeatherArt.field(self)
+		_sky.weather(self)
 		if _settings_store.get_bool("graphics", "show_grid"):
 			_draw_grid()
 		# Reduced-effects mode drops decorative overlays only — entities, path,
@@ -178,6 +180,7 @@ func _draw() -> void:
 		_draw_mines()
 		_draw_links()
 		_draw_towers()
+		WeatherArt.currents(self)
 		if _settings_store.get_bool("effects","shot_effects"):
 			_bonds.draw_preparation(self,_reduced_effects)
 			for event in _bonds.casts:

@@ -3,56 +3,13 @@ const Magic := preload("res://scripts/ui/invocation.gd")
 const MOTIF := {"roots":Magic.LEAF,"fire":Magic.EMBER,"venom":Magic.ACID,
 	"frost":Magic.ICE,"charge":Magic.BOLT,"loop":Magic.FEATHER,
 	"gold":Magic.GOLD,"beam":Magic.SHARD}
-const SIGNS := {"flame":Magic.FLAME,"glass":Magic.SHARD,"ash":Magic.SMOKE,"gas":Magic.ACID,
-	"root":Magic.BRIAR,"rift":Magic.FEATHER,"ice":Magic.ICE,"prism":Magic.SPARK,
-	"ion":Magic.BOLT,"ember":Magic.EMBER,"spores":Magic.LEAF}
-
-static func marks(h) -> void:
-	var world = h.sim.memory.world
-	var size: float = h._cell
-	for z in world.road.sites.values():
-		var p: Vector2 = h._w2s(world.road.point(h.sim,z))
-		var used := 0
-		for sign in SIGNS:
-			if not z.has(sign): continue
-			var offset := Vector2(0.0,-0.17 if used==0 else 0.17)*size
-			var large: bool = sign in ["root","gas","flame"]
-			Magic.paint(h,SIGNS[sign],p+offset,size*(0.88 if large else 0.53),0.8,0.12*sin(z.step),int(z.step)%2==0)
-			used += 1
-			if used==2: break
-	for coin in world.currents.coins:
-		Magic.paint(h,Magic.GOLD,h._w2s(world.road.point(h.sim,coin)),size*0.5,1.0)
-	for cell in world.currents.relays:
-		Magic.paint(h,Magic.BOLT,h._cell_center(cell)-Vector2(0,size*0.86),size*0.58,1.0)
+const Ground := preload("res://scripts/ui/epoch_ground.gd")
 
 static func field(h) -> void:
-	if not h.sim.has_method("adaptive") or not h.sim.adaptive(): return
-	var id: String = h.sim.memory.active
-	if id.is_empty(): return
-	marks(h)
-	if h._reduced_effects or not h._settings_store.get_bool("effects","shot_effects"): return
-	var band: Rect2 = h._board_viewport().grow(-14)
-	var time: float = h._anim_t
-	var wind := id in ["roots","loop"]
-	var rising := id in ["fire","venom"]
-	for i in 19:
-		var speed := 0.06+0.014*(i%5)
-		var u := fposmod(time*speed+0.618*i,1.0)
-		var drift := 0.023*sin(time+i*2.3)
-		var v := fposmod(0.381*i+drift+time*0.013,1.0)
-		var uv := Vector2(u,v) if wind else Vector2(v,1-u if rising else u)
-		var alpha := 0.46*sin(PI*u)*sin(PI*v)
-		var p := band.position+band.size*uv
-		Magic.paint(h,MOTIF[h.sim.memory.known[i%h.sim.memory.known.size()]],p,9.0+(i%4)*2,alpha,drift*19,i%2==0)
+	if count(h)>0: Ground.field(h)
 
-static func carrier(h,e: Dictionary,p: Vector2,unit: float) -> void:
-	var id: String = "gold" if e.has("loot") else e.adaptation
-	var size := clampf(0.27*unit,11,19)
-	var center := p+Vector2(-0.32,-0.15)*unit
-	var alpha := 1.0
-	h.draw_circle(center,size*0.58,Color("24170f",alpha*0.90))
-	h.draw_arc(center,size*0.56,0,TAU,16,Color("dfb781",alpha),1.1,true)
-	Magic.paint(h,MOTIF[id],center,size,alpha)
+static func currents(h) -> void:
+	if count(h)>0: Ground.currents(h)
 
 const SLOT := 34.0
 const DURATION := 3.2

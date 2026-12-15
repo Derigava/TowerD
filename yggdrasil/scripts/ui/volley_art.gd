@@ -83,6 +83,8 @@ static func draw(c,v,reduced: bool) -> void:
 		if f.has("carrier_end"):
 			q = c._w2s(f.carrier_end.p)
 		match k:
+			"burrow":
+				preload("res://scripts/ui/epoch_ground.gd").burrow(c,f,progress,reduced)
 			"ray":
 				Optics.stream(c,p,q,f.get("power",5),alpha)
 			"breach":

@@ -149,6 +149,7 @@ static func draw_zones(h) -> void:
 	if h.sim.has_method("route_cells"):
 		h._fires.prepare(h.sim.road_strokes)
 		h._vines.prepare(h.sim.road_strokes,0.0 if h._reduced_effects else h._painted_fx.clock)
+		h.WeatherArt.field(h)
 	var fx = h.sim.get("_fx")
 	if fx == null:
 		return

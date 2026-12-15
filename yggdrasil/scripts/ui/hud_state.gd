@@ -39,6 +39,7 @@ var _mobile := OS.has_feature("mobile")
 var _pointer := Vector2.ZERO         ## last pointer position (board space)
 var _notice := ""
 const WeatherArt := preload("res://scripts/ui/weather_art.gd")
+var _sky := preload("res://scripts/ui/epoch_sky.gd").new()
 var _epoch_t := 0.0
 var _epoch_slots := 0
 var _notice_t := 0.0

@@ -5,6 +5,7 @@ const Placement = preload("res://scripts/m2/placement.gd")
 const LaserArt := preload("res://scripts/ui/laser_art.gd")
 const PaintedFx := preload("res://scripts/ui/painted_fx.gd")
 const ActorArt := preload("res://scripts/ui/actor_art.gd")
+const Epoch := preload("res://scripts/ui/epoch_creatures.gd")
 const Bestiary := preload("res://scripts/ui/bestiary.gd")
 const Combos = preload("res://scripts/m2/combos.gd")
 const Magic := preload("res://scripts/ui/invocation.gd")
@@ -252,11 +253,14 @@ static func draw_enemies(h) -> void:
 			ActorArt.ellipse_points(sh["center"] as Vector2, float(sh["rx"]), float(sh["ry"]), 22),
 			sh["color"] as Color)
 		var tint := Color("ffd499") if e.get("shell",0)>0 else Color.WHITE
+		tint *= Epoch.tint(e)
 		var hit = float(h._hit_clock.get(int(e.id),1.0))
 		if hit<0.12 and not h._reduced_effects:
 			tint = tint.lerp(Color(1.48,1.28,1.12),1.0-hit/0.12)
 		var key: String = e.get("warden",kind)
-		if not Bestiary.draw(h,key,ActorArt.enemy_body_rect(form,p,unit),dir,clock,tint,e,hit,-1.0,h._reduced_effects):
+		var body := ActorArt.enemy_body_rect(form,p,unit)
+		if e.has("echo_in"): Epoch.echo(h,e,body,key,dir,clock)
+		if not Bestiary.draw(h,key,body,dir,clock,tint,e,hit,-1.0,h._reduced_effects):
 			# Legacy sprites are the fallback for an unillustrated creature.
 			var frame = h._sprites.enemy_walk_frame(form,clock,dir)
 			if frame.has("texture"):
@@ -271,8 +275,7 @@ static func draw_enemies(h) -> void:
 			h._draw_chaos_marker(p,r*0.42,kind,h.C_BG)
 		# The silhouette identifies the primary type. Only a secondary
 		# function needs a badge, offset to leave the gait unobstructed.
-		if e.has("adaptation"):
-			preload("res://scripts/ui/weather_art.gd").carrier(h,e,p,unit)
+		Epoch.surface(h,e,body,dir)
 		var fn2 := String(e.get("fn2",""))
 		if not fn2.is_empty():
 			var mark: Vector2 = p+Vector2(r*0.9,-r*0.9)

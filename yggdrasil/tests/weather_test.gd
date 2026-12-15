@@ -147,6 +147,8 @@ func behaviour() -> void:
 	exit.root = 1
 	w.contact(s,a,z,s.memory.known)
 	check(a.progress==7,"burrow")
+	var trace: Dictionary = s.volley.flashes.back()
+	check(trace.kind=="burrow" and trace.arm==0 and trace.entry==3 and trace.exit==7,"tunnel trace follows route")
 	a.progress = 3
 	s.memory.known.append("venom")
 	a.poison = 2
@@ -281,6 +283,32 @@ func screen() -> void:
 	check(hud._epoch_t==0 and hud._epoch_slots==1,"persistent sign")
 	hud._handle_tap(Art.slot(hud,0).get_center())
 	check("стекло" in hud._notice,"tap sign")
+	await seasons(s,hud)
 	if DisplayServer.get_name()!="headless": await create_timer(1.6).timeout
 	game.queue_free()
 	await process_frame
+
+func seasons(s,h) -> void:
+	var tones := {}
+	for id in Memory.EVENTS:
+		s.new_game("fork","endless")
+		s.memory.pending = id
+		h.bind(s)
+		s.start_wave()
+		h._epoch_t = 0.0
+		for frame in 48: s.step(1.0/60)
+		h.refresh()
+		check(h._sky.prepare(h) and h._sky.active==id,"sky "+id)
+		check(h._sky.layer.show_behind_parent and h._sky.layer.mouse_filter==Control.MOUSE_FILTER_IGNORE,"art never catches touches")
+		tones[h._sky.road_light] = true
+		for reduced in [false,true]:
+			h._reduced_effects = reduced
+			h.queue_redraw()
+			await process_frame
+			await process_frame
+		check(h._sky.grade.get_shader_parameter("clock")==0.0,"static weather "+id)
+		h._reduced_effects = false
+	check(tones.size()==8,"distinct reflected light")
+	s.new_game("origin","campaign")
+	h.bind(s)
+	check(not h._sky.prepare(h) and not h._sky.layer.visible and h._sky.road_light==Color.WHITE,"restore neutral palette")

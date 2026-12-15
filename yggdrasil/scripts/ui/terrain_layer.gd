@@ -2,7 +2,7 @@ extends RefCounted
 
 static func board_backdrop(h) -> void:
 	var band = h._board_viewport()
-	if h.GroveUI.field(h, h._board_backdrop_rect(), Color(0.94, 0.99, 0.96)):
+	if h._sky.layer.visible or h.GroveUI.field(h, h._board_backdrop_rect(), Color(0.94, 0.99, 0.96)):
 		for i in 12:
 			var shade := Color(0.02,0.08,0.05,0.28*pow(1.0-i/12.0,2))
 			h.draw_rect(Rect2(band.position+Vector2.DOWN*i*2,Vector2(band.size.x,2)),shade)
@@ -109,7 +109,7 @@ static func draw_road_tile(h, t: Dictionary) -> void:
 		var r = Rect2(Vector2(c) * h._cell + h._origin, Vector2(h._cell, h._cell))
 		h.draw_rect(r, Color(h.C_DEEP.r, h.C_DEEP.g, h.C_DEEP.b, 0.5), true)
 		return
-	h.draw_texture_rect(rd["texture"], rd["rect"], false)
+	h.draw_texture_rect(rd["texture"], rd["rect"], false,h._sky.road_light)
 	if kind == "t_junction":
 		draw_road_stub(h, h._cell_center(c), t["stub"] as Vector2i, t["axis"] as Vector2i)
 
@@ -140,7 +140,7 @@ static func draw_road_stub(h, ctr: Vector2, dir: Vector2i, axis: Vector2i) -> vo
 	else:
 		src = Rect2(0, 0, s.x * edge, s.y)
 		dst = Rect2(rect.position, Vector2(rect.size.x * edge, rect.size.y))
-	h.draw_texture_rect_region(tex, dst, src)
+	h.draw_texture_rect_region(tex, dst, src,h._sky.road_light)
 
 static func draw_motes(h, source: Vector2, tint: Color, rising: bool) -> void:
 	if h._reduced_effects:

@@ -151,7 +151,8 @@ func contact(s,e: Dictionary,z: Dictionary,known: Array) -> void:
 		if int(z.visits)%3!=0: return
 		e.adaptation = "roots"
 		s.Talents.hold(e,"emerge",0.45)
-		s.volley.flash("pod",s._e_pos(e),road.point(s,exit),0.45)
+		s.volley.flash("burrow",s._e_pos(e),road.point(s,exit),0.45)
+		s.volley.flashes.back().merge({"arm":z.arm,"entry":e.progress,"exit":exit.step})
 		e.progress = float(exit.step)
 
 # Sort once per weather pulse. A packed queue shortens the leader's freeze.

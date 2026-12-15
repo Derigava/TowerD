@@ -6,7 +6,7 @@ static func forecast(h, flying: bool) -> String:
 		return h._forecast_detail
 	var n: int = h.sim.next_wave()
 	var adaptive: bool = h.sim.has_method("adaptive") and h.sim.adaptive()
-	var key = [n,h.sim.map_id,h.sim.phase,h.sim.mode,flying,h.journal.enemies.keys(),h._W,h.sim.memory if adaptive else null,h.sim.memory.pending if adaptive else "",h.sim.memory.active if adaptive else ""]
+	var key = [n,h.sim.map_id,h.sim.phase,h.sim.mode,flying,h.journal.enemies.keys(),h._W,h.sim.memory if adaptive else null,h.sim.memory.pending if adaptive else "",h.sim.memory.revision if adaptive else 0]
 	if key==h._forecast_key:
 		return h._forecast_line
 	h._forecast_key = key
@@ -47,23 +47,24 @@ static func forecast(h, flying: bool) -> String:
 		var memory = h.sim.memory
 		var decision: Dictionary = memory.forecast(n,h.sim._build_spawn_plan(cfg))
 		var hunt: Dictionary = decision.hunt
-		var slots: Array = decision.mutations.keys()
 		if not hunt.is_empty():
 			h._forecast_line = hunt.name+" · "+h._forecast_line
 			h._forecast_detail = hunt.name+" · "+h.Wardens.describe(hunt.profile)+"\n"+h._forecast_detail
-			if not slots.is_empty():
-				h._forecast_detail += "\nСвита · "+memory.EVENTS[hunt.escort].effect
-		elif not decision.weather.is_empty():
-			var rule: Dictionary = memory.EVENTS[memory.pending]
-			var order := str(slots.front()+1)
-			if slots.size()>1: order += " и "+str(slots.back()+1)
-			h._forecast_line = memory.title()+" · "+h._forecast_line
-			h._forecast_detail = memory.detail()+"\n"+rule.name+" · позиции "+order+"\n"+rule.hint+"\n"+h._forecast_detail
-		if not memory.active.is_empty():
-			var active: Dictionary = memory.EVENTS[memory.active]
-			h._forecast_line = active.title+" · Далее  ·  "+h._forecast_line
-			h._forecast_detail = "Сейчас · "+active.title+"\n"+active.effect+"\n"+active.hint+"\n"+h._forecast_detail
-	if flying and (not adaptive or h.sim.memory.active.is_empty()):
+		var omen: String = memory.omen(n)
+		if omen!="":
+			h._forecast_line = omen+" · "+h._forecast_line
+			if decision.weather!="":
+				h._forecast_detail = memory.detail()+"\n"+h._forecast_detail
+			else:
+				h._forecast_detail += "\nПредвестие · "+omen+" · с волны %d" % memory.next_allowed
+				h._forecast_detail += "\n"+memory.EVENTS[memory.leading().id].effect
+		if not memory.known.is_empty():
+			var names := PackedStringArray()
+			for id in memory.known: names.append(memory.EVENTS[id].title)
+			for j in range(0,names.size(),3):
+				h._forecast_detail += ("\nДо конца игры · " if j==0 else "\n")+", ".join(names.slice(j,j+3))
+			if omen=="": h._forecast_detail += "\n"+memory.EVENTS[memory.active].effect
+	if flying:
 		h._forecast_line = "Далее  ·  "+h._forecast_line
 	return h._forecast_line
 
@@ -91,6 +92,7 @@ static func update_topbar(h) -> void:
 	elif phase == "active" and flying:
 		phase_ru = "На пути: %d" % h.sim.enemies.size()
 	h._lbl_wave.text = "ВОЛНА %d%s\n%s" % [maxi(1, shown), goal, phase_ru]
+	if h._epoch_slots!=h.WeatherArt.count(h): h._place_wave_strip(h._W)
 	var preview = forecast(h, flying)
 	if flying and h.sim.has_method("adaptive") and h.sim.adaptive():
 		var risk: int = h.sim.fusion_risk()

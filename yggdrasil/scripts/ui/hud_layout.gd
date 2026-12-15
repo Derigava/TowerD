@@ -164,7 +164,10 @@ static func _place_wave_strip(hud, W: float) -> void:
 		extra += 86.0
 	if hud._btn_mirror_axis != null and hud._btn_mirror_axis.visible:
 		extra += 86.0
-	hud._lbl_wave_preview.position = Vector2(hud.PAD + 30.0, hud.TOPBAR_H)
+	hud._epoch_slots = hud.WeatherArt.count(hud)
+	var marks: float = hud._epoch_slots*hud.WeatherArt.SLOT
+	extra += marks
+	hud._lbl_wave_preview.position = Vector2(hud.PAD + 30.0 + marks, hud.TOPBAR_H)
 	hud._lbl_wave_preview.size = Vector2(maxf(10.0, W - 2.0 * hud.PAD - 266.0 - extra), hud.WAVE_STRIP_H)
 	hud._btn_auto.position = Vector2(W - hud.PAD - 110, hud.TOPBAR_H + 2)
 	hud._btn_roots.position = hud._btn_auto.position - Vector2(118, 0)

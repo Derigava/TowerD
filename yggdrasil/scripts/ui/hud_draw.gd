@@ -40,7 +40,8 @@ static func _draw_bars(hud, W: float, H: float) -> void:
 	# wave preview strip (M4 §11.1: a readable line, not a hover tooltip). It is
 	# opaque and drawn after the board, so a zoomed/panned board is clipped here.
 	var sy = hud.TOPBAR_H
-	var pip = Vector2(hud.PAD+12,sy+hud.WAVE_STRIP_H*0.5)
+	hud.WeatherArt.strip(hud)
+	var pip = Vector2(hud._lbl_wave_preview.position.x-18,sy+hud.WAVE_STRIP_H*0.5)
 	if not hud._warden.is_empty() and hud._lbl_wave_preview.visible:
 		var emblem = "warning" if hud._warden.windup<hud.Wardens.WARNING else "crown"
 		hud.draw_texture_rect_region(hud._statuses.Sheet,Rect2(pip-Vector2.ONE*11,Vector2.ONE*22),hud._statuses.source(emblem))

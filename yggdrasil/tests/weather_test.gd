@@ -20,177 +20,229 @@ func run() -> void:
 	field_cycle()
 	planning()
 	behaviour()
+	boundaries()
 	await screen()
 	print("Weather: %d checks, %d failures" % [checks,errors])
 	quit(int(errors>0))
 
 func observations() -> void:
 	var s := Sim.new()
-	for i in 6:
-		s.memory.record({"burn":1.0})
-	check(s.memory.stats.fire==0,"burn alone is not a kill")
+	var counts := Observations.counters()
+	for id in counts: counts[id] = 6
+	for id in ["charge","venom","fire","frost","loop"]:
+		check(Observations.collect(s,counts).has(id),"combat trigger "+id)
+	s.material = 50000
+	for x in [2,5,8,11]: check(s.build(Vector2i(x,2),"roots"),"plant")
+	check(Observations.collect(s,counts).has("roots"),"road union")
+	s.reset()
+	s.material = 1000
+	var c := Vector2i(5,2)
+	s.build(c,"collector")
+	for i in 8: s.upgrade_stat(c,"damage")
+	check(Observations.collect(s,counts).has("gold"),"economy")
+	s.reset()
+	s.wave = 10
 	for i in 6:
 		s._spawn_enemy({"wave":4,"plan":["normal"]},0,s.wave_cfg(4))
 		s.enemies.back().burn = 0.01
 		s.enemies.back().hp = 0.01
 	s._fx._tick_status(s,0.02)
 	s._update_enemies(0.02)
-	check(s.memory.stats.fire==6,"final tick from fire")
-	s.wave = 5
-	s.memory.resolve(s)
-	check(s.memory.pending=="fire" and "6 из 12" in s.memory.detail(),"inclusive threshold")
-	s.reset()
-	var counts := Observations.counters()
-	for id in counts: counts[id] = 6
-	for id in ["charge","curse","venom","fire","frost","chorus","loop","mines","overlap"]:
-		check(Observations.collect(s,counts).has(id),"combat trigger "+id)
-	s.material = 50000
-	for x in [2,5,8,11]:
-		check(s.build(Vector2i(x,2),"roots"),"plant")
-	var causes := Observations.collect(s,Observations.counters())
-	check(causes.has("roots"),"road union")
-	var c := Vector2i(5,2)
-	for x in [4,5,6]:
-		var mod := Vector2i(x,1)
-		check(s.build(mod,"expander") and s.attach(mod,c),"link %d" % x)
-	for i in 10: check(s.upgrade_stat(c,"range"),"invest")
-	causes = Observations.collect(s,Observations.counters())
-	for id in ["focus","links","reach"]: check(causes.has(id),"board trigger "+id)
-	s.reset()
-	s.material = 1000
-	s.build(c,"collector")
-	for i in 8: s.upgrade_stat(c,"damage")
-	check(Observations.collect(s,s.memory.stats).has("gold"),"economy")
+	check(s.memory.sample(4).fire==6,"final fire tick")
+	s.memory.resolve(s,4)
+	check(s.memory.pending=="","one event insufficient")
+	for w in range(5,12): s.memory.resolve(s,w)
+	check(s.memory.leading().count==0,"evidence expires")
 
 func field_cycle() -> void:
 	var s := Sim.new()
-	var road := [Vector2i(0,3),Vector2i(1,3),Vector2i(2,3),Vector2i(3,3)]
-	check(s.new_game_path(road) and s.route_cells().size()==4,"custom road retained")
-	check(s.build(Vector2i(1,2),"roots"),"short road build")
-	check(Observations.collect(s,s.memory.stats).has("roots"),"coverage uses active road")
-	s.reset()
-	check(s.path.size()==15,"custom path does not survive reset")
-	s.wave = 4
 	s.material = 9999
 	for i in 4: check(s.build(Vector2i(3+i,2),"laser"),"laser line")
-	check(s.start_wave(),"field start")
-	var entry: Dictionary = s.active_waves[0]
-	entry.spawned = entry.total
-	s._check_wave_end()
+	for w in range(1,10):
+		check(s.start_wave(),"field start")
+		var entry: Dictionary = s.active_waves[0]
+		entry.spawned = entry.total
+		s._check_wave_end()
+		if w<9: check(s.memory.pending=="","too early")
 	check(s.memory.pending=="beam","completion schedules next wave")
-	var plan := s._build_spawn_plan(s.wave_config(5))
+	var plan := s._build_spawn_plan(s.wave_config(10))
 	check(s.start_wave() and s.active_waves[0].plan==plan,"base plan unchanged")
 	check(s.memory.active=="beam" and not s.memory.notice.is_empty(),"launch notice")
 	s.step(0.01)
 	check(s.start_wave(),"overlap")
 	check(s.memory.active=="beam" and s.memory.notice.is_empty(),"no duplicate notice")
+	for entry in s.active_waves: entry.spawned = entry.total
 	s.enemies.clear()
-	s.active_waves[0].spawned = s.active_waves[0].total
 	s._check_wave_end()
-	check(s.memory.active.is_empty() and s.active_waves.size()==1,"weather ends with owning wave")
+	for c in s.towers.keys(): check(s.sell(c),"sell catalyst")
+	check(s.memory.active=="beam" and s.memory.next_allowed==22,"irreversible")
+	var restored := Sim.new()
+	check(restored.restore(JSON.parse_string(JSON.stringify(s.checkpoint()))),"restore")
+	check(restored.memory.active=="beam" and restored.memory.world.road.sites.size()==3,"land survives")
+	check(restored.memory.history.size()==7,"save history")
+	for w in range(12,22):
+		s.wave = w+1
+		for i in 6: s.memory.record({"wave":w,"fire_kill":true})
+		s.memory.resolve(s,w)
+		if w<21: check(s.memory.pending=="","interval")
+	check(s.memory.pending=="fire" and "Зеркальная" in s.memory.detail(),"inherited law")
+	s.new_game("origin","campaign")
+	check(not s.adaptive() and s.memory.known.is_empty(),"no campaign inheritance")
 
 func planning() -> void:
 	var s := Sim.new()
+	var m = s.memory
 	for id in Memory.EVENTS:
-		var mem := Memory.new()
-		var entry := {"wave":6,"plan":["normal","normal","normal","normal","healer","merge"]}
-		var before: Array = entry.plan.duplicate()
-		mem.pending = id
-		var forecast := mem.forecast(6,entry.plan)
-		check(mem.known.is_empty() and mem.pending==id,"forecast is pure "+id)
-		mem.prepare(entry)
-		check(entry.mutations==forecast.mutations,"forecast matches spawn "+id)
-		check(entry.plan==before and entry.mutations.keys()==[1,3],"fixed slots "+id)
-		check(mem.known==[id] and mem.active==id and mem.next_allowed==9,"learn "+id)
-		check(Art.MOTIF.has(id) and not mem.notice.is_empty(),"visual cue "+id)
-		mem.finished([entry])
-		check(mem.active==id,"overlap "+id)
-		mem.finished([])
-		check(mem.active.is_empty(),"clear "+id)
-		mem.known.append("beam" if id!="beam" else "fire")
-		check(mem.hunt(10).profile==Memory.EVENTS[id].profile,"inherit "+id)
-	s.wave = 5
-	s.memory.stats.chorus = 4
-	s.memory.stats.loop = 4
-	s.memory.resolve(s)
-	var saved := JSON.stringify(s.checkpoint())
-	var restored := Sim.new()
-	check(restored.restore(JSON.parse_string(saved)) and restored.memory.detail()==s.memory.detail(),"save exact forecast")
-	check(s.memory.pending=="loop","catalog tie order")
-	var empty := {"wave":5,"plan":["normal","healer"]}
-	s.memory.prepare(empty)
-	check(not empty.has("mutations") and s.memory.pending=="loop","no slot defers")
-	s.memory.prepare({"wave":5,"plan":["normal","normal"]})
-	s.wave = 7
-	s.memory.stats.loop = 4
-	s.memory.resolve(s)
-	check(s.memory.pending=="","rest")
-	s.wave = 8
-	s.memory.stats.loop = 4
-	s.memory.stats.chorus = 3
-	s.memory.resolve(s)
-	check(s.memory.pending=="chorus","new before repeat")
-	s.new_game("origin","campaign")
-	check(s.memory.known.is_empty() and not s.checkpoint().has("chaos_memory"),"no cross-run bonuses")
-	s.memory.pending = "roots"
-	s.start_wave()
-	check(not s.active_waves.front().has("mutations"),"campaign stays authored")
+		m.pending = id
+		var entry := {"plan":["merge","split"],"wave":10}
+		var previous: Array = entry.plan.duplicate()
+		check(m.forecast(10,entry.plan).weather==id and id not in m.known,"pure forecast "+id)
+		m.prepare(s,entry)
+		check(m.active==id and entry.plan==previous and Art.MOTIF.has(id),"no carrier required "+id)
+	check(m.known.size()==8 and Memory.Catalog.PAIRS.size()==8,"catalog")
+	check(s.start_wave(),"integrated run")
+	for i in 900: s.step(1.0/60)
+	check(s.phase!="loss","stacked epochs advance")
+	s.reset()
+	s.memory.restore(s,{"known":["fire"],"pending":"roots"})
+	check(s.memory.known.is_empty() and s.memory.pending=="","legacy carriers not permanent")
+
+func enemy(s,step: float) -> Dictionary:
+	s._spawn_enemy({"wave":3,"plan":["normal"]},0,s.wave_cfg(3))
+	var e: Dictionary = s.enemies.back()
+	e.progress = step
+	return e
 
 func behaviour() -> void:
-	for id in Memory.EVENTS:
-		var s := Sim.new()
-		var entry := {"wave":6,"plan":["normal","normal"],"mutations":{1:id}}
-		for i in 2: s._spawn_enemy(entry,i,s.wave_cfg(6))
-		var e: Dictionary = s.enemies[1]
-		var peer: Dictionary = s.enemies[0]
-		e.progress = 3.0
-		peer.progress = 2.0
-		check(e.hp==peer.hp and e.reward==peer.reward and e.speed_base==peer.speed_base,"base preserved "+id)
-		e.burn = 1.0
-		e.poison = 1.0
-		e.debt = 12
-		e.charge = 1
-		e.slow = 0.5
-		e.in_briar = true
-		e.hp *= 0.45
-		peer.burn = 1.0
-		Memory.react(e,0.02,s.enemies)
-		match id:
-			"fire":
-				check(e.burn==0 and e.rush>0,"extinguish")
-				e.burn = 1.0
-				Memory.react(e,0.1,s.enemies)
-				check(e.burn==1,"one use")
-			"roots": check(peer.progress==3.0,"pull")
-			"charge": check(peer.rush>0,"electric relay")
-			"curse": check(e.debt==0,"shed debt")
-			"focus": check(e.progress==2.0 and peer.progress==3.0,"exchange")
-			"links": check(peer.burn==0,"cleanse")
-			"loop": check(e.portal_used and e.td_count>0,"bypass")
-			"frost":
-				e.slow = 0
-				Memory.react(e,0.02,s.enemies)
-				check(e.rush>0,"release")
-			"venom","reach": check(e.fn2=="split","split")
-			"beam": check(e.fn2=="conductor","share")
-			"gold": check(e.fn2=="parasite","tax")
-			"mines":
-				var hp: float = e.hp
-				for i in 2:
-					s._fx.mines.append({"pos":s._e_pos(e),"cell":Vector2i.ZERO,"ttl":3.0,"damage":1.0})
-					s._fx._tick_mines(s,0.01)
-					check(e.hp==hp-i,"only first mine")
-			"chorus":
-				s.Chaos.tick(s.enemies,4.0,s.enemy_position,s._fresh_id)
-				check(s.enemies.size()==2,"no timer hatch")
-				s.memory.combo(s.enemies)
-				s.Chaos.tick(s.enemies,0.01,s.enemy_position,s._fresh_id)
-				s.memory.combo(s.enemies)
-				s.Chaos.tick(s.enemies,4.0,s.enemy_position,s._fresh_id)
-				check(s.enemies.size()==3,"one hatch")
-			"overlap":
-				s.memory.launched(s.enemies,2)
-				check(e.rush>0,"new wave response")
+	var s := Sim.new()
+	var w = s.memory.world
+	var road = w.road
+	road.bind(s)
+	s.memory.known = ["fire"]
+	var a := enemy(s,3)
+	a.burn = 1
+	for i in 3: w.death(s,a)
+	check(s.enemies.size()==2 and s.enemies.back().born,"ash forms body")
+	w.death(s,s.enemies.back())
+	check(not road.under(a).has("ash"),"no recursion")
+	w.death(s,a)
+	a.frost = 1
+	w.contact(s,a,road.under(a),s.memory.known)
+	check(road.under(a).has("glass"),"cold produces glass")
+	s.memory.known.append("beam")
+	var b := enemy(s,7)
+	var hp: float = b.hp
+	var c := Vector2i(3,2)
+	check(s.build(c,"laser"),"laser")
+	s.Roles.laser(s,c,a,0.05,10,0)
+	check(b.hp<hp and not road.under(a).has("glass"),"glass reflects then breaks")
+	a.burn = 0
+	a.frost = 0
+	s.memory.known.append("roots")
+	var z: Dictionary = road.under(a,true)
+	z.root = 1
+	z.visits = 2
+	a.erase("last_site")
+	var exit: Dictionary = road.at(0,7,true)
+	exit.root = 1
+	w.contact(s,a,z,s.memory.known)
+	check(a.progress==7,"burrow")
+	a.progress = 3
+	s.memory.known.append("venom")
+	a.poison = 2
+	w.death(s,a)
+	check(exit.has("gas"),"mycelium")
+	a.burn = 1
+	hp = a.hp
+	w.contact(s,a,z,s.memory.known)
+	check(a.hp<hp and not z.has("gas"),"gas explosion")
+	road.at(0,4,true).root = 1
+	road.tick(0.5,s.memory.known)
+	check(road.at(0,4).has("flame"),"spreading fire")
+	s.memory.known.append("frost")
+	w.death(s,a)
+	check(z.has("glass"),"glass winter")
+	s.memory.known.append("loop")
+	w.echo(a,5)
+	w.tick(s,1.7)
+	var echo: Dictionary = s.enemies.back()
+	check(echo.adaptation=="loop" and echo.frozen>0,"frozen echo")
+	b.progress = 4.8
+	w.queue_ice(s,[echo,b])
+	check(b.has("barrier"),"jam")
+	echo.frozen = 0
+	w.queue_ice(s,[echo,b])
+	check(b.rush>0,"thaw")
+	s.memory.known.append_array(["charge","gold"])
+	var flux = w.currents
+	check(s.build(Vector2i(5,2),"laser"),"second laser")
+	a.progress = 3
+	b.progress = 6
+	b.loot = 5
+	var cash: int = s.material
+	flux.conduct(s,a)
+	check(flux.relays.has(c),"overload")
+	flux.tick(s,road,0.8)
+	check(flux.relays.is_empty() and s.material==cash+5,"aurora dislodges loot")
+	s.start_wave()
+	b.thief = true
+	flux.income(s,0,5,6)
+	check(s.material==cash+9 and flux.coins.size()==1,"physical transfer")
+	flux.tick(s,road,0.2)
+	check(b.get("loot",0)==2 and flux.coins.is_empty(),"interception")
+	w.death(s,b)
+	check(s.material==cash+11,"loot recovered")
+	flux.income(s,0,0,6)
+	flux.clear(s)
+	check(s.material==cash+17,"settlement")
+
+func boundaries() -> void:
+	var s := Sim.new()
+	s.new_game("fork","endless")
+	var m = s.memory
+	m.pending = "roots"
+	check(s.start_wave(),"fork begins")
+	var w = m.world
+	check(w.road.routes.size()==2,"branches")
+	var a := enemy(s,1)
+	var arm: int = a.arm
+	var other := 1-arm
+	var z: Dictionary = w.road.under(a,true)
+	z.root = 1
+	z.visits = 2
+	w.road.at(arm,4,true).root = 1
+	w.road.at(other,6,true).root = 1
+	w.contact(s,a,z,m.known)
+	check(a.progress<=5 and a.arm==arm,"tunnel remains on branch")
+	a.progress = 1
+	a.erase("last_site")
+	z.visits = 2
+	w.contact(s,a,z,m.known)
+	check(a.progress==1,"one tunnel per enemy")
+	w.child(s,a,"fire",1)
+	var born: Dictionary = s.enemies.back()
+	check(born.arm==a.arm and born.route_id!=a.route_id and s.route_of(born)==s.route_of(a),"child route")
+	w.road.ignite(z)
+	z.seed = 1
+	w.road.tick(12,m.known)
+	check(z.has("root"),"regrow after wildfire")
+	m.known.append("gold")
+	a.loot = 3
+	a.progress = s.route_of(a).size()-1
+	s._update_enemies(0.1)
+	check(w.currents.raids==1,"stolen loot buys reinforcement")
+	s._spawn_enemy({"wave":4,"plan":["normal","normal"]},1,s.wave_cfg(4))
+	check(w.currents.raids==0 and s.enemies[-2].get("adaptation","")=="gold","reinforcement arrives")
+	s.reset()
+	for k in 5:
+		check(s.start_wave(),"overlap begins")
+		s.step(0.01)
+	s.wave = 10
+	for i in 6: s.memory.record({"wave":1,"fire_kill":true})
+	s.enemies.clear()
+	for entry in s.active_waves: entry.spawned = entry.total
+	s._check_wave_end()
+	check(s.memory.leading().count==1 and s.memory.pending=="","one wave cannot vote five times")
 
 func screen() -> void:
 	var game = load("res://scenes/game.tscn").instantiate()
@@ -200,13 +252,13 @@ func screen() -> void:
 	game.set_process(false)
 	var s: Sim = game.sim
 	s.new_game("origin","endless")
-	s.wave = 5
+	s.wave = 10
 	s.memory.pending = "fire"
 	s.memory.cause = "Огонь добил 6 из 8"
 	var hud = game.hud
 	hud.bind(s)
 	hud.refresh()
-	check("Рождённые" in hud._forecast(false) and "позиции" in hud._forecast_detail,"telegraph")
+	check("Пепельный" in hud._forecast(false) and "стекло" in hud._forecast_detail,"telegraph")
 	var audio = root.get_node("AudioEngine")
 	check(audio.has_sound("weather"),"audio import")
 	s.start_wave()
@@ -214,14 +266,21 @@ func screen() -> void:
 		check(audio.get_playing_count("weather")==1,"one sound")
 	else:
 		check(audio._cooldowns.weather>=0,"requested weather cue")
-	check("6 из 8" in hud._notice,"announcement")
+	check(hud._epoch_t>0 and s.memory.notice=="Пепельный век" and not hud._notice_panel.visible,"title only")
+	check("Пепельный" not in hud._forecast(true),"no repeated title")
+	hud._epoch_t = 2.0
 	for i in 150: s.step(1.0/60)
+	s.enemies.front().adaptation = "fire"
 	var mutants: Array = s.enemies.filter(func(e):return e.has("adaptation"))
 	check(not mutants.is_empty() and "Углеглот" in hud._enemy_text(mutants.front()),"inspection")
 	hud.refresh()
 	for i in 6: await process_frame
 	if DisplayServer.get_name()!="headless":
 		root.get_texture().get_image().save_png("user://weather.png")
+	hud._process(2.1)
+	check(hud._epoch_t==0 and hud._epoch_slots==1,"persistent sign")
+	hud._handle_tap(Art.slot(hud,0).get_center())
+	check("стекло" in hud._notice,"tap sign")
 	if DisplayServer.get_name()!="headless": await create_timer(1.6).timeout
 	game.queue_free()
 	await process_frame

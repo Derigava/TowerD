@@ -64,7 +64,7 @@ const HASTE_STEP := 0.25
 const HASTE_MAX := 0.5
 const HASTE_RADIUS := 2.0
 
-const Mutations := preload("res://scripts/weather/mutations.gd")
+
 const Great := preload("res://scripts/m2/great_combos.gd")
 const TRANSMUTE_INTERVAL := 3.0
 const TRANSMUTE_AMOUNT := 1

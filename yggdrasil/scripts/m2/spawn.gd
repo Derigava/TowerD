@@ -54,14 +54,13 @@ static func spawn_enemy(s, entry: Dictionary, index: int, cfg: Dictionary) -> vo
 	if entry.has("hunt") and index==1:
 		s.Wardens.mark(e,entry.hunt.profile)
 		e.warden = entry.hunt.name
-	elif entry.has("mutations") and entry.mutations.has(index):
-		s.Memory.imprint(e,entry.mutations[index])
 	apply_fork(s, e, int(entry["wave"]), index)
 	s.Chaos.configure(e)
 	if index==0 and s.adaptive() and kind=="normal":
 		e.vanguard = true
 		if s.active_waves.size()>1 and s.Confluence.join(s,e):
 			return
+	if s.adaptive(): s.memory.world.spawn(s,e,index)
 	s.enemies.append(e)
 	s.encountered.emit(e)
 

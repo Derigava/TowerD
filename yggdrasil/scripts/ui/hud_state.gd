@@ -38,6 +38,9 @@ var _hover := Vector2i(-1, -1)
 var _mobile := OS.has_feature("mobile")
 var _pointer := Vector2.ZERO         ## last pointer position (board space)
 var _notice := ""
+const WeatherArt := preload("res://scripts/ui/weather_art.gd")
+var _epoch_t := 0.0
+var _epoch_slots := 0
 var _notice_t := 0.0
 
 # --- 1.0.1 drag & drop palette -> board -------------------------------------

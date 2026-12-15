@@ -129,6 +129,8 @@ static func on_hit(effects, s, cell: Vector2i, e: Dictionary, amount: float) -> 
 	if not s.towers.has(cell):
 		return
 	var id: String = String(s.towers[cell]["id"])
+	if id in ["turret","laser","rocket","tentacles","electric"] and s.has_method("adaptive") and "fire" in s.memory.known:
+		s.memory.world.shatter(s,e)
 	# Consume statuses already on the target on ANY hit (direct hit). Consumption
 	# is bounded by the status pool, which additions below keep capped/throttled.
 	if float(e.get("frost", 0.0)) > 0.0:

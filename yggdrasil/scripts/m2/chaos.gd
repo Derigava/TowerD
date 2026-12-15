@@ -343,6 +343,9 @@ static func _absorb(a: Dictionary, b: Dictionary) -> void:
 	_merge_effects(a, b)
 
 static func _merge_effects(a: Dictionary, b: Dictionary) -> void:
+	if b.has("loot"):
+		a.loot = int(a.get("loot",0))+b.loot
+		a.adaptation = "gold"
 	for key in MERGE_STATUS:
 		if b.get(key, 0.0) > a.get(key, 0.0):
 			a[key] = b[key]

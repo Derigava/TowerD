@@ -15,6 +15,7 @@ static func update_towers(s, dt: float) -> void:
 		s._cd[cell] = maxf(0.0, float(s._cd.get(cell,0.0)) - dt)
 	for cell in cells:
 		var t: Dictionary = s.towers[cell]
+		if s.memory.world.currents.relays.has(cell): continue
 		Talents.tick(s,cell,t,dt)
 		var id: String = t.id
 		if id=="laser" and s.lasers.feeds.has(cell):

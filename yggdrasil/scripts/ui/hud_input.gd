@@ -167,6 +167,7 @@ static func _handle_tap(hud, p: Vector2) -> void:
 	if hud._supply_mode != "":
 		hud._handle_supply_tap(p)
 		return
+	if hud.WeatherArt.inspect_epoch(hud,p): return
 	if hud._lbl_wave_preview.visible and hud._lbl_wave_preview.get_rect().has_point(p):
 		hud.set_notice(hud._forecast_detail)
 		return

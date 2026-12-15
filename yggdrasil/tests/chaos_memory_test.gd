@@ -40,9 +40,10 @@ func _initialize():
 	s.step(1.0/60)
 	check(s.enemies.size()==6,"campaign stays authored")
 	s.reset()
-	s.wave=5
-	for i in 6: s.memory.record({"fire_kill":true})
-	s.memory.resolve(s)
+	s.wave=10
+	for w in range(5,10):
+		for i in 6: s.memory.record({"fire_kill":true,"wave":w})
+		s.memory.resolve(s,w)
 	check(s.memory.pending=="fire","burn signal")
 	var saved:=JSON.stringify(s.checkpoint())
 	s.reset()
@@ -52,10 +53,10 @@ func _initialize():
 	var restored:=Sim.new()
 	check(restored.restore(s.checkpoint()) and restored.memory.known.is_empty() and restored.memory.pending=="fire","rollback before event")
 	s.reset()
-	s.wave=8
+	s.wave=10
 	s.material=9999
 	for i in 4: s.build(Vector2i(3+i,2),"laser")
-	s.memory.resolve(s)
+	for w in range(5,10): s.memory.resolve(s,w)
 	check(s.memory.pending=="beam","chain trigger")
 	s.reset()
 	s.wave=10
@@ -63,18 +64,8 @@ func _initialize():
 	check(s.start_wave(),"hunt")
 	for i in 120: s.step(1.0/60)
 	check(s.enemies.any(func(e):return e.get("warden","")=="Стеклорез пепла"),"named predator")
-	check(s.enemies.any(func(e):return e.get("adaptation","")=="fire"),"inherited escort")
 	s.reset()
 	check(s.memory.known.is_empty() and s.memory.pending=="","no meta")
-	for id in Sim.Memory.EVENTS:
-		var entry:={"wave":8,"plan":["normal","normal","normal","merge"]}
-		s.memory.pending=id
-		s.memory.prepare(entry)
-		check(entry.mutations.size()==2 and not entry.mutations.has(3),"preserve specials "+id)
-		var enemy:={"id":1,"hp":1,"burn":1,"poison":1,"frozen":1}
-		Sim.Memory.imprint(enemy,id)
-		Sim.Memory.react(enemy,0.1)
-		check(enemy.adaptation==id,"adaptation "+id)
 	var fx:=Sim.Effects.new()
 	for i in 10:
 		for j in 80: check(fx._claim(Vector2i(i,0),{"id":j},false),"first stamp")

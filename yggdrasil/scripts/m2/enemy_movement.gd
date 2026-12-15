@@ -63,8 +63,7 @@ static func update_enemies(s, dt: float) -> void:
 	var dead: Array = []
 	var survivors: Array = []
 	for e in s.enemies:
-		if e.has("adaptation"): s.Memory.react(e,dt,s.enemies)
-		elif e.get("rush",0)>0: e.rush = maxf(0,e.rush-dt)
+		if e.get("rush",0)>0: e.rush = maxf(0,e.rush-dt)
 		if float(e.get("poison", 0.0)) > 0.0:
 			var dose := float(e.get("venom",0))
 			var toxin = s.POISON_DPS+minf(s.Roles.armour(e,0.029),float(e.hp)*0.046)*dose
@@ -113,6 +112,7 @@ static func update_enemies(s, dt: float) -> void:
 			e.erase("tree_release_wait")
 		var move_dt = maxf(0.0, dt - maxf(s.roots_left, frozen))
 		var next: float = float(e["progress"]) + base_speed * (1.0 - float(e["slow"])) * float(e.get("speed_mult", 1.0)) * move_dt
+		if e.has("barrier"): next = minf(next,e.barrier)
 		if s.portal_reentry:
 			next = s.Board.advance_with_portals_reenter(e, next, s._portals)
 		else:
@@ -122,7 +122,9 @@ static func update_enemies(s, dt: float) -> void:
 		# emit one `portal` event (entry -> exit, world units) so the loop is visible
 		# in battle, not only in the build preview.
 		if teleported:
-			if s.adaptive(): s.memory.stats.loop += 1
+			if s.adaptive():
+				s.memory.sample(e.get("wave",0)).loop += 1
+				if "loop" in s.memory.known: s.memory.world.echo(e,e.portal_from)
 			drop_second_tree_hold(s, eid)
 			for gate in s._portals:
 				if gate.entry!=e.portal_from or gate.get("arm",0)!=e.get("arm",0):
@@ -155,6 +157,7 @@ static func update_enemies(s, dt: float) -> void:
 					next = tp
 					break
 		if next >= float(route_len(s, e) - 1):
+			if e.has("loot"): s.memory.world.currents.raids = mini(8,s.memory.world.currents.raids+1)
 			s.integrity -= s.LEAK_DAMAGE * (2 if e.has("warden") else 1)
 			release_route(s, e)
 			drop_second_tree_hold(s, eid)
@@ -191,8 +194,11 @@ static func settle_kill(s, e: Dictionary) -> void:
 		if e.has("warden"):
 			s.integrity = mini(s.integrity_cap(), s.integrity + 2)
 	var base: int = s.Chaos.settle_death(e, s.enemies, s._fresh_id, s._register_child_route)
-	if not already_paid:
+	if not already_paid and not e.has("born"):
 		var income: float = float(s._map_tuning.get("income", 1.0))
-		s.material += maxi(0, int(round(float(base) * income)))
-		s.material += int(s._fx.bonus_reward(s, e))
+		var reward := maxi(0, int(round(float(base) * income))) + int(s._fx.bonus_reward(s, e))
+		if "gold" in s.memory.known:
+			s.memory.world.currents.income(s,e.get("arm",0),e.progress,reward)
+		else: s.material += reward
+	if s.adaptive() and not s.memory.known.is_empty(): s.memory.world.death(s,e)
 	release_route(s, e)

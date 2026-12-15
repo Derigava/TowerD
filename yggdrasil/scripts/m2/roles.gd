@@ -29,6 +29,8 @@ static func laser(s,c: Vector2i,e: Dictionary,dt: float,dps: float,lock_time: fl
 	var output := dps*(1+strength*1.25)+minf(dps*4.5,armour(e,0.105))*strength
 	s.lasers.power[c] = output
 	var heat := output*dt
+	if "beam" in s.memory.known or "fire" in s.memory.known:
+		heat = s.memory.world.currents.refract(s,s.memory.world.road,c,e,heat)
 	s._damage(e,heat)
 	s._fx.on_hit(s,c,e,heat)
 	if strength<=0:

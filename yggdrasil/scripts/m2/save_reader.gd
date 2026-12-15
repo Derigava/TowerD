@@ -250,7 +250,7 @@ static func restore(s, data: Dictionary) -> bool:
 	s.speed = spd if (spd == 1 or spd == 2) else 1
 	# M6 game mode: validated at the top (a legacy save without the field is endless).
 	s.mode = saved_mode
-	if s.adaptive(): s.memory.restore(data.get("chaos_memory",{}))
+	if s.adaptive(): s.memory.restore(s,data.get("chaos_memory",{}))
 	var stored_best: Variant = data.get("best_wave", 0)
 	if s._is_num(stored_best):
 		s.best_wave = clampi(int(stored_best), 0, s.WAVE_HARD_LIMIT)

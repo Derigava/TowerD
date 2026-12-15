@@ -5,7 +5,12 @@ static func _on_formation(hud, shot: Dictionary) -> void:
 
 static func _on_launch(hud, number: int) -> void:
 	if hud.sim.has_method("adaptive") and hud.sim.adaptive() and hud.sim.memory.notice!="":
-		hud.set_notice(hud.sim.memory.notice)
+		if hud.sim.memory.announcing:
+			hud.set_notice("")
+			hud._epoch_t = hud.WeatherArt.DURATION
+			hud._place_wave_strip(hud._W)
+		else:
+			hud.set_notice(hud.sim.memory.notice)
 		hud._sfx("weather")
 		hud._notice_t = 4.5
 		return

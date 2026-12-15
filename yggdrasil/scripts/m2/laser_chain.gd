@@ -105,6 +105,7 @@ func _emitter(s,path: Array,previous: Vector2i) -> Vector2i:
 	var head := Vector2i(-1,-1)
 	var distance := INF
 	for c in path:
+		if s.memory.world.currents.relays.has(c): continue
 		var p := Geo.point(c)
 		var targets: Array = s._targets_in_range(p,s.tower_range(c),"single",s.target_priority(c))
 		if targets.is_empty():
@@ -175,7 +176,7 @@ func collect(s,head: Vector2i,heat: float,burst := false) -> float:
 	for source in active[head].order:
 		var base: float = s._tower_damage(source)
 		var local := base if burst else float(s._beam_power(source,base,heat))
-		power[source] += local
+		if not s.memory.world.currents.relays.has(source): power[source] += local
 		if source!=head:
 			var receiver: Vector2i = feeds[source]
 			power[receiver] += power[source]

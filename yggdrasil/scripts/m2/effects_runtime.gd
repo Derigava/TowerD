@@ -44,7 +44,9 @@ static func _tick_zones(effects, s, dt: float) -> void:
 				continue
 			var at: Vector2 = s._e_pos(e)
 			if pos.distance_squared_to(at) <= radius*radius:
-				if z.get("rooted",false) and e.get("adaptation","")=="roots": e.in_briar = true
+				if roots and "roots" in s.memory.known:
+					var site: Dictionary = s.memory.world.road.under(e,true)
+					if not site.has("scorch"): site.root = 1
 				if roots:
 					# A cast locks the tower for the tick. Aim still follows the last hit.
 					if not aimed:
@@ -111,10 +113,6 @@ static func _tick_mines(effects, s, dt: float) -> void:
 			if float(e.get("hp", 0.0)) <= 0.0:
 				continue
 			if pos.distance_to(s._e_pos(e)) <= effects.MINE_TRIGGER:
-				if effects.Mutations.disarm(e):
-					spent = true
-					break
-				if s.has_method("adaptive") and s.adaptive(): s.memory.stats.mines += 1
 				if s.has_method("try_combo") and s.towers.has(m.cell) and s.towers[m.cell].id == "seeds" and not m.get("combo",false):
 					s.try_combo(m.cell,e)
 				s._damage(e, float(m["damage"]))
@@ -191,7 +189,9 @@ static func _tick_transmute(effects, s, dt: float) -> void:
 			var spent = lab.has("stone") and effects.Great.distill(s,cell,lab)
 			if not spent and effects._trans_total < effects.TRANSMUTE_WAVE_CAP:
 				var give: int = mini(amount, effects.TRANSMUTE_WAVE_CAP - effects._trans_total)
-				s.material += give
+				if s.has_method("adaptive") and "gold" in s.memory.known:
+					s.memory.world.currents.income(s,0,0,give)
+				else: s.material += give
 				effects._trans_total += give
 			timer += interval
 		effects._trans_timer[cell] = timer

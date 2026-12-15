@@ -397,6 +397,7 @@ static func sell(sim, cell: Vector2i) -> bool:
 			sim._no_auto.erase(m)
 	sim.material += sell_value(sim, cell)
 	sim.towers.erase(cell)
+	sim.memory.world.currents.remove_tower(cell)
 	sim._invest.erase(cell)
 	sim._cd.erase(cell)
 	sim._ramp.erase(cell)

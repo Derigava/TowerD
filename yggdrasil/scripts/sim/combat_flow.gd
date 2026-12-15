@@ -13,6 +13,7 @@ static func step(sim, dt: float) -> void:
 	sim._update_slow()
 	if sim.mode == sim.MODE_CAMPAIGN or sim.expedition_active() or sim.memory.hunting:
 		sim.Wardens.tick(sim.enemies, dt, sim.roots_left > 0.0)
+	if sim.adaptive() and not sim.memory.known.is_empty(): sim.memory.world.tick(sim,dt)
 	sim._update_enemies(dt)
 	sim.roots_left = maxf(0.0, sim.roots_left - dt)
 	if sim.phase != "active":
@@ -26,7 +27,7 @@ static func step(sim, dt: float) -> void:
 		sim.history.observe(sim, dt)
 
 static func try_combo(sim, cell: Vector2i, e: Dictionary) -> bool:
-	if not sim.towers.has(cell):
+	if not sim.towers.has(cell) or sim.memory.world.currents.relays.has(cell):
 		return false
 	var t: Dictionary = sim.towers[cell]
 	t.aim = sim._e_pos(e)
@@ -45,9 +46,7 @@ static func try_combo(sim, cell: Vector2i, e: Dictionary) -> bool:
 	return _fire_group(sim, cell,e)
 
 static func _fire_group(sim, cell: Vector2i, e: Dictionary) -> bool:
-	var fired = sim.Combos.fire(sim,cell,e)
-	if fired and sim.adaptive(): sim.memory.combo(sim.enemies)
-	return fired
+	return sim.Combos.fire(sim,cell,e)
 
 static func _beam_power(sim, cell: Vector2i, dmg: float, heat: float) -> float:
 	var ramp: float = sim.BASE_ATTACK.laser.ramp / sim._cd_mult(sim._track_level(cell,"rate"))

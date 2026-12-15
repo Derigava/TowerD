@@ -225,8 +225,7 @@ static func _launch_wave(sim, n: int, _auto: bool) -> bool:
 		"plan": _build_spawn_plan(sim, cfg),
 	}
 	if sim.adaptive():
-		sim.memory.prepare(entry)
-		sim.memory.launched(sim.enemies,sim.active_waves.size()+1)
+		sim.memory.prepare(sim,entry)
 	sim.active_waves.append(entry)
 	sim.wave = maxi(sim.wave, n + 1)
 	sim.phase = "active"
@@ -327,6 +326,7 @@ static func _check_wave_end(sim) -> void:
 			if entry.spawned<entry.total: support[entry.wave] = true
 		for core in cores: sim.Confluence.shed(core,support)
 	var kept: Array = []
+	var cleared := []
 	var finished: int = 0
 	for entry in sim.active_waves:
 		var n: int = int(entry["wave"])
@@ -334,6 +334,7 @@ static func _check_wave_end(sim) -> void:
 			kept.append(entry)
 		else:
 			finished += 1
+			cleared.append(n)
 			if int(entry["total"]) > 0:
 				sim.material += sim.WAVE_STIPEND
 	if finished == 0:
@@ -349,8 +350,9 @@ static func _check_wave_end(sim) -> void:
 	sim.best_wave = maxi(sim.best_wave, sim._last_started)
 	sim.revision += 1
 	if sim.adaptive():
-		sim.memory.finished(sim.active_waves)
-		sim.memory.resolve(sim)
+		sim.memory.hunting = kept.any(func(entry): return entry.has("hunt"))
+		if kept.is_empty(): sim.memory.world.clear_battle(sim)
+		for n in cleared: sim.memory.resolve(sim,n)
 	# Campaign victory: the finite goal has been reached and the board is clear.
 	if sim.mode == sim.MODE_CAMPAIGN and sim._last_started >= sim.CAMPAIGN_WAVES and sim.active_waves.is_empty():
 		sim.phase = "win"

@@ -46,6 +46,7 @@ func bind(s) -> void:
 	_axis_mode = false
 	_axis_pending_a = null
 	sim = s
+	_epoch_t = 0.0
 	if _ok() and sim.has_signal("formation_fired"):
 		sim.formation_fired.connect(_on_formation)
 		sim.wave_launched.connect(_on_launch)
@@ -116,6 +117,7 @@ func _process(dt: float) -> void:
 			_hit_clock[id] += elapsed
 			if _hit_clock[id] >= 0.18:
 				_hit_clock.erase(id)
+	if _epoch_t>0: _epoch_t = maxf(0,_epoch_t-dt)
 	if _notice_t > 0.0:
 		_notice_t -= dt
 		if _notice_t <= 0.0 and _notice_panel:
@@ -162,7 +164,7 @@ func _draw() -> void:
 	_draw_board()
 	if _ok():
 		_draw_path()
-		preload("res://scripts/ui/weather_art.gd").field(self)
+		WeatherArt.field(self)
 		if _settings_store.get_bool("graphics", "show_grid"):
 			_draw_grid()
 		# Reduced-effects mode drops decorative overlays only — entities, path,
@@ -203,6 +205,7 @@ func _draw() -> void:
 				LaserArt.hint(self,_selected,false)
 
 	_draw_bars(W, H)
+	if _epoch_t>0 and _ok(): WeatherArt.title(self)
 	if _ok() and _settings_store.get_bool("graphics", "show_fps"):
 		draw_string(_font_mono, Vector2(PAD, H - PALETTE_H - 8), "%d FPS" % Engine.get_frames_per_second(), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, C_PAPER)
 

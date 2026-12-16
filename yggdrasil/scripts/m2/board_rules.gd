@@ -1,5 +1,5 @@
 extends RefCounted
-## M2 board geometry, portal movement rule and recipe validation (GDD §6-7, m2.md).
+## Board geometry, portal movement rule and recipe validation.
 ## Pure static helpers: no engine nodes, no instance state, no sim dependency.
 
 const Placement = preload("res://scripts/m2/placement.gd")

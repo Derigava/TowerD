@@ -14,14 +14,6 @@ var wave_seed: int
 var shaman_due := 0
 var truce := 0
 
-func fusion_risk() -> int:
-	if not adaptive() or not can_start():
-		return 0
-	for e in enemies:
-		if e.progress<=Chaos.MERGE_DIST and Confluence.eligible(e):
-			return int(e.get("merge_count",1))+1
-	return 0
-
 func connected_tower(cell: Vector2i) -> bool:
 	var t: Dictionary=towers.get(cell,{})
 	return not t.is_empty() and not t.has("bound") and not t.has("discord") and not memory.world.currents.relays.has(cell)
@@ -123,27 +115,6 @@ func new_expedition(id: String, context: Dictionary) -> bool:
 	material = ExpeditionRules.start_material(battle_context)
 	integrity = clampi(int(battle_context.get("integrity", ExpeditionRules.integrity_cap(battle_context))), 0, ExpeditionRules.integrity_cap(battle_context))
 	auto_waves = false # The FIRST wave is always planned manually, including Haste.
-	revision += 1
-	return true
-
-## Node-graph route (M6, for tests / scripted scenarios): a path of cells given
-## explicitly. `id` only decides the wave tuning (a fork fork-splits by kind when
-## its catalog entry is a fork). The route must be connected and in bounds.
-func new_game_path(cells: Array, id: String = "") -> bool:
-	var clean: Array = []
-	for c in cells:
-		if c is Vector2i and _in_bounds(c):
-			clean.append(c)
-	if clean.size() < 2:
-		last_error = "Некорректный маршрут"
-		return false
-	for i in range(1, clean.size()):
-		var a: Vector2i = clean[i - 1]
-		var b: Vector2i = clean[i]
-		if a == b or absi(a.x - b.x) + absi(a.y - b.y) != 1:
-			last_error = "Маршрут разорван"
-			return false
-	_reset_to(id if Maps.has(id) else map_id,clean)
 	revision += 1
 	return true
 

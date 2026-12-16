@@ -53,33 +53,6 @@ static func _draw_bars(hud, W: float, H: float) -> void:
 	var y0 = H - hud.PALETTE_H
 	hud.draw_style_box(hud.WorldTheme.panel_style(false,hud.PALETTE_H),Rect2(0,y0,W,hud.PALETTE_H))
 
-static func _draw_meters_batch(hud, segs: Array) -> void:
-	var pts := PackedVector2Array()
-	var cols := PackedColorArray()
-	var idx := PackedInt32Array()
-	for seg in segs:
-		var rect: Rect2 = seg["rect"]
-		var col: Color = seg["color"]
-		_rect_quad(pts, cols, idx, rect, Color(0, 0, 0, 0.55))
-		_rect_quad(pts, cols, idx, Rect2(rect.position, Vector2(rect.size.x, 1.0)), col.darkened(0.55))
-		var frac: float = float(seg.get("frac", 0.0))
-		if frac > 0.0:
-			_rect_quad(pts, cols, idx, Rect2(rect.position,
-				Vector2(maxf(2.0, rect.size.x * frac), rect.size.y - 1.0)), col)
-	if not idx.is_empty():
-		RenderingServer.canvas_item_add_triangle_array(hud.get_canvas_item(), idx, pts, cols)
-
-static func _rect_quad(pts: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array,
-		r: Rect2, col: Color) -> void:
-	var b := pts.size()
-	pts.append(r.position)
-	pts.append(Vector2(r.end.x, r.position.y))
-	pts.append(r.end)
-	pts.append(Vector2(r.position.x, r.end.y))
-	for _i in 4:
-		cols.append(col)
-	idx.append_array(PackedInt32Array([b, b + 1, b + 2, b, b + 2, b + 3]))
-
 static func _chip(hud, lbl: Label, sb: StyleBox) -> void:
 	hud.draw_style_box(sb, Rect2(lbl.position - Vector2(hud.STAT_PAD, 0),
 		Vector2(lbl.size.x + hud.STAT_PAD * 2.0, lbl.size.y)))

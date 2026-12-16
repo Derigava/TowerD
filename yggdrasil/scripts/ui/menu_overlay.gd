@@ -1,6 +1,7 @@
 extends "res://scripts/ui/menu_overlay_base.gd"
 
 var book_page := 0
+var _return_to_glossary := true
 
 signal restart_run
 signal switch_run
@@ -32,7 +33,11 @@ func open(screen: String = "menu") -> void:
 
 func back() -> void:
 	if _screen in ["branches","enemies","combos","events","vows"]:
-		open("glossary")
+		if _return_to_glossary:
+			open("glossary")
+		else:
+			_return_to_glossary = true
+			open("menu")
 	elif _screen != "menu":
 		open("menu")
 	elif can_continue:
@@ -292,9 +297,21 @@ func _build_menu(vb: VBoxContainer) -> void:
 	_grove_button(expedition, false)
 	expedition.pressed.connect(func() -> void: expedition_requested.emit())
 	vb.add_child(expedition)
+	var book_row := HBoxContainer.new()
+	book_row.add_theme_constant_override("separation",8)
+	vb.add_child(book_row)
+	var branches := Kit.button("Шесть ветвей",Vector2(0,42))
+	branches.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	branches.pressed.connect(func() -> void:
+		_return_to_glossary = false
+		open("branches"))
+	book_row.add_child(branches)
 	var book := Kit.button("Глоссарий",Vector2(0,42))
-	book.pressed.connect(open.bind("glossary"))
-	vb.add_child(book)
+	book.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	book.pressed.connect(func() -> void:
+		_return_to_glossary = false
+		open("glossary"))
+	book_row.add_child(book)
 	var utility := HBoxContainer.new()
 	utility.add_theme_constant_override("separation",8)
 	vb.add_child(utility)
@@ -316,11 +333,17 @@ func _build_menu(vb: VBoxContainer) -> void:
 		for node in vb.get_children():
 			if node is Button or node is TextureRect:
 				node.custom_minimum_size.y = 35
+		for child in book_row.get_children():
+			if child is Button:
+				child.custom_minimum_size.y = 35
 	if _viewport_size().y < 500:
 		vb.add_theme_constant_override("separation",3)
 		for node in vb.get_children():
 			if node is Button or node is TextureRect:
 				node.custom_minimum_size.y = 28
+		for child in book_row.get_children():
+			if child is Button:
+				child.custom_minimum_size.y = 28
 	
 
 ## Localised string with an in-code fallback (the sim's own Russian value).
@@ -403,17 +426,6 @@ func _apply_num(sec: String, key: String, v: float) -> void:
 	else:
 		_settings.apply(sec, key, v)
 	_after_apply()
-
-func _cycle_option(sec: String, key: String) -> void:
-	if _settings == null:
-		return
-	var sp: Dictionary = _settings.SPEC.get(sec, {}).get(key, {})
-	var opts: Array = sp.get("options", [])
-	var cur: int = _settings.get_int(sec, key)
-	if opts.size() > 0:
-		_settings.apply(sec, key, (cur + 1) % opts.size())
-	_after_apply()
-	_rebuild()
 
 ## Push audio settings into the AudioEngine autoload after any change (Phase D).
 func _after_apply() -> void:

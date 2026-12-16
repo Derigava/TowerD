@@ -57,12 +57,6 @@ func leading() -> Dictionary:
 		if count>trend.count: trend = {"id":id,"count":count}
 	return trend
 
-func omen(n: int) -> String:
-	if not pending.is_empty(): return EVENTS[pending].title
-	var trend := leading()
-	if trend.count<2 or n<next_allowed-WINDOW: return ""
-	return "%s · %d/%d" % [EVENTS[trend.id].title,mini(REQUIRED,trend.count),REQUIRED]
-
 func detail() -> String:
 	if pending.is_empty(): return ""
 	var lines := PackedStringArray([EVENTS[pending].title+" · "+cause,EVENTS[pending].effect])

@@ -1,5 +1,5 @@
 extends RefCounted
-const Sheet := preload("res://assets/animation/spells.png")
+const Sheet := preload("res://tests/assets/spells.png")
 const Combos := preload("res://scripts/m2/combos.gd")
 const MARK := {"share":4,"hex":5,"execute":14,"bind":6,"pull":4,"rewind":9,"storm":2,"haste":9,"shatter":1,"venom":8,"sprout":7,"harvest":15,"gold":12,"flash":3,"blast":10,"fire":0,"gas":8,"stun":2,"rays":3,"beam":12,"void":13,"wave":14,"prism":3,"mine":10,"trap":6,"cluster":11}
 const ELEMENT := {"B":10,"R":11,"G":3,"Y":2,"T":4,"C":5,"F":0,"I":1,"D":6,"S":7,"P":8,"a":9,"h":12,"p":13,"x":4,"m":15,"t":8,"e":14}

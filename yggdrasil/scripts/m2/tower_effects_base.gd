@@ -1,6 +1,6 @@
 extends RefCounted
 ## M2 tower effects module (GDD §4–6). One instance per sim, created and driven
-## by the integrator (see docs/m2-effects-handoff.md). Access via preload; no
+## by the integrator. Access via preload; no
 ## class_name. Implements the added abilities of the 12 new towers EXCEPT portal
 ## motion, which belongs to board_rules + sim.
 ##

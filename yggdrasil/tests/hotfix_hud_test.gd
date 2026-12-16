@@ -2,7 +2,7 @@ extends SceneTree
 ## 1.0.1 hotfix — HUD gameplay-readability + UX gates (scripts/hud.gd).
 ## Run: Godot_v4.7.2-stable_win64_console.exe --headless --path . -s tests/hotfix_hud_test.gd
 ##
-## Covers the 1.0.1 UX contract (docs/hotfix-1.0.1.md):
+## Covers the 1.0.1 UX contract:
 ##   * real palette -> board drag & drop driven through the NATIVE
 ##     Viewport.push_input pipeline (press on the tower button, move over a cell,
 ##     release), building exactly once with a readable reason when denied;

@@ -62,9 +62,6 @@ const ATTACK: Dictionary = {
 const MAX_LEVEL: int = 3
 const SPLASH_RADIUS: float = 0.9
 # Special recipe «Корни-сборщики» (GDD §6.2): members must be level III & linked.
-const RECIPE_ID: String = "roots_collectors"
-const RECIPE_MEMBERS: Array = ["seeds", "roots", "collector"]
-const RECIPE_LEVEL: int = 3
 
 ## Typed faction accessor (contract: faction name -> Array[String]).
 static func faction_ids(faction: String) -> Array[String]:

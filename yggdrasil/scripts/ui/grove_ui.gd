@@ -27,8 +27,6 @@ const CREST := "crest"
 const SCROLL := "scroll"
 
 ## Cut widgets; the field illustration is opaque and is not nine-sliced.
-const PLATES: Array = [RAIL, SHELF, ACTIVE, NORMAL, CREST, SCROLL]
-
 ## Fraction of the prepared plate width taken by one carved end cap (the gold
 ## leaves and the ivory frame). The middle between the caps is what stretches.
 const CAP_FRAC := {
@@ -141,16 +139,6 @@ static func box(name: String, height: float, tint: Color = Color.WHITE,
 	return sb
 
 
-## Core width of a plate at `height` (cap + a readable middle): used by callers
-## that must not shrink a shop card below its own label.
-static func min_width(name: String, height: float) -> float:
-	var tex := prepared(name, height)
-	if tex == null:
-		return 0.0
-	var cap := float(tex.get_width()) * float(CAP_FRAC.get(name, 0.15))
-	return cap * 2.0 + 34.0
-
-
 # =========================================================================
 # direct drawing (HUD canvas)
 # =========================================================================
@@ -190,12 +178,3 @@ static func _fit(ci: CanvasItem, name: String, rect: Rect2,
 	var r := Rect2(rect.position + (rect.size - d) * 0.5, d)
 	ci.draw_texture_rect(tex, r, false, tint)
 	return true
-
-
-## Natural size of a widget scaled to `height` (aspect kept).
-static func size_at(name: String, height: float) -> Vector2:
-	var tex := texture(name)
-	if tex == null:
-		return Vector2.ZERO
-	var s := tex.get_size()
-	return Vector2(s.x * (height / maxf(1.0, s.y)), height)

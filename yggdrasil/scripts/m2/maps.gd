@@ -131,7 +131,6 @@ const MAPS: Array = [
 ##   * everything else (incl. plain)      -> alternates by spawn index
 ## Both arms leave from the SAME entrance cell and rejoin the SAME merge cell, so
 ## this never creates a second spawn or a second destination.
-const FORK_RULE: String = "kind"
 const FORK_OFFENSE_KINDS: Array = ["incubator", "healer", "agitator"]
 const FORK_DEFENSE_KINDS: Array = ["split", "merge", "parasite", "conductor"]
 

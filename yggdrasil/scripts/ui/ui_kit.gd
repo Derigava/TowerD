@@ -112,19 +112,3 @@ static func hrule(width: float, col: Color = WorldTheme.C_GOLD_DIM) -> ColorRect
 	r.custom_minimum_size = Vector2(width, 1)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return r
-
-## Text metric helper used by layout code that must reserve a label's height.
-static func text_height(font: Font, size_px: int, text: String, wrap_width: float) -> float:
-	var ts: TextServer = TextServerManager.get_primary_interface()
-	var lines: RID = ts.shaped_text_create()
-	ts.shaped_text_set_direction(lines, TextServer.DIRECTION_AUTO)
-	ts.shaped_text_add_string(lines, text, font.get_rids(), size_px)
-	ts.shaped_text_set_width(lines, wrap_width)
-	ts.shaped_text_set_orientation(lines, TextServer.ORIENTATION_HORIZONTAL)
-	ts.shaped_text_set_flags(lines, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE)
-	ts.shaped_text_shape(lines)
-	var h := ts.shaped_text_get_size(lines).y
-	ts.free_rid(lines)
-	if h <= 0.0:
-		h = float(size_px) * 1.4 * float(maxi(1, int(text.length() * float(size_px) / maxf(1.0, wrap_width))))
-	return h

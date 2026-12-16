@@ -1,7 +1,7 @@
 extends RefCounted
 ## Wave generator: an ENDLESS, deterministic difficulty progression.
 ##
-## Working balance hypothesis (see docs/qa-ux-iteration-1.md §2) — NOT final:
+## Working balance hypothesis — NOT final:
 ##   * health   H(n)  = 20 * 1.11^(n-1) **bounded by** a log-domain ramp:
 ##                      20 * BASE^(n-1) * (p / BASE)  where p = 1 + LN(n) * (BASE-1) * SLOW
 ##     The pure exponential would make wave 300 ~1e13 hp; the log ramp keeps the
@@ -93,7 +93,6 @@ const SPECIALS: Array = [
 	{"kind": "incubator", "from": 9, "cap": 4},
 	{"kind": "agitator", "from": 10, "cap": 5},
 ]
-const HEALER_FROM: int = 3
 const HEALER_CAP: int = 4
 
 
@@ -143,10 +142,6 @@ static func campaign_health(n: int) -> float:
 
 ## Wave count for the generated part — ONE formula for both modes, so the campaign
 ## can never be eased by thinning the wave out.
-static func _count_for(n: int) -> int:
-	return mini(COUNT_CAP, COUNT_BASE + int(floor(float(maxi(1, n) - 1) * COUNT_GROWTH)))
-
-
 ## Full wave configuration for wave `n` (1-based, unbounded). Deterministic.
 ## `map` is the maps.gd entry (may be {}) and scales hp/speed by its tuning.
 ## `mode` routes the curve: "campaign" gives waves 11..50 the finite campaign

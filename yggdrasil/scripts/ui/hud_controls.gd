@@ -70,7 +70,7 @@ static func _menu_expedition(hud) -> void:
 static func _open_menu(hud) -> void:
 	if not hud._ok():
 		return
-	# Pause the match while the menu is open (qa-ux-iteration-1 §6).
+	# Pause the match while the menu is open.
 	if String(hud.sim.phase) == "active" and not hud.sim.paused:
 		hud.sim.paused = true
 	if hud._menu_overlay:

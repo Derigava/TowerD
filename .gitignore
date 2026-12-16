@@ -1,25 +1,9 @@
-# Original game binary (архив владельца проекта)
-*.swf
-
-# Восстановленный референс и кэш инструментов (регенерируются tools/decompile.sh)
-reference/
+# Local tool caches and generated exports
 tools/.cache/
-
-# Godot
-game/.godot/
-game/export/
-*.tmp
-
-# Ассеты регенерируются tools/decompile.sh + tools/build_assets.py
-game/assets/
-
-tools/__pycache__/
-
 yggdrasil/.godot/
 dist/
 
-# Local exports and signing material
-/docs/*.zip
+# Local signing/export material
 *.apk
 *.aab
 *.jks
@@ -31,3 +15,5 @@ dist/
 .env
 .env.*
 export_credentials.cfg
+*.tmp
+tools/__pycache__/

@@ -4,7 +4,7 @@ extends SceneTree
 ##   Godot_v4.7.2-stable_win64_console.exe --headless --path . -s tests/upgrade_hud_test.gd
 ##
 ## Two sim shapes are exercised, because the HUD must ship BEFORE the 1.1 sim
-## lands (docs/update-1.1.md §Роли):
+## lands:
 ##   * LegacyCompatSim — the 1.0.1/M2 sim surface (upgrade_cost/upgrade, no
 ##     upgrade_tracks). The HUD must fall back to the single legacy group button
 ##     and never crash on a missing _tracks/_stat/_special_ready method.
@@ -466,7 +466,7 @@ class LegacyCompatSim:
 		return "Волна"
 
 
-## The 1.1 sim contract the HUD integrates against (docs/update-1.1.md §Контракт).
+## The 1.1 sim contract the HUD integrates against.
 class TracksSim:
 	extends RefCounted
 
@@ -476,7 +476,7 @@ class TracksSim:
 	const MAX_INTEGRITY: int = 20
 	const MAX_WAVES: int = 5
 	const THRESHOLD: int = 3
-	# 1.1 promotes fire/electric to modifiers (update-1.1.md opening).
+	# 1.1 promotes fire/electric to modifiers.
 	const MODIFIERS: Array = ["poison", "expander", "link", "curse", "cold", "fire", "electric"]
 	const ATTACKERS: Array = ["turret", "laser", "tentacles", "poison", "rocket",
 		"curse", "fire", "cold", "electric", "roots", "seeds"]

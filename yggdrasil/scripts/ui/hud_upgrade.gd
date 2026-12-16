@@ -31,8 +31,12 @@ static func _upgrade_rows(hud, s) -> Dictionary:
 static func _stat_row_text(hud, st: String, row: Dictionary) -> String:
 	var label = hud._stat_label(st)
 	var lvl: int = int(row.get("level", 1))
-	var head = "%s · ур. %d" % [label,lvl]
-	var cost: int = int(row.get("cost",-1))
+	var target: int = int(row.get("target", 0))
+	var cost: int = int(row.get("cost", -1))
+	var head = "%s · ур. %d/%d" % [label, lvl, target] if target > 0 else "%s · ур. %d" % [label, lvl]
+	var preview = hud._stat_preview_text(row)
+	if preview != "":
+		head += " · " + preview
 	if cost < 0:
 		return head + " · порог достигнут"
 	return head + " · %d" % cost

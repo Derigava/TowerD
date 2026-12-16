@@ -1,13 +1,12 @@
 extends SceneTree
 ## M3 stress scenario (Grindel §17.3 stage 9, task «Нагрузка»).
-## See docs/m3-performance.md for the recorded findings.
 ##
 ## Headless and fully deterministic: the real sim (scripts/sim.gd + scripts/m2/*)
 ## is driven on a fixed step with 150 concurrent enemies and 25 functioning
 ## towers. It measures per-tick wall time (p50/p95/max + context + sample count)
 ## as INFORMATIONAL data — there is intentionally NO pass/fail timing threshold,
 ## because a desktop-headless number cannot stand in for physical-Android
-## performance (see docs/m3-performance.md, "Что НЕ измерено").
+## performance.
 ##
 ## What is actually asserted (structural truths, not timings):
 ##   * the 150-enemy population is really held concurrent (count never drops),
@@ -125,6 +124,9 @@ func _scenario(enemy_count: int) -> RefCounted:
 		"plan": []}]
 	s.wave = 2
 	s._last_started = 1
+	# Isolate constant-load stress from adaptive Chaos reactions (covered by
+	# reactive_test): otherwise Проклятие оков intentionally binds the auras.
+	s.truce = 1000000
 	s.enemies = enemies
 	return s
 

@@ -1,5 +1,5 @@
 extends SceneTree
-## Yggdrasil 1.1 — integration regressions (docs/update-1.1.md).
+## Yggdrasil 1.1 — integration regressions.
 ##
 ## End-to-end checks on the REAL sim (public API + live waves):
 ##   * Fire/Electric modifiers applied to a real M1 attacker produce REAL, BOUNDED

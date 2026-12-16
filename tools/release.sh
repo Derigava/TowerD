@@ -10,10 +10,10 @@ for platform in Linux Windows; do
     mkdir -p "$dir/licenses"
     tools/run.sh --yggdrasil --headless --export-release "$platform" >"$XDG_DATA_HOME/$platform.log" 2>&1
     if grep -E 'ERROR:|SCRIPT ERROR:' "$XDG_DATA_HOME/$platform.log"; then exit 1; fi
-    for asset in ash_seal.svg scars.png strike_tentacles.wav skill_roots.wav choir_fiy.wav choir_brrgb.wav world_roots.wav aurora.ogg march.ogg states.svg concord.wav thickets.png chronicle.png invocation.png impacts.png foundations.png brood-ash.png brood-frost.png brood-gale.png brood-thorn.png brood-heart.png sigils.json sigils.png spells.png undergrowth.png assemblies.png artifacts.png YggdrasilAsh.ttf YggdrasilAshText.ttf YggdrasilAshMono.ttf glade.png crest.png; do
+    for asset in ash_seal.svg scars.png strike_tentacles.wav skill_roots.wav choir_fiy.wav choir_brrgb.wav world_roots.wav aurora.ogg march.ogg states.svg concord.wav thickets.png chronicle.png invocation.png impacts.png foundations.png brood-ash.png brood-frost.png brood-gale.png brood-thorn.png brood-heart.png sigils.json sigils.png undergrowth.png assemblies.png artifacts.png YggdrasilAsh.ttf YggdrasilAshText.ttf YggdrasilAshMono.ttf glade.png crest.png; do
         grep -q "$asset" "$XDG_DATA_HOME/$platform.log"
     done
-    cp tools/licenses/*.txt yggdrasil/assets/fonts/*OFL.txt "$dir/licenses/"
+    cp tools/licenses/*.txt "$dir/licenses/"
     cp yggdrasil/PLAY.txt yggdrasil/docs/States.png "$dir/"
     if [[ "$platform" == "Linux" ]]; then
         test -x "$dir/Yggdrasil.x86_64"

@@ -211,17 +211,6 @@ static func box(name: String, height: float, tint: Color = Color.WHITE,
 	return sb
 
 
-## Draw a painted plate straight on a canvas (HUD bars, chips).
-static func draw_box(ci: CanvasItem, name: String, rect: Rect2,
-		tint: Color = Color.WHITE, height_hint: float = 0.0) -> bool:
-	var h := height_hint if height_hint > 0.0 else rect.size.y
-	var sb := box(name, h, tint)
-	if sb == null:
-		return false
-	ci.draw_style_box(sb, rect)
-	return true
-
-
 ## Full-bleed illustration as a texture (opaque RGB PNG).
 static func grove() -> Texture2D:
 	return texture(GROVE, -1.0)

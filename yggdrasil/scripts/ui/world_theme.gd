@@ -218,9 +218,6 @@ static func grabber_style(highlight: bool = false) -> StyleBoxFlat:
 	return sb
 
 
-static func tool_style(on: bool = false, hover: bool = false) -> StyleBox:
-	return surface(C_TURQ_DEEP if on else (Color("58462f") if hover else C_NAVY),C_GRID,Vector2(5,3),5)
-
 static func call_styles(height: float = 36.0) -> Dictionary:
 	var family := button_styles(true,height)
 	family.normal = surface(Color("f1c57c"),Color("ffe2a8"))
@@ -267,39 +264,6 @@ static func theme(body: Font, mono: Font) -> Theme:
 # =========================================================================
 # direct drawing (HUD canvas)
 # =========================================================================
-static func draw_hairline(ci: CanvasItem, a: Vector2, b: Vector2,
-		col: Color = C_GOLD_DIM, width: float = 1.0) -> void:
-	ci.draw_line(a, b, col, width)
-	ci.draw_line(a + Vector2(0, 1), b + Vector2(0, 1), Color(0, 0, 0, 0.35), 1.0)
-
-
-## Panel drawn on a canvas: pine body, a little depth at the foot, a gold
-## incision, and — optionally — a thin branch pattern along the edges.
-static func draw_panel(ci: CanvasItem, rect: Rect2, active: bool = false,
-		_ornament: bool = true) -> void:
-	ci.draw_style_box(panel_style(active,rect.size.y),rect)
-
-
-## Thin branch ornament: paired twigs at the left and right ends of a panel.
-## Kept inside `rect`, never more than a few pixels tall, so it cannot collide
-## with labels laid over the same band.
-static func draw_ornament(ci: CanvasItem, rect: Rect2, col: Color = C_GOLD_DIM) -> void:
-	var h := minf(18.0, rect.size.y - 4.0)
-	if h < 8.0 or rect.size.x < 90.0:
-		return
-	var mid := rect.position.y + rect.size.y * 0.5
-	var l := rect.position.x + 8.0
-	var r := rect.end.x - 8.0
-	for side in [1.0, -1.0]:
-		var x := l if side > 0.0 else r
-		var dir := 1.0 if side > 0.0 else -1.0
-		ci.draw_line(Vector2(x, mid - h * 0.5), Vector2(x, mid + h * 0.5), col, 1.0)
-		for k in [0.25, 0.55, 0.8]:
-			var y: float = mid - h * 0.5 + h * float(k)
-			ci.draw_line(Vector2(x, y), Vector2(x + dir * 7.0, y - 4.0), col, 1.0)
-		ci.draw_circle(Vector2(x, mid), 1.4, C_GOLD)
-
-
 ## Two meters, never one: health (integrity) and the wave.
 static func meter_segments(health_rect: Rect2, wave_rect: Rect2,
 		health_frac: float, wave_frac: float) -> Array:
@@ -310,17 +274,6 @@ static func meter_segments(health_rect: Rect2, wave_rect: Rect2,
 			"frac": clampf(wave_frac, 0.0, 1.0)},
 	]
 
-
-static func draw_meter(ci: CanvasItem, seg: Dictionary) -> void:
-	var rect: Rect2 = seg["rect"]
-	var col: Color = seg["color"]
-	ci.draw_rect(rect, Color(0, 0, 0, 0.55), true)
-	ci.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 1.0)), col.darkened(0.55), true)
-	var frac: float = float(seg.get("frac", 0.0))
-	if frac > 0.0:
-		ci.draw_rect(Rect2(rect.position, Vector2(maxf(2.0, rect.size.x * frac), rect.size.y - 1.0)),
-			col, true)
-	ci.draw_rect(rect, Color(col.r, col.g, col.b, 0.55), false, 1.0)
 
 static func tune_slider(slider: HSlider) -> void:
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER

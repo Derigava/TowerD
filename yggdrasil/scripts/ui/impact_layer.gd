@@ -61,32 +61,6 @@ static func shot_ttl_max(h) -> float:
 		sc = sc.get_base_script()
 	return h.AttackFx.DEFAULT_TTL
 
-static func draw_fx_primitive(h, p: Dictionary) -> void:
-	var c: Color = p.get("c", Color.WHITE)
-	if c.a <= 0.01:
-		return
-	match String(p.get("t", "")):
-		"line":
-			var a: Vector2 = p["a"]
-			var b: Vector2 = p["b"]
-			if bool(p.get("dash", false)):
-				h.draw_dashed_line(a, b, c, float(p.get("w", 1.5)), 8.0, true)
-			else:
-				h.draw_line(a, b, c, float(p.get("w", 1.5)), true)
-		"poly":
-			var pts: Array = p.get("pts", [])
-			if pts.size() >= 2:
-				h.draw_polyline(PackedVector2Array(pts), c, float(p.get("w", 1.5)), true)
-		"disc":
-			h.draw_circle(p["p"], float(p.get("r", 2.0)), c)
-		"ring":
-			h.draw_arc(p["p"], float(p.get("r", 3.0)), 0.0, TAU, 24, c,
-				float(p.get("w", 1.5)), true)
-		"tri":
-			var tri: Array = p.get("pts", [])
-			if tri.size() == 3:
-				h.draw_colored_polygon(PackedVector2Array(tri), c)
-
 static func uses_static_line(h, s: Dictionary) -> bool:
 	return String(shot_visual(h, s).get("style", "line")) != "line"
 

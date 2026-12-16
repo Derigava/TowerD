@@ -121,18 +121,6 @@ func set_notice(text: String) -> void:
 			_notice_panel.position = Vector2((_W - _notice_panel.size.x) / 2.0, TOPBAR_H + WAVE_STRIP_H + 8.0)
 			_avoid_notice_overlap()
 
-func announce_event(text: String, duration: float = 0.0) -> void:
-	var message := text.strip_edges()
-	if message == "":
-		return
-	if _event_t > 0.0 and _event_text != "":
-		if _event_text == message or _event_queue.has(message):
-			return
-		if _event_queue.size() < 4:
-			_event_queue.append(message)
-		return
-	_begin_event(message, duration)
-
 func _begin_event(text: String, duration: float = 0.0) -> void:
 	_event_text = text
 	_event_duration = duration if duration > 0.0 else EventBanner.DURATION
@@ -541,7 +529,6 @@ func _draw_painted_fx() -> void: Shots.draw_painted_fx(self)
 func _draw_shot_marker(s: Dictionary) -> void: Trails.draw_shot_marker(self, s)
 func _shot_fx_primitives(shots: Array) -> Array: return Trails.shot_fx_primitives(self, shots)
 func _shot_ttl_max() -> float: return Trails.shot_ttl_max(self)
-func _draw_fx_primitive(p: Dictionary) -> void: Trails.draw_fx_primitive(self, p)
 func _draw_fx_primitives(prims: Array) -> void: Trails.draw_fx_primitives(self, prims)
 func _uses_static_line(s: Dictionary) -> bool: return Trails.uses_static_line(self, s)
 func _shot_visual(s: Dictionary) -> Dictionary: return Trails.shot_visual(self, s)

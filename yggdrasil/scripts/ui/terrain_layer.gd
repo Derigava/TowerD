@@ -174,24 +174,6 @@ static func _prepare_tile_cmds(h, t: Dictionary, cmds: Array) -> void:
 			dst = Rect2(rect.position, Vector2(rect.size.x * edge, rect.size.y))
 		cmds.append({"tex": tex, "dst": dst, "src": src})
 
-static func draw_road_tile(h, t: Dictionary) -> void:
-	var c: Vector2i = t["cell"] as Vector2i
-	var kind := String(t["kind"])
-	if kind == "":
-		return
-	var base_kind := kind
-	if kind == "t_junction":
-		var axis: Vector2i = t["axis"] as Vector2i
-		base_kind = "horizontal" if axis.x != 0 else "vertical"
-	var rd: Dictionary = h._sprites.road_draw(base_kind, h._cell_center(c), h._cell)
-	if not rd.has("texture"):
-		var r = Rect2(Vector2(c) * h._cell + h._origin, Vector2(h._cell, h._cell))
-		h.draw_rect(r, Color(h.C_DEEP.r, h.C_DEEP.g, h.C_DEEP.b, 0.5), true)
-		return
-	h.draw_texture_rect(rd["texture"], rd["rect"], false,h._sky.road_light)
-	if kind == "t_junction":
-		draw_road_stub(h, h._cell_center(c), t["stub"] as Vector2i, t["axis"] as Vector2i)
-
 static func draw_road_stub(h, ctr: Vector2, dir: Vector2i, axis: Vector2i) -> void:
 	if dir == Vector2i.ZERO:
 		return

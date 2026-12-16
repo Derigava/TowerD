@@ -23,8 +23,6 @@ extends RefCounted
 const BAND: float = 0.398
 const ROAD_EDGE: float = 0.301
 
-const STRAIGHT: Array = ["horizontal", "vertical"]
-const TURNS: Array = ["turn_NE", "turn_NW", "turn_SE", "turn_SW"]
 const KINDS: Array = ["horizontal", "vertical", "turn_NE", "turn_NW", "turn_SE", "turn_SW", "t_junction", "cross_4"]
 
 

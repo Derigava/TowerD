@@ -13,7 +13,7 @@ const Info := preload("res://scripts/ui/enemy_info.gd")
 ## Contract: extends Control, standalone full-rect. The controller calls
 ##   bind(sim), refresh() (per tick/frame) and set_notice(text).
 ## The HUD owns presentation and input; every state change goes through the
-## sim public API (§ prototype-contract). No simulation logic lives here.
+## sim public API. No simulation logic lives here.
 ##
 ## Automatic connections use the same ordered participants as the simulation.
 ## M2 layers (all optional — graceful fallback to the M1 sim):
@@ -28,7 +28,6 @@ const Info := preload("res://scripts/ui/enemy_info.gd")
 
 signal match_started
 signal reset_requested          ## user confirmed a full reset
-signal resume_requested         ## reserved (autosave auto-loads by default)
 signal expedition_requested
 signal normal_game_requested(map_id: String, game_mode: String)
 signal axis_changed(a: Vector2, b: Vector2)
@@ -115,7 +114,7 @@ const STAT_GAP    := 8.0     # gap between the two stat blocks
 const STAT_Y      := 2.0     # first block's top edge inside the topbar
 const STAT_H      := 42.0    # two 13 px lines; the meter band lives BELOW this
 
-# --- 1.0.1 gameplay feedback / UX (docs/hotfix-1.0.1.md) --------------------
+# --- gameplay feedback / UX ------------------------------------------------
 # Bounded visual events: only the newest MAX_SHOT_VFX shots are drawn so a
 # crowded wave can never flood the board (presentation-only, never the sim).
 const MAX_SHOT_VFX := 64

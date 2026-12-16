@@ -1,6 +1,6 @@
 extends SceneTree
 ## M2 integration tests — wires board_rules + chaos + tower_catalog/effects into
-## scripts/sim.gd and verifies the end-to-end contracts (docs/m2.md).
+## scripts/sim.gd and verifies the end-to-end contracts.
 ## Run: Godot_v4.7.2-stable_win64_console.exe --headless --path . -s tests/m2_integration_test.gd
 
 const Sim := preload("res://scripts/sim.gd")

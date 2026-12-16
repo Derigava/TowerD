@@ -1,5 +1,5 @@
 extends SceneTree
-## M5 acceptance gates (finish-roadmap.md M5: performance, integrity, acceptance
+## M5 acceptance gates (performance, integrity, acceptance
 ## §14–16, §20). Headless, deterministic, no real save file is ever touched.
 ##
 ## Covers the behavioural gates for the final MVP:

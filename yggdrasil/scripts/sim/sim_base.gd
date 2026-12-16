@@ -33,7 +33,6 @@ const MAX_WAVES: int = 10
 const WAVE_HARD_LIMIT: int = 1000000
 const START_MATERIAL: int = 100
 const MAX_INTEGRITY: int = 20
-const PATH_ROW: int = 3
 
 # --- game modes (sprint §2.2) -------------------------------------------------
 ## Campaign: a finite goal — clear `CAMPAIGN_WAVES` waves to WIN (phase becomes
@@ -45,7 +44,7 @@ const MODE_CAMPAIGN: String = "campaign"
 ## not a balance promise; kept a constant so it is trivial to retune.
 const CAMPAIGN_WAVES: int = 50
 
-# --- endless waves & the multi-wave queue (docs/qa-ux-iteration-1.md §5, §7) --
+# --- endless waves & the multi-wave queue ---
 ## After a wave has fully finished the next one is queued and this many seconds
 ## of preparation run before it auto-starts (scaled by the map's `timer`).
 const PREP_TIME: float = 12.0
@@ -69,7 +68,6 @@ const SLOW_STRENGTH: float = 0.35
 const SLOW_MAX: float = 0.6
 const EXPANDER_BONUS: float = 1.5
 
-const REWARD: int = 3
 const LEAK_DAMAGE: int = 2
 const HEAL_RADIUS: float = 3.0
 const HEAL_AMOUNT: float = 4.0

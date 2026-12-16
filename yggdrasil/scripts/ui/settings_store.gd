@@ -1,6 +1,6 @@
 extends RefCounted
 ## Persistent player settings, shared by the game controller, the settings screen
-## and the HUD (graphics / effects / interface / controls / audio + camera prefs).
+## and the HUD (graphics / effects / interface / controls / audio).
 ##
 ## One ConfigFile -> user://yggdrasil_settings.cfg. Every key has a sane default
 ## and the values are CLAMPED on read, so a hand-edited or damaged file can never
@@ -109,10 +109,6 @@ func _dir() -> void:
 	if not d.is_empty():
 		DirAccess.make_dir_recursive_absolute(d)
 
-## Raw access (used for keys not in SPEC, e.g. camera memories).
-func get_value(section: String, key: String, default):
-	return _cfg.get_value(section, key, default)
-
 func set_value(section: String, key: String, value) -> void:
 	_cfg.set_value(section, key, value)
 	_dirty = true
@@ -165,13 +161,6 @@ func apply(section: String, key: String, value) -> bool:
 	save_file()
 	return true
 
-func reset_defaults() -> void:
-	for section in SPEC:
-		for key in SPEC[section]:
-			_cfg.set_value(section, key, SPEC[section][key]["default"])
-	_dirty = true
-	save_file()
-
 ## Every row the settings screen draws: [{section, key, label, help, options, type}]
 func rows() -> Array:
 	var out: Array = []
@@ -186,15 +175,6 @@ func rows() -> Array:
 				"value": spec_value(section, key),
 			})
 	return out
-
-## Joypad/keyboard dead-zone style camera memory: the last board camera of each map.
-func camera_for(map_id: String) -> Dictionary:
-	var v = _cfg.get_value("camera", map_id, {})
-	return v if v is Dictionary else {}
-
-func store_camera(map_id: String, zoom: float, center: Vector2) -> void:
-	_cfg.set_value("camera", map_id, {"zoom": zoom, "cx": center.x, "cy": center.y})
-	_dirty = true
 
 func flush() -> void:
 	if _dirty:

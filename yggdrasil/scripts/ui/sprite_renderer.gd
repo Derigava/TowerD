@@ -22,20 +22,6 @@ const TOWER_PIVOT: Dictionary = {
 # Tower source width (px) — all wave sprites are 512 wide; height varies per sheet.
 const TOWER_SRC_W := 512.0
 
-# Enemy static sprites: id -> {texture key, pivot px, target height in cells}.
-const ENEMY_STATIC: Dictionary = {
-	"small": {"key": "enemy.small", "pivot": Vector2(275, 290), "cells": 0.55},
-	"medium": {"key": "enemy.medium", "pivot": Vector2(378, 397), "cells": 0.65},
-	"large": {"key": "enemy.large", "pivot": Vector2(528, 600), "cells": 0.78},
-}
-
-# Chrono portal sprites (WAVE02_CHRONO.md): id -> {key, scale (cells per px)}.
-const RIFT_SCALE: Dictionary = {
-	"entry": {"key": "rift.entry", "cells_per_px": 0.16 / 1.0},
-	"exit": {"key": "rift.exit", "cells_per_px": 0.16 / 1.0},
-	"device": {"key": "rift.device", "cells_per_px": 0.23 / 1.0},
-}
-
 var _cache: Dictionary = {}
 
 ## Texture for a manifest id, cached. null when absent.
@@ -48,25 +34,6 @@ func tex(id: String) -> Texture2D:
 		t = load(path)
 	_cache[id] = t
 	return t
-
-## Destination + source rect to draw a tower sprite anchored at `center` (screen px,
-## cell centre) so the bottom support point sits on the cell floor. Empty dict when
-## the sprite is missing (caller falls back to procedural).
-func tower_draw(id: String, center: Vector2, cell_px: float) -> Dictionary:
-	var t := tex("tower." + id)
-	if t == null:
-		return {}
-	var src_size: Vector2 = t.get_size()
-	if src_size.x <= 0.0:
-		return {}
-	var scale := cell_px / TOWER_SRC_W
-	var pivot: Vector2 = TOWER_PIVOT.get(id, Vector2(256, src_size.y))
-	var w := src_size.x * scale
-	var h := src_size.y * scale
-	# anchor: the pivot lands at the cell centre; the sprite sits above the floor.
-	var pos := Vector2(center.x - pivot.x * scale, center.y - pivot.y * scale)
-	return {"texture": t, "rect": Rect2(pos, Vector2(w, h))}
-
 
 ## Draw data for the motion-atlas walk clip of a form (small/medium/large).
 ## `t` is an animation clock (seconds); `dir` picks the facing row (e/s/n/w).
@@ -109,23 +76,6 @@ func enemy_death_frame(form: String, t: float) -> Dictionary:
 		"pivot": Vector2(128, 220),
 		"frame_w": fw,
 		"duration": 6.0 / fps,
-	}
-
-
-## Draw data for the hit clip (row 4, columns 4–5, 2 frames, no loop). `t` is the
-## elapsed seconds since the hit; returns the current frame (0 or 1).
-func enemy_hit_frame(form: String, t: float) -> Dictionary:
-	var id := "enemy." + form + "_motion"
-	var tex := tex(id)
-	if tex == null:
-		return {}
-	var idx := mini(1, int(floor(t * 12.0)))
-	var fw := 256.0
-	return {
-		"texture": tex,
-		"src": Rect2((4.0 + float(idx)) * fw, 4.0 * fw, fw, fw),
-		"pivot": Vector2(128, 220),
-		"frame_w": fw,
 	}
 
 

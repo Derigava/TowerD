@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dthq2xp45skj1"
-path="res://.godot/imported/chaos_basic_medium_motion.png-4a345bff92c01ea21f7bbe1d345fe485.ctex"
+uid="uid://8vjexx5onyyj"
+path="res://.godot/imported/spells.png-781cfe91e312020e02271c0290ecdbd8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/enemies/animations/chaos_basic_medium_motion.png"
-dest_files=["res://.godot/imported/chaos_basic_medium_motion.png-4a345bff92c01ea21f7bbe1d345fe485.ctex"]
+source_file="res://tests/assets/spells.png"
+dest_files=["res://.godot/imported/spells.png-781cfe91e312020e02271c0290ecdbd8.ctex"]
 
 [params]
 

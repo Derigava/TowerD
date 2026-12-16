@@ -16,10 +16,11 @@ static func _build_palette(hud) -> void:
 		if not ids.is_empty():
 			tb.icon = hud._shop_icon(hud.SHOP_ICONS.get(ids[0],""))
 			tb.add_theme_constant_override("icon_max_width",23)
-		tb.add_theme_stylebox_override("normal",hud._flat(Color("201c19"),Color("99754d"),6,1))
-		tb.add_theme_stylebox_override("hover",hud._flat(Color("423322"),Color("ffda91"),6,2))
-		for state in ["pressed","hover_pressed"]:
-			tb.add_theme_stylebox_override(state,hud.WorldTheme.surface(Color("153d39"),hud.C_TURQ,Vector2(5,2),6))
+		tb.add_theme_stylebox_override("normal", hud.WorldTheme.tab_style(false, false))
+		tb.add_theme_stylebox_override("hover", hud.WorldTheme.tab_style(false, true))
+		tb.add_theme_stylebox_override("pressed", hud.WorldTheme.tab_style(true, false))
+		tb.add_theme_stylebox_override("hover_pressed", hud.WorldTheme.tab_style(true, false))
+		tb.add_theme_stylebox_override("focus", hud.WorldTheme.button_styles()["focus"])
 		tb.add_theme_color_override("font_color", hud.C_MUTED.lightened(0.30))
 		tb.add_theme_color_override("font_hover_color", hud.C_PAPER)
 		tb.add_theme_color_override("font_pressed_color", hud.C_TURQ)

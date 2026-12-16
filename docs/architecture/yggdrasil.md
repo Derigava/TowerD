@@ -6,21 +6,29 @@
 
 | Задача | Модули |
 | --- | --- |
-| Начало забега, выбор режима, сброс | `sim.gd`, данные и сигналы в `sim/sim_base.gd` |
-| Прогноз, запуск и завершение волн | `sim/waves.gd`, создание врага в `m2/spawn.gd` |
+| Начало забега, выбор режима, сброс | `sim.gd`, `sim/sim_base.gd` |
+| Прогноз, запуск и завершение волн | `sim/waves.gd`, `sim/routes.gd`, формации `m2/formations.gd`, создание врага `m2/spawn.gd` |
 | Геометрия, положение на пути, порталы | `sim/routes.gd`, `m2/placement.gd`, `m2/board_rules.gd` |
-| Постройка, прокачка, связи | `sim/tower_build.gd`, `sim/linking.gd` |
-| Порядок такта, выбор цели, урон | `sim/combat_flow.gd` |
+| Постройка, прокачка, связи | `sim/tower_build.gd`, `sim/linking.gd`, `m2/talents.gd`, `m2/roles.gd` |
+| Порядок такта, выбор цели, урон | `sim/combat_flow.gd`, `m2/tower_combat.gd` |
 | Движение, гибель и награда | `m2/enemy_movement.gd` |
 | Поведение врагов | `m2/chaos.gd`, `m2/confluence.gd`, `m2/wardens.gd` |
-| Обычная атака и эффекты во времени | `m2/tower_combat.gd`, `m2/effects_attack.gd`, `m2/effects_runtime.gd` |
-| Сбор комбо и исполнение | `m2/combos.gd`, `m2/volley.gd`, `m2/living_combo.gd`, `m2/great_combos.gd`, `m2/crossing.gd` |
-| Запись и проверка контрольных точек | `sim/persistence.gd`, `m2/save_reader.gd` |
-| Экспедиции | `game_expedition.gd`, `expedition/run.gd`, `expedition/run_decode.gd`, `expedition/supply_actions.gd`, `expedition/battle_timeline.gd` |
-| Виджеты, размеры и ввод | `ui/hud_widgets.gd`, `ui/hud_layout.gd`, `ui/hud_input.gd`, `ui/hud_controls.gd` |
-| Отрисовка поля | `ui/terrain_layer.gd`, `ui/board_actors.gd`, `ui/placement_layer.gd`, `ui/shot_layer.gd`, `ui/impact_layer.gd` |
+| Обычная атака и эффекты во времени | `m2/effects_attack.gd`, `m2/effects_runtime.gd` (точки входа — `m2/tower_effects.gd`) |
+| Сбор комбо и исполнение | `m2/combos.gd`, `m2/volley.gd`, `m2/living_combo.gd`, `m2/great_combos.gd`, `m2/crossing.gd`, `m2/laser_chain.gd` |
+| Память Хаоса, эпохи и реакции | `m2/chaos_memory.gd`, `weather/catalog.gd`, `weather/observations.gd`, `weather/reactions.gd`, `weather/world.gd`, `weather/currents.gd`, `weather/road.gd` |
+| Контроллер матча и сохранения | `game_base.gd`, `game.gd`, `sim/persistence.gd`, `m2/save_reader.gd`, `checkpoint_store.gd`, `record_store.gd`, `discoveries.gd` |
+| Экспедиции | `game_expedition.gd`, `expedition/run.gd`, `expedition/run_decode.gd`, `expedition/rules.gd`, `expedition/supply_actions.gd`, `expedition/battle_timeline.gd`, `expedition/store.gd` |
+| HUD, меню и ввод | `hud.gd`, `ui/hud_*.gd`, `ui/menu_overlay*.gd`, `ui/menu_maps.gd`, `ui/menu_journal.gd`, `ui/expedition_overlay*.gd`, `ui/expedition_screens.gd` |
+| Отрисовка поля и эффектов | `ui/terrain_layer.gd`, `ui/board_actors.gd`, `ui/forest_edges.gd`, `ui/placement_layer.gd`, `ui/shot_layer.gd`, `ui/impact_layer.gd`, `ui/tower_bake.gd`, `ui/epoch_*.gd`, `ui/reaction_art.gd`, `ui/event_banner.gd`, `ui/event_intro.gd`, `ui/world_events.gd` |
+| Аудио | `audio/audio_engine.gd`, `audio/battle_mix.gd` |
 
 `sim.gd` и `hud.gd` сохраняют методы, к которым обращаются сцены, обработчики сигналов и тесты. В пределах одного модуля вызывайте локальные функции напрямую. Если метод нужен нескольким подсистемам, оставьте одну точку входа и одно место с реализацией. Передаваемые `sim` и `hud` остаются общими изменяемыми объектами. Важно проверять порядок обработки событий при переносе логики.
+
+## Реакции и волны
+
+- `sim/waves.gd` строит план волны через `m2/wave_gen.gd` и `m2/formations.gd`; формации не меняют бюджет награды, а локальный генератор зависит от зерна забега и номера волны.
+- `m2/chaos_memory.gd` — общая точка входа: наблюдения (`weather/observations.gd`), реакции (`weather/reactions.gd`) и постоянные эпохи (`weather/world.gd`, `weather/currents.gd`, `weather/road.gd`). Настройки реакций вынесены в `weather/reactions.gd`, тексты и значки — в `ui/world_events.gd`.
+- В кампании остаются авторские Стражи и Золотая лихорадка; Оковы, Колосс, Разлад, Панцирь, Последний рывок и Десятина доступны в обоих режимах. Подробности — в [описании реакций](../chaos-v4/reactive/README.md) и [правилах волн](../chaos-v4/waves.md).
 
 ## Эпохи в бесконечной игре
 

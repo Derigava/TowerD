@@ -11,19 +11,6 @@ const Bestiary := preload("res://scripts/ui/bestiary.gd")
 const Combos = preload("res://scripts/m2/combos.gd")
 const Magic := preload("res://scripts/ui/invocation.gd")
 const BondArt := preload("res://scripts/ui/bond_art.gd")
-const SHADOW_SEG := 22
-static var _shadow_cos := PackedFloat32Array()
-static var _shadow_sin := PackedFloat32Array()
-static func _ensure_shadow_lut() -> void:
-	if _shadow_cos.size() == SHADOW_SEG:
-		return
-	_shadow_cos.resize(SHADOW_SEG)
-	_shadow_sin.resize(SHADOW_SEG)
-	for i in SHADOW_SEG:
-		var a := TAU * float(i) / float(SHADOW_SEG)
-		_shadow_cos[i] = cos(a)
-		_shadow_sin[i] = sin(a)
-
 static func tick_aim(h, dt: float) -> void:
 	if not h._ok() or h.sim.paused:
 		return
@@ -498,20 +485,6 @@ static func draw_enemies(h) -> void:
 			h._health_bars.push_front([bar, frac, marks, int(e.get("merge_count", 1)), float(e.get("shell", 0)) / mhp])
 		else:
 			h._health_bars.append([bar, frac, marks])
-
-static func _draw_enemy_fallback(h, e: Dictionary, key: String, body: Rect2, dir: String,
-		clock: float, tint: Color, hit: float, form: String, p: Vector2, unit: float, kind: String) -> void:
-	var frame = h._sprites.enemy_walk_frame(form, clock, dir)
-	if frame.has("texture"):
-		var box = ActorArt.enemy_rect(form, p, h._cell)
-		var rim := ActorArt.rim_modulate()
-		rim.a = 0.36
-		for off in ActorArt.enemy_rim_offsets(h._cell):
-			h.draw_texture_rect_region(frame.texture, Rect2(box.position + off * 0.64, box.size), frame.src, rim)
-		h.draw_texture_rect_region(frame.texture, box, frame.src, tint)
-	else:
-		h.draw_circle(p, h._cell * 0.24, h.C_ENEMY)
-	h._draw_chaos_marker(p, h._cell * 0.24 * 0.42, kind, h.C_BG)
 
 static func enemy_marks(h, e: Dictionary) -> Array:
 	var harvest: bool = e.get("rc",0)>0 and h.sim.recipe_active(e.rc_cell) and h.sim.active_waves.any(func(w): return w.wave==e.get("wave",0) and w.get("extra",0)<h.sim.memory.reactions.cap(w.wave))

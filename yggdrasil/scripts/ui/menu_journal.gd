@@ -220,7 +220,10 @@ static func book(menu,vb: VBoxContainer) -> void:
 		var chapters = {"branches":"Башни и фракции","events":"События","vows":"Вериги","enemies":"Противники","combos":"Комбо"}
 		for key in chapters:
 			var chapter = menu.Kit.button(chapters[key],Vector2(0,36))
-			chapter.pressed.connect(func(k=key): menu.book_page=0; menu.open(k))
+			chapter.pressed.connect(func(k=key):
+				menu.book_page=0
+				menu._return_to_glossary=true
+				menu.open(k))
 			right.add_child(chapter)
 	else:
 		var rows := []

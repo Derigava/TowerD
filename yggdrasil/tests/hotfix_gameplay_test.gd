@@ -1,5 +1,5 @@
 extends SceneTree
-## Hotfix 1.0.1 gameplay regression suite (docs/hotfix-1.0.1.md, §«Игровая логика»).
+## Hotfix 1.0.1 gameplay regression suite.
 ##
 ## Reproduces the player reports on a *playable* match driven ONLY through the
 ## public API (build / attach / upgrade / toggle_recipe / start_wave / step):

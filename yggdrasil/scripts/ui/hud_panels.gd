@@ -27,7 +27,6 @@ static func _update_action_panel(hud) -> void:
 		return
 	var t = hud._tower_at(hud._selected)
 	var id = String(t.get("id", ""))
-	var lvl = int(t.get("level", 1))
 	hud._lbl_action_title.text = hud._type_name(id)
 
 	var lines: Array[String] = []
@@ -66,51 +65,15 @@ static func _update_action_panel(hud) -> void:
 	# pure attacker is never told about connecting.
 	var is_mod: bool = hud._is_modifier(id)
 	var connected: bool = host is Vector2i and host.x >= 0
-	if is_mod:
-		if not connected:
-			lines.append("Действие: нажмите «Соединить с…» и выберите соседнюю атаку.")
-		else:
-			lines.append("Действие: связано с носителем. Можно переподключить через «Соединить с…».")
-	# Legacy HUD fixtures can expose upgrade rows without the talent system.
 	var rows: Dictionary = hud._upgrade_rows(hud.sim)
-	if not rows.is_empty():
-		if hud.sim.has_method("cast_roots"):
-			if not hud.sim.ATTACKERS.has(id):
-				lines.append("Поддержка комбо · нужен III уровень" if lvl < 3 else "Поддержка комбо готова")
-		else:
-			lines.append("За максимум ветки особого бонуса нет.")
-		var capped = 0
-		for row in rows.values():
-			if int(row.get("target", 0)) > 0 and int(row.level) >= int(row.target):
-				capped += 1
-		if capped > 0 and not hud.sim.has_method("cast_roots"):
-			lines.append("Условие выполнено для веток: %d из %d" % [capped, rows.size()])
-	if hud.sim.has_method("special_ready") and hud.sim.has_method("cast_roots"):
-		var skill: Array = hud.Talents.DATA[id]
-		var status_skill = hud.Talents.hint(id)
-		if hud.sim.special_ready(hud._selected):
-			var delay = maxf(t.get("skill_cd",0),t.get("combo_cd",0))
-			status_skill = "🙂 готово" if delay <= 0 else "%.1f с" % delay
-		lines.append("%s · %s" % [skill[0],status_skill])
-		lines.append(skill[3])
-	if t.get("combo_cd",0)>0 and hud.Combos.TABLE.has(t.get("last_combo","")):
-		var formation_role = "Ведущая" if t.combo_lead==hud._selected else "Помощник"
-		lines.append("%s · %s · %.1f с" % [formation_role,hud.Combos.TABLE[t.last_combo][0],t.combo_cd])
-	hud._lbl_action_info.text = hud._lore(id)
-	hud._lbl_action_info.mouse_filter = Control.MOUSE_FILTER_PASS
-	hud._lbl_action_info.tooltip_text = "\n".join(lines)
+	hud._lbl_action_info.text = "Проклятие оков" if t.has("bound") else ""
+	hud._lbl_action_info.visible = t.has("bound")
+	hud._lbl_action_title.tooltip_text = "\n".join(lines)
 
 	# Upgrade control: per-stat rows when the sim exposes independent tracks,
 	# otherwise the single legacy group button (fixed-geometry roles / M2 sims).
 	var has_rows: bool = not rows.is_empty()
 	hud._btn_learn.visible = false
-	if hud.sim.has_method("talent_plan"):
-		var plan: Dictionary = hud.sim.talent_plan(hud._selected)
-		if not plan.is_empty():
-			hud._btn_learn.visible = true
-			hud._btn_learn.disabled = plan.cost > hud.sim.material
-			hud._btn_learn.text = "%s · %d мат." % [hud.Talents.DATA[id][0],plan.cost]
-			hud._btn_learn.tooltip_text = "Открыть способность. " + hud.Talents.DATA[id][3] if not hud._btn_learn.disabled else "Не хватает %d материи" % (plan.cost-hud.sim.material)
 	hud._btn_upgrade.visible = not has_rows
 	if not has_rows:
 		var uc: int = int(hud.sim.upgrade_cost(hud._selected))

@@ -52,8 +52,17 @@ func prepare(strokes: Array,clock: float) -> void:
 			var side := tangent.orthogonal()
 			if side.y>0 or (side.y==0 and side.x>0):
 				side = -side
+			var cs := cos(seed)
+			var sn := sin(seed)
 			_beds.append({"point":point,"bank":side,"seed":seed,"tilt":atan2(side.x,-side.y),
-					"variant":posmod(int(seed*23),3)})
+					"variant":posmod(int(seed*23),3),
+					"cos_seed":cs,"sin_seed":sn,
+					"tilt_base":atan2(side.x,-side.y)+(0.055+0.065*absf(side.x))*cs,
+					"width_base":0.70+0.10*sin(seed*3.0),
+					"sin091":sin(seed*0.91),
+					"sin2":sin(seed*2.0),
+					"light_base":0.93+0.10*sin(seed*1.35),
+					"flip":cs>0})
 
 func grow(center: Vector2,radius: float,opacity: float) -> void:
 	if radius<=0 or opacity<=0:
@@ -85,32 +94,33 @@ func draw_bank(c: CanvasItem,origin: Vector2,unit: float,front: bool) -> void:
 		return
 	var sheet := _sheet(1 if unit>=108 else 2)
 	var scale := sheet.get_width()/float(SHEET.get_width())
+	var st := sin(_time*1.66)
+	var ct := cos(_time*1.66)
 	for i in _strength:
 		var b: Dictionary = _beds[i]
 		var a: float = _strength[i]
 		var lift: float = _caught.get(i,0.0)
-		var seed: float = b.seed
 		var vertical: float = absf(b.bank.x)
-		var drift := sin(seed+_time*1.66)
+		var drift: float = float(b.sin_seed)*ct+float(b.cos_seed)*st
 		var pos: Vector2 = origin+unit*b.point
-		var tilt: float = b.tilt+(0.055+0.065*vertical)*cos(seed)+0.015*drift
-		var width := 0.70+0.10*sin(seed*3.0)
+		var tilt: float = float(b.tilt_base)+0.015*drift
+		var width: float = float(b.width_base)
 		var row := 0
 		var col: int = b.variant
 		if not front:
 			# The slabs part first. The two banks then grow over the fracture.
 			var stone := pos+Vector2.UP*unit*(0.046*a+0.023*lift)
-			Terrain.stamp(c,6+col,stone,unit*(0.43+0.20*a),b.tilt+0.13*sin(seed)*a,minf(0.54,a*0.84))
+			Terrain.stamp(c,6+col,stone,unit*(0.43+0.20*a),float(b.tilt)+0.13*float(b.sin_seed)*a,minf(0.54,a*0.84))
 		if front:
 			# Branches extend over the near edge of the road as a snare closes.
 			row = 2
 			col = (col+1)%3
-			pos -= unit*b.bank*(0.170+0.023*vertical+0.026*sin(seed*0.91)-0.022*lift)
-			pos += unit*b.bank.orthogonal()*0.065*cos(seed)
+			pos -= unit*b.bank*(0.170+0.023*vertical+0.026*float(b.sin091)-0.022*lift)
+			pos += unit*b.bank.orthogonal()*0.065*float(b.cos_seed)
 			width *= 0.91+0.09*lift
 		else:
-			pos += unit*b.bank*(0.146+0.031*vertical+0.031*cos(seed))
-			if sin(seed*2.0)>0.51 and vertical<0.65:
+			pos += unit*b.bank*(0.146+0.031*vertical+0.031*float(b.cos_seed))
+			if float(b.sin2)>0.51 and vertical<0.65:
 				row = 1
 				width *= 0.86
 		var h: float = width*HEIGHT[row]/496.0*(1.0-0.18*vertical)
@@ -118,8 +128,8 @@ func draw_bank(c: CanvasItem,origin: Vector2,unit: float,front: bool) -> void:
 		size.y *= (0.72 if front else 0.82)*(0.72+0.28*a)*(1+0.025*drift+lift*(0.12 if front else 0.08))
 		pos.y += unit*(0.055 if front else 0.012)*(1.0-vertical)
 		var src := Rect2(8+512*col,TOP[row],496,HEIGHT[row])
-		var light := 0.93+0.10*sin(seed*1.35)+0.24*lift
+		var light: float = float(b.light_base)+0.24*lift
 		var ink := Color(light,light*1.06,light*1.14,smoothstep(0.0,0.61,a))
-		c.draw_set_transform(pos,tilt,Vector2(-1 if cos(seed)>0 else 1,1))
+		c.draw_set_transform(pos,tilt,Vector2(-1 if b.flip else 1,1))
 		c.draw_texture_rect_region(sheet,Rect2(-size*Vector2(0.5,0.66-0.16*vertical),size),Rect2(src.position*scale,src.size*scale),ink)
 	c.draw_set_transform(Vector2.ZERO)

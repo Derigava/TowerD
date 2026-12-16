@@ -39,10 +39,16 @@ var _mobile := OS.has_feature("mobile")
 var _pointer := Vector2.ZERO         ## last pointer position (board space)
 var _notice := ""
 const WeatherArt := preload("res://scripts/ui/weather_art.gd")
+const EventBanner := preload("res://scripts/ui/event_banner.gd")
 var _sky := preload("res://scripts/ui/epoch_sky.gd").new()
 var _epoch_t := 0.0
 var _epoch_slots := 0
 var _notice_t := 0.0
+# Large golden achievement-style banner for world events (epochs, reactions, hunts).
+var _event_text := ""
+var _event_t := 0.0
+var _event_duration := 0.0
+var _event_queue: Array = []
 
 # --- 1.0.1 drag & drop palette -> board -------------------------------------
 var _drag_type := ""                 ## palette id being dragged ("" = no drag)
@@ -103,9 +109,6 @@ var _lbl_title: Label
 var _lbl_mat: Label
 var _lbl_int: Label
 var _lbl_wave: Label
-var _btn_pause: Button
-var _btn_roots := Button.new()
-var _btn_auto := Button.new()
 var _btn_speed: Button
 var _btn_wave: Button
 var _btn_reset: Button
@@ -204,6 +207,11 @@ var _forecast_line := ""
 
 var _world := preload("res://scripts/ui/living_world.gd").new()
 var _forest := preload("res://scripts/ui/forest_edges.gd").new()
+var _terrain_cache: Dictionary = {}
+var _tower_decor_cache: Dictionary = {}
+var _tower_bakes: Dictionary = {}
+var _tower_bakes_order: Array = []
+var _bake_sig: Array = []
 
 # Place health bars once, after the combat layer.
 var _victim_points := {}

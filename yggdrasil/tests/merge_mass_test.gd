@@ -46,9 +46,15 @@ func test_spawn_health() -> void:
 		check(base_health and count==cfg.specials.merge,"wave %d spawns the planned pack at base health"%n)
 
 
+# The mass fixtures below require exactly four adjacent merges before the first
+# split and exactly 18 merges across six waves. Exercise procedural plans above.
+class OrderedWave extends "res://scripts/sim.gd":
+	func wave_config(n: int) -> Dictionary:
+		return WaveGen.wave_config(n,Maps.resolve(map_id),mode)
+
 # Even in a single wave a merged pack is much larger than a split offspring.
 func test_single_wave() -> void:
-	var s := Sim.new()
+	var s := OrderedWave.new()
 	s.new_game("origin",Sim.MODE_CAMPAIGN)
 	s.start_specific(42)
 	var hp: float = s.wave_config(42).hp
@@ -59,7 +65,7 @@ func test_single_wave() -> void:
 		for e in s.enemies:
 			if e.kind=="merge" and pack.is_empty():
 				pack = e
-				s.cast_roots()
+				for enemy in s.enemies: enemy.frozen=2.5
 			if e.kind=="split":
 				split = e
 		if not split.is_empty():
@@ -72,10 +78,10 @@ func test_single_wave() -> void:
 	print("Wave 42: %.1f base HP, %.1f merged, %.1f split" % [hp,pack.max_hp,child.max_hp])
 
 
-# Real campaign queue, no towers. The first pack gets caught in world roots.
+# Real campaign queue, no towers. The first pack gets caught in a test freeze.
 # Reconstruct each mass from spawn events, including merges of merged groups.
 func test_overlap() -> void:
-	var s := Sim.new()
+	var s := OrderedWave.new()
 	s.new_game("origin",Sim.MODE_CAMPAIGN)
 	var arrivals := {}
 	s.encountered.connect(func(e):
@@ -86,8 +92,8 @@ func test_overlap() -> void:
 	check(s.start_wave(),"launch waves 35–40")
 	for i in 300:
 		s.step(DT)
-		if not arrivals.is_empty() and not s.roots_spent:
-			s.cast_roots()
+		if arrivals.size()==1:
+			for enemy in s.enemies: enemy.frozen=2.5
 	var seen := {}
 	var largest := 1.0
 	for e in s.enemies:

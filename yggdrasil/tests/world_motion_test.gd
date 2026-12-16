@@ -86,7 +86,7 @@ func test_growth():
 			check(trace[0]!=path[0],"portal marker on a bend must snap to paving")
 
 func test_atlases():
-	check(Bestiary.ROWS.size()==13 and Bestiary.portrait("missing")==null,"enemy catalog")
+	check(Bestiary.ROWS.size()==15 and Bestiary.portrait("missing")==null,"enemy catalog")
 	var count := 0
 	for key in Bestiary.ROWS:
 		var row: Array = Bestiary.ROWS[key]
@@ -95,7 +95,7 @@ func test_atlases():
 			var region := Rect2(frame[0],frame[1],frame[2],frame[3])
 			check(Rect2(Vector2.ZERO,row[0].get_size()).encloses(region),"pose outside sheet")
 			count += 1
-	check(count==84,"enemy poses")
+	check(count==96,"enemy poses")
 	for tile in 16:
 		check(Magic.texture(tile).get_size().x>0,"invocation tile")
 	for level in [1,2]:

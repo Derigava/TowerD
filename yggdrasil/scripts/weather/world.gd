@@ -37,6 +37,14 @@ func child(s,e: Dictionary,id: String,step: float) -> void:
 	v.merge({"fn2":"","born":true,"adaptation":id,"slow":0.0,"poison":0.0,
 		"speed_base":e.get("speed_base",1.0),"progress":step},true)
 	s._register_child_route(e,v)
+	if id=="fire":
+		v.charred=true
+		v.cinder=3.0
+	if id=="loop": v.anchored=true
+	if id=="loop" and "venom" in s.memory.known and e.get("poison",0)>0:
+		road.under(v,true).gas=4.0
+		e.poison=0.0
+		e.erase("venom")
 	if id=="loop" and "frost" in s.memory.known:
 		s.Talents.hold(v,"ice",1.4)
 	s.enemies.append(v)
@@ -76,7 +84,7 @@ func shatter(s,e: Dictionary) -> void:
 func echo(e: Dictionary,step: float) -> void:
 	if e.has("born") or e.has("past"): return
 	e.past = step
-	e.echo_in = 1.6
+	e.loop_echo_in = 1.6
 	e.adaptation = "loop"
 
 func tick(s,dt: float) -> void:
@@ -92,24 +100,44 @@ func tick(s,dt: float) -> void:
 	var line := []
 	for e in s.enemies:
 		if e.hp<=0: continue
-		if e.has("echo_in"):
-			e.echo_in -= delta
-			if e.echo_in<=0:
-				e.erase("echo_in")
+		if e.has("loop_echo_in"):
+			e.loop_echo_in -= delta
+			if e.loop_echo_in<=0:
+				e.erase("loop_echo_in")
 				echoes.append(e)
 		var z := road.under(e)
 		if not z.is_empty(): contact(s,e,z,known)
 		else: e.erase("last_site")
 		if "charge" in known and e.get("charge",0)>0: currents.conduct(s,e)
-		if "frost" in known: line.append(e)
+		adapt(s,e,known,delta)
+		if "frost" in known:
+			if "fire" in known and not e.has("exposed") and e.get("burn",0)>0 and e.get("holds",{}).has("ice"):
+				e.burn=0.0
+				currents.thaw(s,e)
+				road.under(e,true).thaw=3.0
+			line.append(e)
 	for e in echoes:
-		if e.hp>0: child(s,e,"loop",e.past)
+		if e.hp>0:
+			child(s,e,"loop",e.past)
+			e.anchored=true
 	if not line.is_empty(): queue_ice(s,line)
 
 func contact(s,e: Dictionary,z: Dictionary,known: Array) -> void:
 	var first: bool = e.get("last_site",-1)!=z.step
 	e.last_site = z.step
-	if z.has("ice") and not z.has("cool"):
+	if first and e.has("colossus") and "frost" in known and z.has("ice"):
+		z.thaw=4.0
+		s.volley.flash("shard",s._e_pos(e),s._e_pos(e),0.4)
+	if first and e.has("shaman") and "roots" in known and z.has("root"):
+		road.grow(z)
+	if z.has("fissure"):
+		e.exposed=2.0
+		e.erase("cinder")
+		e.erase("melt")
+		e.erase("rush")
+	elif z.has("thaw"):
+		currents.thaw(s,e)
+	elif z.has("ice") and not z.has("cool"):
 		z.cool = 4.0
 		e.adaptation = "frost"
 		s.Talents.hold(e,"ice",1.25)
@@ -124,13 +152,21 @@ func contact(s,e: Dictionary,z: Dictionary,known: Array) -> void:
 			s.volley.flash("flare",p,p,0.38)
 			for v in s._targets_in_range(p,1.6,"area"): s._damage(v,5+0.18*e.max_hp)
 		elif first:
-			s._apply_poison(e)
+			if e.has("filter"): e.rush=maxf(e.get("rush",0),0.85)
+			else: s._apply_poison(e)
+			if "frost" in known and z.has("ice"):
+				z.thaw=2.0
+				currents.thaw(s,e)
 			if not e.has("inhaled"):
 				e.inhaled = true
 				e.rush = 0.85
 			e.adaptation = "venom"
-	if z.has("ion"): e.charge = maxf(e.get("charge",0),2.0)
-	if z.has("prism"):
+	if z.has("plasma"):
+		e.burn=0.0
+		e.rush=maxf(e.get("rush",0),0.65)
+	if z.has("ion") or z.has("live_root") or z.has("plasma"):
+		e.charge = maxf(e.get("charge",0),2.0)
+	if (z.has("prism") or z.has("mirror")) and not e.has("exposed"):
 		e.prismatic = true
 		e.adaptation = "beam"
 	if z.has("rift") and e.get("frozen",0)<=0 and first and not e.has("past") and not e.has("born") and not e.has("warden"):
@@ -148,7 +184,10 @@ func contact(s,e: Dictionary,z: Dictionary,known: Array) -> void:
 		# at every cell until the entire column has skipped the defence.
 		e.burrowed = true
 		z.visits = int(z.get("visits",0))+1
-		if int(z.visits)%3!=0: return
+		if int(z.visits)%3!=0 and e.get("loot",0)<=0 and not e.has("reserve_rush"): return
+		e.dig=2.0
+		if "loop" in known and e.has("loop_echo_in"): e.past=float(exit.step)
+		if "venom" in known and z.has("gas"): exit.gas=4.0
 		e.adaptation = "roots"
 		s.Talents.hold(e,"emerge",0.45)
 		s.volley.flash("burrow",s._e_pos(e),road.point(s,exit),0.45)
@@ -170,7 +209,65 @@ func queue_ice(s,line: Array) -> void:
 			e.barrier = maxf(e.progress,front.progress-0.2)
 			if front.progress-e.progress<0.38:
 				e.queued = true
-				front.frozen = maxf(0,front.frozen-0.06)
+				var holds: Dictionary=front.get("holds",{})
+				if holds.has("ice"):
+					holds.ice=maxf(0,holds.ice-0.06)
+					front.frozen=holds.values().max()
 		elif e.erase("queued"):
 			e.rush = 0.9
 			s.volley.flash("shard",s._e_pos(e),s._e_pos(e),0.22)
+
+# Each defence is earned once per traveller. A combo can spend that defence
+# before the next tower fires. Effects from unrelated schools keep their clocks.
+func adapt(s,e: Dictionary,known: Array,dt: float) -> void:
+	for key in ["cinder","filter","dig","melt","exposed"]:
+		if e.has(key):
+			e[key]-=dt
+			if e[key]<=0: e.erase(key)
+	if e.has("exposed"): return
+	if "fire" in known and e.get("burn",0)>0:
+		e.heating=e.get("heating",0.0)+dt
+		if e.get("heating",0)>=1.0 and not e.has("charred"):
+			e.charred=true
+			e.cinder=2.2
+			e.rush=0.8
+			s.volley.flash("flare",s._e_pos(e),s._e_pos(e),0.36)
+		if e.has("cinder"): e.burn=0.0
+	if "venom" in known and e.get("venom",0)>=2 and not e.has("purged"):
+		e.purged=true
+		e.filter=2.0
+		e.poison=0.0
+		e.erase("venom")
+		road.under(e,true).gas=4.0
+		e.rush=0.85
+		s.volley.flash("venom",s._e_pos(e),s._e_pos(e),0.32)
+	if "frost" in known and e.get("holds",{}).has("ice"):
+		e.chill_time=e.get("chill_time",0.0)+dt
+		if e.chill_time>=0.7 and not e.has("cracked"):
+			e.cracked=true
+			e.melt=2.0
+			road.under(e,true).thaw=2.0
+			currents.thaw(s,e)
+
+func break_guard(s,e: Dictionary,code: String) -> void:
+	var active := e.has("cracked") or e.has("charred") or e.has("purged")
+	if e.erase("resonance"):
+		e.erase("beats")
+		s.volley.flash("breach",s._e_pos(e),s._e_pos(e),0.28)
+	if "F" in code and "I" in code and "frost" in s.memory.known and "fire" in s.memory.known:
+		var z:=road.under(e,true)
+		z.erase("thaw")
+		z.fissure=3.0
+		active=true
+	for key in ["cinder","filter","dig","melt","prismatic","rush"]:
+		if e.erase(key): active=true
+	if e.has("loop_echo_in") and ("p" in code or "I" in code):
+		e.erase("loop_echo_in")
+		active=true
+	if e.has("loot") and ("Y" in code or "m" in code):
+		currents.recover(s,e)
+		active=true
+	if not active: return
+	var fresh := not e.has("exposed")
+	e.exposed=2.0
+	if fresh: s.volley.flash("breach",s._e_pos(e),s._e_pos(e),0.32)

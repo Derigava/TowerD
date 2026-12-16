@@ -10,7 +10,7 @@ func check(ok: bool, msg: String) -> void:
 
 func _initialize() -> void:
 	for n in Sim.Wardens.NAMES:
-		for cancel in [true, false]:
+		for defeat in [true, false]:
 			var s := Sim.new()
 			s.new_game("origin", "campaign")
 			check(s.start_specific(n), "start milestone")
@@ -21,17 +21,15 @@ func _initialize() -> void:
 			e.windup = 0.05
 			e.hp *= 0.5
 			var hp := float(e.hp)
-			if cancel:
-				check(s.cast_roots(), "manual interrupt")
 			s.step(0.06)
-			check(e.interrupted == cancel and e.cast_index == 1, "interrupt at cast time")
-			if cancel:
+			check(not e.interrupted and e.cast_index == 1, "warden casts without global interruption")
+			if defeat:
 				s.integrity = 12
 				e.hp = 0
 				s.step(0.016)
 				check(s.integrity == 14, "warden heals the tree once")
-			if not cancel:
+			if not defeat:
 				check(e.hp > hp if n == 20 else e.get("surge", 0) > 0, "distinct skills")
-			check(s.restore(s.checkpoint()) and s.wave == n and not s.roots_spent, "restart milestone")
+			check(s.restore(s.checkpoint()) and s.wave == n, "restart milestone")
 	print("Warden checks: %d errors" % errors)
 	quit(int(errors != 0))

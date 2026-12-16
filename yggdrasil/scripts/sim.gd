@@ -10,6 +10,10 @@ const Persistence := preload("res://scripts/sim/persistence.gd")
 
 const SHOT_TTL: float = 0.09
 
+var wave_seed: int
+var shaman_due := 0
+var truce := 0
+
 func fusion_risk() -> int:
 	if not adaptive() or not can_start():
 		return 0
@@ -17,6 +21,10 @@ func fusion_risk() -> int:
 		if e.progress<=Chaos.MERGE_DIST and Confluence.eligible(e):
 			return int(e.get("merge_count",1))+1
 	return 0
+
+func connected_tower(cell: Vector2i) -> bool:
+	var t: Dictionary=towers.get(cell,{})
+	return not t.is_empty() and not t.has("bound") and not t.has("discord") and not memory.world.currents.relays.has(cell)
 
 func adaptive() -> bool:
 	return mode==MODE_ENDLESS and battle_context.is_empty()
@@ -29,6 +37,7 @@ func reset() -> void:
 	_reset_to(Maps.DEFAULT_ID)
 
 func _reset_to(id: String, custom: Array = []) -> void:
+	wave_seed = randi()
 	map_id = id if Maps.has(id) else Maps.DEFAULT_ID
 	_map_tuning = Maps.tuning(map_id)
 	_extra_route_cells = {}
@@ -41,6 +50,8 @@ func _reset_to(id: String, custom: Array = []) -> void:
 	speed = 1
 	revision = 0
 	last_error = ""
+	shaman_due = 0
+	truce = 0
 	memory = Memory.new()
 	mode = MODE_ENDLESS
 	best_wave = 0
@@ -144,16 +155,6 @@ func _primary_route(id: String) -> Array:
 func map_name() -> String:
 	return String(Maps.resolve(map_id).get("name", map_id))
 
-func can_cast_roots() -> bool:
-	return ExpeditionRules.allows_roots(battle_context) and phase == "active" and not paused and not roots_spent and not enemies.is_empty()
-
-func cast_roots() -> bool:
-	if not can_cast_roots():
-		return false
-	roots_left = ROOT_DURATION
-	roots_spent = true
-	return true
-
 # Stable entry points for scenes, callbacks and tests.
 
 # MirrorSupply
@@ -171,7 +172,6 @@ func integrity_cap() -> int: return MirrorSupply.integrity_cap(self)
 func tower_allowed(id: String) -> bool: return MirrorSupply.tower_allowed(self, id)
 func attach_allowed() -> bool: return MirrorSupply.attach_allowed(self)
 func sell_allowed() -> bool: return MirrorSupply.sell_allowed(self)
-func roots_allowed() -> bool: return MirrorSupply.roots_allowed(self)
 
 # Waves
 func _clear_wave_state() -> void: Waves._clear_wave_state(self)
@@ -267,9 +267,6 @@ func _recipe_valid_for(leader: Vector2i, members: Array) -> bool: return Linking
 func enemy_pos(progress: float) -> Vector2: return Routes.enemy_pos(self, progress)
 func enemy_position(e: Dictionary) -> Vector2: return Routes.enemy_position(self, e)
 func _e_pos(e: Dictionary) -> Vector2:
-	if _routes.is_empty():
-		var cached: Variant = _ep_cache.get(e.progress)
-		if cached!=null: return cached
 	return Routes.enemy_position(self,e)
 func _pos_on_route(route: Array, progress: float) -> Vector2: return Routes._pos_on_route(self, route, progress)
 func route_of(e: Dictionary) -> Array: return Routes.route_of(self, e)

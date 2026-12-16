@@ -10,8 +10,6 @@ static func _clear_wave_state(sim) -> void:
 		tower.erase("last_combo")
 		tower.erase("stone")
 		tower.erase("combo_lead")
-	sim.roots_left = 0.0
-	sim.roots_spent = false
 	sim._spawned = 0
 	sim._spawn_total = 0
 	sim._spawn_timer = 0.0
@@ -31,7 +29,10 @@ static func _reset_portals(sim) -> void:
 ## waves 11..50, an endless run keeps the endless ramp. ONE entry point for both
 ## the battle and the forecast, so the HUD can never show a different wave.
 static func wave_config(sim, n: int) -> Dictionary:
-	return sim.WaveGen.wave_config(n, sim.Maps.resolve(sim.map_id), sim.mode)
+	var cfg: Dictionary = sim.WaveGen.wave_config(n, sim.Maps.resolve(sim.map_id), sim.mode)
+	if not sim.expedition_active():
+		preload("res://scripts/m2/formations.gd").arrange(cfg,n,sim.wave_seed)
+	return cfg
 
 ## Backwards-compatible random access into the endless progression.
 static func wave_cfg(sim, n: int) -> Dictionary:
@@ -63,7 +64,7 @@ static func can_start(sim) -> bool:
 static func max_active_waves(sim) -> int:
 	return sim.MAX_ACTIVE_WAVES
 
-## True while at least one started wave still has enemies on the map.
+## Includes pauses between detachments.
 static func waves_in_flight(sim) -> bool:
 	return not sim.active_waves.is_empty()
 
@@ -129,7 +130,8 @@ static func start_wave(sim) -> bool:
 	if launched.is_empty():
 		return false
 	sim._start_rev = sim.revision + 1
-	sim.material += maxi(0, bonus)
+	if bonus>0:
+		sim.memory.reactions.pay(sim,bonus,launched.back(),0,0.0,true)
 	_after_start(sim)
 	return true
 
@@ -137,8 +139,8 @@ static func start_wave(sim) -> bool:
 static func early_start_bonus(sim) -> int:
 	if sim.phase == "win" or sim.phase == "loss" or sim.expedition_active():
 		return 0
-	# A pending spawn alone is not a risk: enemies must already be on the board.
-	if sim.enemies.is_empty() or not waves_in_flight(sim) or sim.active_waves.size() >= sim.MAX_ACTIVE_WAVES:
+	# The next detachment is already committed, even on an empty road.
+	if not waves_in_flight(sim) or sim.active_waves.size() >= sim.MAX_ACTIVE_WAVES:
 		return 0
 	return sim.OVERLAP_BONUS
 
@@ -182,7 +184,7 @@ static func start_specific(sim, n: int) -> bool:
 	if sim.expedition_active() and (not sim.active_waves.is_empty() or n != next_wave(sim)):
 		sim.last_error = "В экспедиции доступна только следующая волна"
 		return false
-	if not _launch_wave(sim, n, false):
+	if n<next_wave(sim) or not _launch_wave(sim, n, false):
 		return false
 	sim._start_rev = sim.revision + 1
 	_after_start(sim)
@@ -204,13 +206,13 @@ static func _prep_time(sim) -> float:
 
 ## Create the runtime state of one wave: own spawner, own budget, own plan.
 static func _launch_wave(sim, n: int, _auto: bool) -> bool:
-	if not _launchable(sim, n):
+	if not _launchable(sim, n) or n<=sim._last_started:
 		sim.last_error = "Нет доступной волны"
 		return false
 	if sim.active_waves.size() >= sim.MAX_ACTIVE_WAVES or (sim.expedition_active() and not sim.active_waves.is_empty()):
 		sim.last_error = "Слишком много одновременных волн"
 		return false
-	var cfg: Dictionary = wave_config(sim, n)
+	var cfg: Dictionary = sim.wave_config(n)
 	if sim.active_waves.is_empty():
 		if sim.expedition_active():
 			sim.battle_context["started"] = true
@@ -225,7 +227,16 @@ static func _launch_wave(sim, n: int, _auto: bool) -> bool:
 		"plan": _build_spawn_plan(sim, cfg),
 	}
 	if sim.adaptive():
-		sim.memory.prepare(sim,entry)
+		if sim.shaman_due==0 and sim.memory.reactions.state.lock<=0:
+			sim.memory.prepare(sim,entry)
+		else:
+			sim.memory.notice=""
+			sim.memory.announcing=false
+	if not sim.expedition_active():
+		var r = sim.memory.reactions
+		r.launch(sim,entry)
+		r.prepare_tithe(sim,entry)
+		if not sim.memory.announcing and not r.state.collecting: r.shell(sim,entry)
 	sim.active_waves.append(entry)
 	sim.wave = maxi(sim.wave, n + 1)
 	sim.phase = "active"
@@ -239,6 +250,7 @@ static func auto_start(sim) -> bool:
 	return start_wave(sim)
 
 static func _build_spawn_plan(sim, cfg: Dictionary) -> Array:
+	if cfg.has("plan"): return cfg.plan.duplicate()
 	var count: int = int(cfg["count"])
 	var healers: int = int(cfg.get("healers", 0))
 	var specials: Dictionary = cfg.get("specials", {})
@@ -272,7 +284,7 @@ static func wave_preview(sim) -> String:
 		return "Финал: идёт последняя волна %d — после зачистки победа." % sim.CAMPAIGN_WAVES
 	if sim.expedition_active() and n > sim.ExpeditionRules.wave_limit(sim.battle_context):
 		return "Финал поля: идёт волна %d — после зачистки победа." % sim.ExpeditionRules.wave_limit(sim.battle_context)
-	return sim.WaveGen.preview(n, sim.Maps.resolve(sim.map_id), sim.Chaos.NAMES, sim.mode)
+	return sim.WaveGen.preview(n, sim.Maps.resolve(sim.map_id), sim.Chaos.NAMES, sim.mode, sim.wave_config(n))
 
 static func set_speed(sim, value: int) -> void:
 	if (value == 1 or value == 2) and sim.speed != value:
@@ -325,6 +337,8 @@ static func _check_wave_end(sim) -> void:
 		for entry in sim.active_waves:
 			if entry.spawned<entry.total: support[entry.wave] = true
 		for core in cores: sim.Confluence.shed(core,support)
+	if per_wave.is_empty() and sim.active_waves.all(func(w): return w.spawned>=w.total):
+		sim._fx.harvest_remaining(sim)
 	var kept: Array = []
 	var cleared := []
 	var finished: int = 0
@@ -335,21 +349,25 @@ static func _check_wave_end(sim) -> void:
 		else:
 			finished += 1
 			cleared.append(n)
+			if not sim.expedition_active(): sim.memory.reactions.finish(sim,entry)
 			if int(entry["total"]) > 0:
 				sim.material += sim.WAVE_STIPEND
 	if finished == 0:
 		return
 
 	sim.active_waves = kept
-	if sim.active_waves.is_empty():
-		sim._fx.harvest_remaining(sim)
+	if kept.is_empty():
+		sim._fx._trans_timer.clear()
+		sim._fx._trans_total=0
+		sim._fx._collect_total=0
+		sim._fx._recipe_awarded=0
 		_clear_wave_state(sim)
 	sim.prep_timer = _prep_time(sim)
 	sim.prep_running = true
 	sim.wave = maxi(sim.wave, sim._last_started + 1)
-	sim.best_wave = maxi(sim.best_wave, sim._last_started)
+	sim.best_wave = maxi(sim.best_wave, cleared.max())
 	sim.revision += 1
-	if sim.adaptive():
+	if not sim.expedition_active():
 		sim.memory.hunting = kept.any(func(entry): return entry.has("hunt"))
 		if kept.is_empty(): sim.memory.world.clear_battle(sim)
 		for n in cleared: sim.memory.resolve(sim,n)

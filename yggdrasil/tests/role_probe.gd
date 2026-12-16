@@ -167,11 +167,6 @@ func play(code: String, scenario: int) -> bool:
 		if s.next_wave()!=w or not s.start_wave():
 			return false
 		for tick in 7200:
-			if not s.roots_spent:
-				for e in s.enemies:
-					if e.progress>=8.0 or (e.has("warden") and e.windup<=0.5):
-						s.cast_roots()
-						break
 			s.step(1.0/60)
 			if s.phase=="loss" or not s.waves_in_flight():
 				break

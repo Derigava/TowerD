@@ -19,6 +19,8 @@ func run() -> void:
 	observations()
 	field_cycle()
 	planning()
+	storm()
+	counterplay()
 	behaviour()
 	boundaries()
 	await screen()
@@ -99,7 +101,7 @@ func planning() -> void:
 		check(m.forecast(10,entry.plan).weather==id and id not in m.known,"pure forecast "+id)
 		m.prepare(s,entry)
 		check(m.active==id and entry.plan==previous and Art.MOTIF.has(id),"no carrier required "+id)
-	check(m.known.size()==8 and Memory.Catalog.PAIRS.size()==8,"catalog")
+	check(m.known.size()==8 and Memory.Catalog.PAIRS.size()==18,"catalog")
 	check(s.start_wave(),"integrated run")
 	for i in 900: s.step(1.0/60)
 	check(s.phase!="loss","stacked epochs advance")
@@ -260,7 +262,7 @@ func screen() -> void:
 	var hud = game.hud
 	hud.bind(s)
 	hud.refresh()
-	check("Пепельный" in hud._forecast(false) and "стекло" in hud._forecast_detail,"telegraph")
+	check("Пепельный" not in hud._forecast(false) and "стекло" not in hud._forecast_detail,"hidden until onset")
 	var audio = root.get_node("AudioEngine")
 	check(audio.has_sound("weather"),"audio import")
 	s.start_wave()
@@ -268,7 +270,10 @@ func screen() -> void:
 		check(audio.get_playing_count("weather")==1,"one sound")
 	else:
 		check(audio._cooldowns.weather>=0,"requested weather cue")
-	check(hud._epoch_t>0 and s.memory.notice=="Пепельный век" and not hud._notice_panel.visible,"title only")
+	check(hud._intro.id=="fire" and s.memory.notice=="Пепельный век" and not hud._notice_panel.visible,"title only")
+	check(hud._intro.visible and s.paused,"epoch pauses for golden introduction")
+	hud._process(6.0)
+	check(not s.paused,"event resumes")
 	check("Пепельный" not in hud._forecast(true),"no repeated title")
 	hud._epoch_t = 2.0
 	for i in 150: s.step(1.0/60)
@@ -282,8 +287,15 @@ func screen() -> void:
 	hud._process(2.1)
 	check(hud._epoch_t==0 and hud._epoch_slots==1,"persistent sign")
 	hud._handle_tap(Art.slot(hud,0).get_center())
-	check("стекло" in hud._notice,"tap sign")
+	check("стекло" not in hud._notice,"no combat tutorial")
 	await seasons(s,hud)
+	hud.set_notice("")
+	s.memory.reactions.event(s,"chains","Проклятие оков")
+	hud.refresh()
+	check(hud._intro.visible and hud._intro.id=="chains","reaction introduction")
+	check(s.memory.reactions.message=="" and not hud._notice_panel.visible,"reaction consumed once")
+	hud._process(6.0)
+	check(not hud._intro.visible,"introduction expires")
 	if DisplayServer.get_name()!="headless": await create_timer(1.6).timeout
 	game.queue_free()
 	await process_frame
@@ -312,3 +324,85 @@ func seasons(s,h) -> void:
 	s.new_game("origin","campaign")
 	h.bind(s)
 	check(not h._sky.prepare(h) and not h._sky.layer.visible and h._sky.road_light==Color.WHITE,"restore neutral palette")
+
+func storm() -> void:
+	for frost in [false,true]:
+		var s := Sim.new()
+		s.material=1000
+		for x in [2,3,4,5,10]: check(s.build(Vector2i(x,2),"electric"),"storm layout")
+		var w=s.memory.world
+		s.memory.known=["charge","fire","roots"]
+		if frost: s.memory.known.append("frost")
+		for id in s.memory.known: w.begin(s,id)
+		var e := enemy(s,2)
+		e.hp=10000
+		e.burn=2.0
+		s.Talents.hold(e,"snare",0.3)
+		if frost: s.Talents.hold(e,"ice",1.5)
+		var z=w.road.under(e,true)
+		z.root=1
+		var near=w.road.at(0,z.step+1,true)
+		near.root=1
+		s._fx.attack(s,Vector2i(2,2),[e],1.0/60)
+		var flux=w.currents
+		check(flux.relays.size()==(4 if frost else 3) and not flux.relays.has(Vector2i(10,2)),"return arc length")
+		check(z.has("plasma") and e.burn==0 and near.has("live_root"),"plasma and roots")
+		check(z.has("thaw")==frost and e.holds.has("snare"),"ice only")
+		var hp=e.hp
+		flux.tick(s,w.road,2.5)
+		check(e.hp==hp and flux.relays.is_empty(),"electric recovery gives no free damage")
+
+func counterplay() -> void:
+	var s=Sim.new()
+	var w=s.memory.world
+	w.road.bind(s)
+	s.memory.known=["fire","frost","roots","loop","venom","gold","beam"]
+	var e:=enemy(s,2)
+	e.hp=5000
+	e.burn=1.8
+	w.adapt(s,e,s.memory.known,1.0)
+	check(e.has("cinder") and e.burn==0,"fire adaptation")
+	e.venom=2
+	e.poison=4
+	w.adapt(s,e,s.memory.known,0.1)
+	var z=w.road.under(e)
+	check(e.poison==0 and z.has("gas"),"toxin expelled")
+	s._apply_poison(e)
+	check(e.poison==0,"filter blocks repeat poison")
+	z.ice=1
+	s.Talents.hold(e,"ice",1.0)
+	w.contact(s,e,z,s.memory.known)
+	check(z.has("thaw") and e.frozen==0,"gas thaws ice")
+	w.break_guard(s,e,"FI")
+	check(e.has("exposed") and not e.has("filter") and not e.has("cinder") and z.has("fissure"),"thermal shock opens road")
+	var follow:=enemy(s,2)
+	follow.cracked=true
+	w.contact(s,follow,z,s.memory.known)
+	check(follow.has("exposed"),"next target vulnerable")
+	var thief:=enemy(s,4)
+	thief.loot=3
+	var entry=w.road.under(thief,true)
+	entry.root=1
+	w.road.at(0,8,true).root=1
+	w.echo(thief,5)
+	w.contact(s,thief,entry,s.memory.known)
+	check(thief.progress==8 and thief.past==8 and thief.has("dig"),"loaded thief takes echo through burrow")
+	var cash=s.material
+	w.break_guard(s,thief,"YI")
+	check(not thief.has("loop_echo_in") and s.material==cash+3,"polar discharge cancels echo and returns loot")
+	var v:=enemy(s,6)
+	w.echo(v,7)
+	v.poison=2
+	v.prismatic=true
+	var c:=Vector2i(6,2)
+	s.lasers.power[c]=10
+	w.currents.refract(s,w.road,c,v,6)
+	check(v.loop_echo_in<=0.2 and w.road.under(v).has("mirror"),"mirror calls echo early")
+	w.tick(s,0.25)
+	check(v.has("anchored") and s.enemies.back().has("anchored") and w.road.at(0,7).has("gas"),"echo leaves gas and blocks reentry")
+	var guard:=enemy(s,1)
+	guard.resonance="tentacles"
+	for i in 2: check(s.Roles.repeated(s,guard,"tentacles",10)==10,"first hits intact")
+	check(s.Roles.repeated(s,guard,"tentacles",10)==2 and s.Roles.repeated(s,guard,"rocket",10)==10,"selective shell")
+	w.break_guard(s,guard,"TT")
+	check(not guard.has("beats") and s.Roles.repeated(s,guard,"tentacles",10)==10,"combo breaks shell")

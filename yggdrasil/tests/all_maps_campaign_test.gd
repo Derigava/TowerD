@@ -69,8 +69,6 @@ func play(id: String) -> bool:
 			s.step(1.0/60)
 			if not s.waves_in_flight() or s.phase == "loss":
 				break
-			if not s.roots_spent and s.enemies.size() > 0 and s.enemies[0].progress >= s.path.size()*0.64:
-				s.cast_roots()
 		if s.waves_in_flight() or s.phase == "loss":
 			print(id, " stopped on wave ", n, " integrity ", s.integrity)
 			return false

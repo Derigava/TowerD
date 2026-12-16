@@ -7,6 +7,8 @@ const FIRST := 10
 const INTERVAL := 12
 const WINDOW := 7
 const REQUIRED := 5
+var reactions := preload("res://scripts/weather/reactions.gd").new()
+var responses := {}
 var world := World.new()
 var known: Array = []
 var history: Array = []
@@ -31,9 +33,11 @@ func record(e: Dictionary) -> void:
 func resolve(s,wave: int) -> void:
 	var evidence := Observations.collect(s,sample(wave))
 	_waves.erase(wave)
+	if reactions.state.tithe: evidence.gold="Десятина"
 	history.append(evidence)
 	if history.size()>WINDOW: history.pop_front()
 	revision += 1
+	if not s.adaptive(): return
 	if s.next_wave()<next_allowed or not pending.is_empty(): return
 	var trend := leading()
 	if trend.count<REQUIRED: return

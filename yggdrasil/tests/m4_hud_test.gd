@@ -73,7 +73,7 @@ func _run() -> void:
 	test_enemy_inspection_does_not_block_building()
 	test_enemy_inspection_statuses()
 	test_enemy_panel_closed_on_modal()
-	test_wave_preview_is_visible_text()
+	test_wave_preview_is_hidden()
 	test_layout_16_9_and_wide()
 	test_m2_attack_shot_feedback()
 	for p in _tmp_paths:
@@ -157,7 +157,7 @@ func test_hud_stationary_under_view_change() -> void:
 	var s = _fresh()
 	var hud = _mk_hud_sized(s, 1600, 720)
 	var before := {
-		"pause": hud._btn_pause.position,
+		"speed": hud._btn_speed.position,
 		"wave": hud._btn_wave.position,
 		"reset": hud._btn_reset.position,
 		"tab0": hud._faction_tabs[0].position,
@@ -165,7 +165,7 @@ func test_hud_stationary_under_view_change() -> void:
 	}
 	hud._zoom_at(Vector2(800, 360), 2.0)
 	hud._pan_by(Vector2(-140, 60))
-	eq(hud._btn_pause.position, before["pause"], "pause button is stationary")
+	eq(hud._btn_speed.position, before["speed"], "speed button is stationary")
 	eq(hud._btn_wave.position, before["wave"], "wave button is stationary")
 	eq(hud._btn_reset.position, before["reset"], "reset button is stationary")
 	eq(hud._faction_tabs[0].position, before["tab0"], "faction tabs are stationary")
@@ -399,16 +399,13 @@ func test_enemy_panel_closed_on_modal() -> void:
 	eq(hud._enemy_panel.visible, false, "an active modal closes the enemy panel")
 
 # ---------------------------------------------------------------- wave preview
-func test_wave_preview_is_visible_text() -> void:
+func test_wave_preview_is_hidden() -> void:
 	var s = _fresh(1000)
 	var hud = _mk_hud_sized(s, 1152, 648)
 	hud.refresh()
-	eq(hud._lbl_wave_preview.visible, true, "the wave preview line is visible (not a hover tooltip)")
-	eq(hud._lbl_wave_preview.text, s.wave_preview(), "the wave preview shows the sim's own text")
-	# and it lives between the two KPI bars, inside the window
-	var p: Vector2 = hud._lbl_wave_preview.position
-	ok(p.y >= Hud.TOPBAR_H - 0.5, "wave preview sits below the top bar")
-	ok(p.y + hud._lbl_wave_preview.size.y <= hud._W - Hud.PALETTE_H + 0.5, "wave preview sits above the palette")
+	eq(hud._lbl_wave_preview.visible, false, "no wave forecast")
+	ok(hud._lbl_mat.text.split("\n").size()==3, "three resource lines")
+	ok(not hud._btn_mode.visible and not hud._btn_reset.visible, "run actions live in menu")
 
 # ---------------------------------------------------------------- layout
 func _within(c: Control, W: float, H: float, tol: float = 0.5) -> bool:
@@ -421,7 +418,7 @@ func test_layout_16_9_and_wide() -> void:
 		var tag := "%dx%d" % [int(sz.x), int(sz.y)]
 		var s = _fresh()
 		var hud = _mk_hud_sized(s, sz.x, sz.y)
-		for b in [hud._btn_pause, hud._btn_speed, hud._btn_wave, hud._btn_reset]:
+		for b in [hud._btn_speed, hud._btn_wave, hud._btn_reset]:
 			ok(_within(b, sz.x, sz.y), "topbar/view button within %s" % tag)
 		for d in hud._palette:
 			ok(_within(d["button"], sz.x, sz.y), "tower button within %s" % tag)

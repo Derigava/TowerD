@@ -7,6 +7,15 @@ static func armour(e: Dictionary,portion: float) -> float:
 	# A large body is worth specialising against even after a multi-wave merger.
 	return minf(float(e.get("max_hp",0)),3000.0*float(e.get("merge_count",1)))*portion*(0.50 if e.has("warden") else 1.0)
 
+static func repeated(s,e: Dictionary,id: String,power: float) -> float:
+	if e.get("resonance","")!=id: return power
+	e.beats=e.get("beats",0)+1
+	if e.beats<3: return power
+	if e.beats==3:
+		s.volley.flash("shard",s._e_pos(e),s._e_pos(e),0.28)
+		e.rush=1.4
+	return power*0.20
+
 static func turret(s,c: Vector2i,e: Dictionary,dmg: float) -> void:
 	var t: Dictionary = s.towers[c]
 	var p: Vector2 = s._e_pos(e)
@@ -15,6 +24,7 @@ static func turret(s,c: Vector2i,e: Dictionary,dmg: float) -> void:
 	if t.burst_count==0:
 		power = dmg*1.5+maxf(0.0,dmg-4.0)*2.2+armour(e,0.095)*smoothstep(4,8,dmg)
 		s.volley.flash("breach",s._center(c),p,0.19)
+	power=repeated(s,e,"turret",power)
 	s._damage(e,power)
 	s._fx.on_hit(s,c,e,power)
 	if e.hp<0:
@@ -61,6 +71,7 @@ static func laser(s,c: Vector2i,e: Dictionary,dt: float,dps: float,lock_time: fl
 static func poison(s,e: Dictionary) -> void:
 	# Only direct cloud exposure concentrates venom. Reapplying a modifier
 	# through a 60 Hz zone can extend poisoning but cannot create 60 doses.
+	if e.has("filter"): return
 	e.venom = mini(3,int(e.get("venom",0))+1)
 	if e.venom==3:
 		s._damage(e,armour(e,0.079))
@@ -77,6 +88,16 @@ static func spread(s,e: Dictionary) -> void:
 		s.volley.flash("venom",p,s._e_pos(next),0.29)
 
 static func frost(s,cell: Vector2i,e: Dictionary,dmg: float) -> void:
+	if "frost" in s.memory.known and not e.has("exposed"):
+		if e.has("cracked") or e.has("melt"): return
+		e.cold_hits=e.get("cold_hits",0)+1
+		if e.cold_hits>=4:
+			e.cracked=true
+			e.fracture=0
+			e.melt=2.0
+			s.memory.world.road.under(e,true).thaw=2.0
+			s.memory.world.currents.thaw(s,e)
+			return
 	e.fracture = int(e.get("fracture",0))+1
 	if e.fracture<2:
 		return

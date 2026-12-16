@@ -4,7 +4,7 @@ static func update_slow(s) -> void:
 	for e in s.enemies:
 		e["slow"] = 0.0
 	for cell in s.towers:
-		if s.towers[cell]["id"] != "slow":
+		if s.towers[cell]["id"] != "slow" or s.towers[cell].has("bound"):
 			continue
 		var radius: float = s.tower_range(cell)
 		var strength: float = minf(s.SLOW_STRENGTH * s._slow_mult(s._track_level(cell, "damage")), s.SLOW_MAX)
@@ -76,6 +76,8 @@ static func update_enemies(s, dt: float) -> void:
 			dead.append(e)
 			continue
 		var base_speed: float = float(e.get("speed_base", 1.0))
+		if e.get("beats",0)>=3:
+			base_speed *= 1.0+minf(1.7,0.18*(e.beats-2))*smoothstep(21,36,e.get("wave",0))
 		if (float(e.get("surge", 0)) > 0 or e.get("rush",0)>0) and e.slow<=0:
 			base_speed *= 1.85
 		if e.has("bounty_time"):
@@ -110,10 +112,19 @@ static func update_enemies(s, dt: float) -> void:
 				survivors.append(e)
 				continue
 			e.erase("tree_release_wait")
-		var move_dt = maxf(0.0, dt - maxf(s.roots_left, frozen))
+		var move_dt = maxf(0.0, dt - frozen)
+		if move_dt<dt or e.has("strain"):
+			var rules = s.memory.reactions
+			var held: float = dt-move_dt
+			var strain := clampf(e.get("strain",0.0)+held-2*move_dt,0,rules.GRACE+4)
+			if strain>0: e.strain=strain
+			else: e.erase("strain")
+			move_dt+=held*rules.SLIP*clampf((strain-rules.GRACE)/4,0,1)
 		var next: float = float(e["progress"]) + base_speed * (1.0 - float(e["slow"])) * float(e.get("speed_mult", 1.0)) * move_dt
 		if e.has("barrier"): next = minf(next,e.barrier)
-		if s.portal_reentry:
+		if e.has("anchored"):
+			e.progress=next
+		elif s.portal_reentry:
 			next = s.Board.advance_with_portals_reenter(e, next, s._portals)
 		else:
 			next = s.Board.advance_with_portals(e, next, s._portals)
@@ -158,7 +169,11 @@ static func update_enemies(s, dt: float) -> void:
 					break
 		if next >= float(route_len(s, e) - 1):
 			if e.has("loot"): s.memory.world.currents.raids = mini(8,s.memory.world.currents.raids+1)
-			s.integrity -= s.LEAK_DAMAGE * (2 if e.has("warden") else 1)
+			if e.has("shaman"):
+				s.shaman_due = s._last_started+1
+				if s.mode==s.MODE_CAMPAIGN and s.shaman_due>s.CAMPAIGN_WAVES:
+					release_chains(s)
+			s.integrity -= 10 if e.has("colossus") else s.LEAK_DAMAGE * (2 if e.has("warden") else 1)
 			release_route(s, e)
 			drop_second_tree_hold(s, eid)
 			continue
@@ -170,7 +185,6 @@ static func update_enemies(s, dt: float) -> void:
 	if s.integrity <= 0:
 		s.integrity = 0
 		s.phase = "loss"
-		s.best_wave = maxi(s.best_wave, s._last_started)
 		s.revision += 1
 
 static func route_len(s, e: Dictionary) -> int:
@@ -180,7 +194,18 @@ static func route_len(s, e: Dictionary) -> int:
 static func release_route(s, e: Dictionary) -> void:
 	s._routes.erase(int(e.get("route_id", -1)))
 
+static func release_chains(s) -> void:
+	for t in s.towers.values():
+		if t.has("bound"):
+			t.erase("bound")
+			t.unsealed=0.6
+	s.memory.reactions.seals.clear()
+	s.shaman_due = 0
+	s.truce = s._last_started+4
+	s.revision+=1
+
 static func settle_kill(s, e: Dictionary) -> void:
+	if e.has("shaman"): release_chains(s)
 	if s.adaptive(): s.memory.record(e)
 	s.Roles.spread(s,e)
 	var pay_key: String = String(e.get("pay_key", "runtime:%d" % int(e.get("id", -1))))
@@ -190,15 +215,20 @@ static func settle_kill(s, e: Dictionary) -> void:
 		for merged_key in e.get("merged_pay_keys", []):
 			s._paid_spawns[String(merged_key)] = true
 		if e.get("bounty_time",0) > 0:
-			s.material += int(e.bounty)
+			s.memory.reactions.pay(s,int(e.bounty),e.wave)
 		if e.has("warden"):
 			s.integrity = mini(s.integrity_cap(), s.integrity + 2)
 	var base: int = s.Chaos.settle_death(e, s.enemies, s._fresh_id, s._register_child_route)
 	if not already_paid and not e.has("born"):
+		for w in s.active_waves:
+			if w.wave==e.wave and w.cfg.has("phases"):
+				w.kills=w.get("kills",0)+1
+				break
 		var income: float = float(s._map_tuning.get("income", 1.0))
-		var reward := maxi(0, int(round(float(base) * income))) + int(s._fx.bonus_reward(s, e))
+		var reward := maxi(0, int(round(float(base) * income)))
+		s.memory.reactions.pay(s,s._fx.bonus_reward(s,e),e.get("wave",-1),e.get("arm",0),e.progress)
 		if "gold" in s.memory.known:
 			s.memory.world.currents.income(s,e.get("arm",0),e.progress,reward)
 		else: s.material += reward
-	if s.adaptive() and not s.memory.known.is_empty(): s.memory.world.death(s,e)
+	if not s.memory.known.is_empty(): s.memory.world.death(s,e)
 	release_route(s, e)

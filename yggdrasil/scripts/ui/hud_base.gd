@@ -99,7 +99,7 @@ const C_NAVY_2    := WorldTheme.C_NAVY_2    # S7 navy control surface
 # ----------------------------------------------------------------- layout
 const PAD         := 12.0
 const TOPBAR_H    := 52.0
-const WAVE_STRIP_H := 40.0   # touch-readable wave preview line (below the topbar)
+const WAVE_STRIP_H := 0.0
 const PALETTE_H   := 128.0
 
 # --- topbar stat blocks (S5) ------------------------------------------------

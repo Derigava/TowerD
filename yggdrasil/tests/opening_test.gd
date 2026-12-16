@@ -5,9 +5,21 @@ const ORDER := [5, 6, 9, 10, 3, 4, 7, 8, 11, 12, 2, 1, 13, 0, 14]
 
 func play(plan: Array, cap: int = 30) -> Array:
 	var s := Sim.new()
+	s.wave_seed=41
 	var history := []
 	for wave in range(1, 11):
+		# Mixed openings alternate construction with a first damage step.
+		# The two single-type controls keep buying untrained copies.
 		while s.towers.size() < cap:
+			if plan.size()>1 and s.towers.size()>=6:
+				var trained := 0
+				var candidate := Vector2i(-1,-1)
+				for c in s.towers:
+					if s.towers[c].track.get("damage",1)>1: trained+=1
+					elif candidate.x<0 and s.towers[c].track.has("damage"): candidate=c
+				if trained*2<s.towers.size() and candidate.x>=0:
+					if not s.upgrade_stat(candidate,"damage"): break
+					continue
 			var i := s.towers.size()
 			var cell := Vector2i(ORDER[i % 15], 2 if i < 15 else 4)
 			if not s.build(cell, plan[i % plan.size()]):

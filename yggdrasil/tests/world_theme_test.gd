@@ -585,9 +585,8 @@ func _check_layout(hud: Control, w: float, h: float, tag: String) -> void:
 	var vp := Rect2(0, 0, w, h)
 	var topbar := Rect2(0, 0, w, hud.TOPBAR_H + hud.WAVE_STRIP_H)
 	# верхняя полоса: материя/волна и кнопки не пересекаются и не выходят за край
-	var rects: Array = [["material", hud._lbl_mat.get_global_rect()],
-		["wave", hud._lbl_wave.get_global_rect()]]
-	for b in [hud._btn_menu, hud._btn_pause, hud._btn_speed, hud._btn_wave, hud._btn_reset, hud._btn_mode]:
+	var rects: Array = [["material", hud._lbl_mat.get_global_rect()]]
+	for b in [hud._btn_menu, hud._btn_speed, hud._btn_wave]:
 		rects.append([String(b.text), b.get_global_rect()])
 	for i in range(rects.size()):
 		var ra: Rect2 = rects[i][1]

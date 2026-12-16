@@ -131,10 +131,6 @@ static func _build_setup(overlay, parent: VBoxContainer) -> void:
 		if String(vow["id"]) == detail:
 			description = "%s: %s" % [String(vow["title"]), String(vow["desc"])]
 	parent.add_child(overlay.Kit.label(description, overlay.Kit.font_body(), 14, overlay.Kit.C_PAPER))
-	var mirror_text = "Победи со всеми 9 веригами за один поход · %s" % String(legend.get("title", "Зеркало"))
-	if overlay._store != null and (overlay._store.profile.get("unlocked", []) as Array).has(String(legend.get("id", "blind_mirror"))):
-		mirror_text += " · Получено"
-	parent.add_child(overlay.Kit.label(mirror_text, overlay.Kit.font_body(), 14, overlay.Kit.C_MATTER))
 	overlay._status_label = overlay.Kit.label(overlay._validation_text(), overlay.Kit.font_body(), 14, overlay.Kit.C_ENEMY)
 	parent.add_child(overlay._status_label)
 	var actions = HBoxContainer.new()

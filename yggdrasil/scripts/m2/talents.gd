@@ -143,6 +143,7 @@ static func _echo_target(s,targets: Array,exclude: int,origin: Vector2,far := fa
 # Movement keeps its original single max-duration clock. Independent source
 # clocks let the renderer show concurrent effects without changing gameplay.
 static func hold(e: Dictionary, source: String, seconds: float) -> void:
+	if source=="ice" and e.has("melt"): return
 	e.frozen = maxf(e.get("frozen",0),seconds)
 	if not e.has("holds"):
 		e.holds = {}
@@ -249,6 +250,7 @@ static func _infect(s,center: Vector2) -> void:
 			break
 
 static func support(s,c: Vector2i,t: Dictionary) -> void:
+	if t.has("bound"): return
 	if s.enemies.is_empty() or t.id=="portal":
 		return
 	var a: Vector2 = s._center(c)
@@ -269,7 +271,7 @@ static func support(s,c: Vector2i,t: Dictionary) -> void:
 		"haste":
 			var has_neighbors := false
 			for other in s.towers:
-				if not s.ATTACKERS.has(s.towers[other].id) or s._center(other).distance_to(a)>r:
+				if not s.connected_tower(c) or not s.connected_tower(other) or not s.ATTACKERS.has(s.towers[other].id) or s._center(other).distance_to(a)>r:
 					continue
 				has_neighbors = true
 				if s._cd.get(other,0.0)>0.0:
@@ -282,14 +284,14 @@ static func support(s,c: Vector2i,t: Dictionary) -> void:
 			if has_neighbors and partners.is_empty():
 				return
 		"transmute":
-			s.material += 1
+			s.memory.reactions.pay(s,1)
 			var poisoned: Array = s._targets_in_range(a,2.5,"area").filter(func(v): return v.get("poison",0)>0)
 			var nearest := _echo_target(s,poisoned,-1,a)
 			if not nearest.is_empty():
 				nearest.charge = maxf(nearest.get("charge",0.0),4.0)
 				s._emit_shot(a,s._e_pos(nearest),"arc")
 		"link","expander":
-			if not s.towers.has(t.host) or not _mirror(s,t):
+			if not s.connected_tower(c) or not s.connected_tower(t.host) or not _mirror(s,t):
 				return
 			partners.append(t.host)
 	t.skill_cd = DATA[t.id][2]

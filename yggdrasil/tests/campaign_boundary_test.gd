@@ -333,6 +333,6 @@ func test_defect_preview_promises_51() -> void:
 	eq(e.next_wave(), Sim.CAMPAIGN_WAVES + 1, "Q3 · в endless после 50-й указатель — 51")
 	eq(
 		e.wave_preview(),
-		WaveGen.preview(Sim.CAMPAIGN_WAVES + 1, Maps.resolve("origin"), Sim.Chaos.NAMES, Sim.MODE_ENDLESS),
+		WaveGen.preview(Sim.CAMPAIGN_WAVES + 1, Maps.resolve("origin"), Sim.Chaos.NAMES, Sim.MODE_ENDLESS, e.wave_config(51)),
 		"Q3 · в endless 51-я прогнозируется как обычная волна"
 	)

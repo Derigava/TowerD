@@ -191,6 +191,8 @@ func test_legend_modal_and_dismiss() -> void:
 	hud._menu_overlay.open("enemies")
 	ok(s.paused and hud._menu_overlay.visible,"journal pauses active game")
 	hud._menu_overlay.back()
+	eq(hud._menu_overlay._screen,"glossary","back to contents")
+	hud._menu_overlay.back()
 	eq(hud._menu_overlay._screen,"menu","back to menu")
 	hud._menu_continue()
 	ok(not s.paused,"return to battle")
@@ -249,7 +251,7 @@ func test_layout_16_9_and_wide_phone() -> void:
 			ok(_within(tb, W, H), "faction tab within %s" % tag)
 		for d in hud._palette:
 			ok(_within(d["button"], W, H), "tower button within %s" % tag)
-		for b in [hud._btn_pause, hud._btn_speed, hud._btn_wave, hud._btn_reset]:
+		for b in [hud._btn_speed, hud._btn_wave, hud._btn_reset]:
 			ok(_within(b, W, H), "topbar button within %s" % tag)
 		# bottom tabs don't overlap each other
 		for i in range(hud._faction_tabs.size() - 1):
@@ -258,7 +260,7 @@ func test_layout_16_9_and_wide_phone() -> void:
 		ok(absf(last.get_rect().end.x-W+Hud.PAD)<1,"shop fills the dock")
 		# the topbar stat chips never run under the right-aligned buttons
 		var btn_left := 1.0e9
-		for b in [hud._btn_pause, hud._btn_speed, hud._btn_wave, hud._btn_reset]:
+		for b in [hud._btn_speed, hud._btn_wave, hud._btn_menu]:
 			btn_left = minf(btn_left, b.position.x)
 		ok(hud._lbl_mat.position.x + hud._lbl_mat.size.x <= btn_left + 0.5, "material chip clear of buttons in %s" % tag)
 		if hud._lbl_wave.visible:

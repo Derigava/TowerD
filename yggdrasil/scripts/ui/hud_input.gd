@@ -5,6 +5,7 @@ extends RefCounted
 # ==========================================================================
 static func notification_cb(hud, what: int) -> void:
 	if what == hud.NOTIFICATION_APPLICATION_FOCUS_OUT or what == hud.NOTIFICATION_APPLICATION_PAUSED:
+		if hud._intro.visible: hud._intro.previous_pause = true
 		_reset_board_gesture(hud)
 		_reset_palette_drag(hud)
 		hud._panel_drag_active = false
@@ -228,10 +229,6 @@ static func _describe(hud, id: String) -> String:
 	var desc = String(info.get("description", ""))
 	if desc != "":
 		lines.append(desc)
-	if hud.Talents.DATA.has(id):
-		lines.append("%s · %s" % [hud.Talents.DATA[id][0],hud.Talents.hint(id)])
-	else:
-		lines.append("Перетащите на поле или выберите свободное место.")
 	return "\n".join(lines)
 
 static func _show_palette_desc(hud, id: String) -> void:

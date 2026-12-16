@@ -93,7 +93,7 @@ func test_hud_hosts_menu() -> void:
 			break
 	hud.refresh()
 	ok(not s.waves_in_flight() and not hud._btn_wave.disabled, "second wave is reachable")
-	ok(hud._lbl_wave.text.contains("2/50"), "campaign displays the true goal")
+	ok(hud._lbl_mat.text.contains("2/50"), "campaign displays the true goal")
 	var bank := s.material
 	hud._btn_wave.pressed.emit()
 	ok(s.active_wave_numbers() == [2], "HUD starts the second wave")

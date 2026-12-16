@@ -23,6 +23,11 @@ static func attack(effects, s, cell: Vector2i, targets: Array, dt: float) -> voi
 			_attack_fire(effects, s, cell, targets)
 		"cold":
 			for e in targets:
+				var insulated: bool=e.has("cracked") and not e.has("exposed")
+				if insulated:
+					s._damage(e,dmg*0.25)
+					effects._emit(s,s._center(cell),s._e_pos(e),"cold")
+					continue
 				s._damage(e, dmg)
 				if s.has_method("try_combo"):
 					effects.Roles.frost(s,cell,e,dmg)
@@ -32,6 +37,8 @@ static func attack(effects, s, cell: Vector2i, targets: Array, dt: float) -> voi
 			for e in targets:
 				s._damage(e, dmg)
 				if s.has_method("try_combo"):
+					if "charge" in s.memory.known:
+						s.memory.world.currents.conduct(s,e,cell)
 					effects.Roles.electric(s,e,dmg)
 				on_hit(effects, s, cell, e, dmg)
 				effects._emit(s, s._center(cell), s._e_pos(e), "electric")
@@ -53,6 +60,7 @@ static func _attack_rocket(effects, s, cell: Vector2i, targets: Array, dmg: floa
 			var impact = dmg
 			if e.id==targets[0].id and s.has_method("try_combo"):
 				impact += smoothstep(12,18,dmg)*(dmg*0.85+effects.Roles.armour(e,0.085))
+			if e.has("resonance"): impact=effects.Roles.repeated(s,e,"rocket",impact)
 			s._damage(e, impact)
 			on_hit(effects, s, cell, e, impact)
 
@@ -125,7 +133,116 @@ static func _radius_for(effects, s, cell: Vector2i, base: float) -> float:
 	return base * maxf(0.5, real / br)
 
 # ---------------------------------------------------------------- on_hit
+const MOD_POISON := 1
+const MOD_CURSE := 2
+const MOD_COLD := 4
+const MOD_FIRE := 8
+const MOD_ELECTRIC := 16
+const MOD_LINK := 32
+const SHATTER_IDS := ["turret", "laser", "rocket", "tentacles", "electric"]
+
+static func _mod_bit(id: String) -> int:
+	match id:
+		"poison": return MOD_POISON
+		"curse": return MOD_CURSE
+		"cold": return MOD_COLD
+		"fire": return MOD_FIRE
+		"electric": return MOD_ELECTRIC
+		"link": return MOD_LINK
+	return 0
+
+static func _cell_info(effects, s, cell: Vector2i) -> Array:
+	var rv: Variant = s.get("revision")
+	var has_rev := rv != null
+	var rev := int(rv) if has_rev else 0
+	if has_rev:
+		var rec_cached: Variant = effects._cell_info_cache.get(cell)
+		if rec_cached != null and int(rec_cached[0]) == rev:
+			return rec_cached
+	var id := ""
+	var bits := 0
+	var towers: Dictionary = s.towers
+	var flux: Dictionary = s.memory.world.currents.relays if s.has_method("adaptive") else {}
+	if towers.has(cell):
+		var t: Dictionary = towers[cell]
+		id = String(t.get("id", ""))
+		for m in t.get("mods", []):
+			if towers.has(m) and not flux.has(m) and not t.has("discord") and not t.has("bound") and not towers[m].has("bound") and not towers[m].has("discord"):
+				bits |= _mod_bit(String((towers[m] as Dictionary).get("id", "")))
+	var near := false
+	var origin: Vector2 = s._center(cell)
+	for other in towers:
+		if String((towers[other] as Dictionary).get("id", "")) == "electric" and not flux.has(other) and not towers[other].has("bound") and not towers[other].has("discord") and origin.distance_to(s._center(other)) <= effects.ELECTRIC_AURA:
+			near = true
+			break
+	if towers.has(cell) and (towers[cell].has("discord") or towers[cell].has("bound")): near=false
+	var out: Array = [rev, id, bits, near]
+	if has_rev:
+		effects._cell_info_cache[cell] = out
+	return out
+
 static func on_hit(effects, s, cell: Vector2i, e: Dictionary, amount: float) -> void:
+	var info := _cell_info(effects, s, cell)
+	var id: String = String(info[1])
+	var bits: int = int(info[2])
+	if id == "laser":
+		var lasers: Variant = s.get("lasers")
+		if lasers != null and lasers.active.has(cell):
+			for mid in lasers.active[cell].get("mods", {}):
+				bits |= _mod_bit(String(mid))
+	var shatter_id: bool = id in SHATTER_IDS
+	if shatter_id and s.has_method("adaptive") and "fire" in s.memory.known:
+		s.memory.world.shatter(s, e)
+	# Consume statuses already on the target on ANY hit (direct hit). Consumption
+	# is bounded by the status pool, which additions below keep capped/throttled.
+	var frost := float(e.get("frost", 0.0))
+	if frost > 0.0:
+		if shatter_id and e.get("fracture", 0) > 0 and s.has_method("try_combo"):
+			effects.Roles.shatter(s, e, 6.0 + frost)
+			e.fracture = 0
+		s._damage(e, minf(frost, effects.FROST_MAX))
+		e["frost"] = 0.0
+	var charge := float(e.get("charge", 0.0))
+	if charge > 0.0:
+		s._damage(e, charge)
+		e["charge"] = 0.0
+		e.discharged = true
+	if id == "laser" and _resonance_active(effects, s, cell):
+		if float(e.get("res_mark", 0.0)) > 0.0 and int(e.get("td_count", 0)) > 0:
+			e["charge"] = minf(float(e.get("charge", 0.0)) + effects.RESONANCE_CHARGE, effects.RESONANCE_CHARGE_CAP)
+			e["res_mark"] = 0.0
+			effects._emit(s, s._center(cell), s._e_pos(e), "resonance")
+		else:
+			e["res_mark"] = effects.RESONANCE_MARK_LIFE
+	var poisoned_before := float(e.get("poison", 0.0))
+	var venom: bool = id == "poison" or (bits & MOD_POISON) != 0
+	if venom:
+		if s.has_method("_apply_poison"):
+			s._apply_poison(e)
+	if id != "poison" and poisoned_before > 0.0 and venom and _claim(effects, cell, e, true):
+		var burst: float = minf(effects.POISON_SYNERGY_CAP, minf(poisoned_before, effects.POISON_REF_CAP) * effects.POISON_SYNERGY_RATIO)
+		s._damage(e, burst)
+		effects._emit(s, s._center(cell), s._e_pos(e), "poison")
+	if _claim(effects, cell, e, false):
+		if id == "cold":
+			e["frost"] = minf(float(e.get("frost", 0.0)) + effects.FROST_BONUS, effects.FROST_MAX)
+		if id == "curse" or (bits & MOD_CURSE) != 0:
+			e["curse"] = minf(float(e.get("curse", 0.0)) + effects.CURSE_TIME, effects.CURSE_MAX)
+			if e.get("doom", 0) <= 0:
+				e.doom = 1.0
+				e.debt = 1.0 + amount * 0.46
+		if (bits & MOD_COLD) != 0:
+			e["frost"] = minf(float(e.get("frost", 0.0)) + effects.FROST_BONUS, effects.FROST_MAX)
+		if (bits & MOD_FIRE) != 0:
+			e["burn"] = minf(float(e.get("burn", 0.0)) + effects.BURN_TIME, effects.BURN_MAX)
+		if id == "electric" or (bits & MOD_ELECTRIC) != 0:
+			e["charge"] = minf(float(e.get("charge", 0.0)) + effects.CHARGE_STEP, effects.CHARGE_CAP)
+		elif bool(info[3]):
+			e["charge"] = minf(float(e.get("charge", 0.0)) + effects.CHARGE_STEP, effects.CHARGE_CAP)
+	if (bits & MOD_LINK) != 0:
+		_link_transfer(effects, s, cell, e, amount)
+
+static func _unused_on_hit_tail(effects, s, cell: Vector2i, e: Dictionary, amount: float) -> void:
 	if not s.towers.has(cell):
 		return
 	var id: String = String(s.towers[cell]["id"])
@@ -205,7 +322,7 @@ static func on_hit(effects, s, cell: Vector2i, e: Dictionary, amount: float) -> 
 static func _near_electric(effects, s, cell: Vector2i) -> bool:
 	var origin: Vector2 = s._center(cell)
 	for other in s.towers:
-		if String(s.towers[other]["id"]) != "electric":
+		if String(s.towers[other]["id"]) != "electric" or (s.has_method("adaptive") and s.memory.world.currents.relays.has(other)) or s.towers[other].has("bound") or s.towers[other].has("discord") or s.towers.get(cell,{}).has("discord"):
 			continue
 		if origin.distance_to(s._center(other)) <= effects.ELECTRIC_AURA:
 			return true
@@ -255,7 +372,7 @@ static func rate(effects, s, cell: Vector2i) -> float:
 		return 1.0
 	var origin: Vector2 = s._center(cell)
 	for other in s.towers:
-		if String(s.towers[other]["id"]) != "haste":
+		if String(s.towers[other]["id"]) != "haste" or s.towers[other].has("bound") or s.towers[other].has("discord") or s.towers[cell].has("discord"):
 			continue
 		# Aura reach follows the haste tower's RANGE row (level 1 == base radius).
 		var reach: float = effects.HASTE_RADIUS
@@ -273,9 +390,10 @@ static func bonus_reward(effects, s, e: Dictionary) -> int:
 	var extra: int = 0
 	var pos: Vector2 = s._e_pos(e)
 	# Collector aura: kill inside a collector's zone (radius follows its RANGE row).
-	if effects._collect_total < effects.COLLECTOR_WAVE_CAP:
+	var live: bool = s.has_method("adaptive") and not s.active_waves.is_empty()
+	if live or effects._collect_total < effects.COLLECTOR_WAVE_CAP:
 		for cell in s.towers:
-			if String(s.towers[cell]["id"]) != "collector":
+			if String(s.towers[cell]["id"]) != "collector" or s.towers[cell].has("bound"):
 				continue
 			var reach: float = float(effects.Cat.TYPES["collector"]["range"])
 			if s.has_method("tower_range"):
@@ -283,19 +401,19 @@ static func bonus_reward(effects, s, e: Dictionary) -> int:
 			if s._center(cell).distance_to(pos) <= reach:
 				# Bonus scales with the collector's DAMAGE row (effect strength).
 				var give: int = int(round(float(effects.COLLECTOR_BONUS) * _dmg_scale(effects, s, cell)))
-				give = mini(give, effects.COLLECTOR_WAVE_CAP - effects._collect_total)
+				if not live: give = mini(give, effects.COLLECTOR_WAVE_CAP - effects._collect_total)
 				if give <= 0:
 					continue
 				extra += give
 				effects._collect_total += give
-				if effects._collect_total >= effects.COLLECTOR_WAVE_CAP:
+				if not live and effects._collect_total >= effects.COLLECTOR_WAVE_CAP:
 					break
 	# «Корни-сборщики» recipe bonus (capped, and only while still active).
 	var rc: int = int(e.get("rc", 0))
-	if rc > 0 and effects._recipe_awarded < effects.RECIPE_WAVE_CAP:
+	if rc > 0 and (live or effects._recipe_awarded < effects.RECIPE_WAVE_CAP):
 		var rcell: Vector2i = e.get("rc_cell", effects.SENTINEL)
 		if _recipe_active_cell(effects, s, rcell):
-			var give: int = mini(rc, effects.RECIPE_WAVE_CAP - effects._recipe_awarded)
+			var give: int = rc if live else mini(rc, effects.RECIPE_WAVE_CAP - effects._recipe_awarded)
 			extra += give
 			effects._recipe_awarded += give
 	# Always clear the tag so a deactivated recipe leaves no ghost bonus behind.

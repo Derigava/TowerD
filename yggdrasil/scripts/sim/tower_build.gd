@@ -49,6 +49,8 @@ static func build(sim, cell: Vector2i, id: String) -> bool:
 	# 1.1: auto-connect this new tower (as modifier, host, or both) to the nearest
 	# legal free slot, if any — without ever changing an existing link.
 	sim._auto_connect(cell)
+	if sim.shaman_due!=0:
+		sim.memory.reactions.bind_majority(sim,maxi(0,sim.memory.responses.get("chains",1)-1))
 	return true
 
 ## Canonical tower record. `level` is the legacy 1..3 group level (kept for old
@@ -375,6 +377,7 @@ static func sell_value(sim, cell: Vector2i) -> int:
 	return int(round(float(invested) * sim.SELL_RATIO))
 
 static func sell_error(sim, cell: Vector2i) -> String:
+	if sim.towers.get(cell,{}).has("bound"): return "Проклятие оков"
 	if not sim.towers.has(cell):
 		return "Башня не найдена"
 	if not sim.ExpeditionRules.allows_sell(sim.battle_context):
@@ -420,8 +423,9 @@ static func _expander_bonus(sim, cell: Vector2i) -> float:
 	if not sim.towers.has(cell):
 		return 0.0
 	var bonus: float = 0.0
+	if not sim.connected_tower(cell): return 0.0
 	for m in sim.towers[cell]["mods"]:
-		if sim.towers.has(m) and String(sim.towers[m]["id"]) == "expander":
+		if sim.connected_tower(m) and String(sim.towers[m]["id"]) == "expander":
 			bonus += sim.EXPANDER_BONUS * float(_track_level(sim, m, "damage"))
 	return bonus
 

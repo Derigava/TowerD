@@ -12,6 +12,8 @@ const DUST := Rect2(775,1292,238,235)
 const FACING := {"n":Vector2.UP,"s":Vector2.DOWN,"e":Vector2.RIGHT,"w":Vector2.LEFT}
 # Strides per clock cycle, clearance as a fraction of height, responsiveness.
 const GAIT := {
+	"Великий шаман":Vector3(0.79,0.038,0.46),
+	"colossus":Vector3(0.61,0.035,0.38),
 	"normal":Vector3(1.00,0.092,0.96),
 	"healer":Vector3(0.91,0.122,0.80),
 	"merge":Vector3(0.83,0.048,0.62),
@@ -27,6 +29,8 @@ const GAIT := {
 	Wardens.NAMES[50]:Vector3(0.73,0.043,0.54)
 }
 const RELICS := {
+	"Великий шаман":Ink.SHARD,
+	"colossus":Ink.SHARD,
 	"normal":Ink.EMBER,"healer":Ink.LEAF,"merge":Ink.SHARD,"split":Ink.EMBER,
 	"parasite":Ink.GOLD,"incubator":Ink.SPIKES,"conductor":Ink.SPARK,"agitator":Ink.FLAME,
 	Wardens.NAMES[10]:Ink.ICE,Wardens.NAMES[20]:Ink.FEATHER,Wardens.NAMES[30]:Ink.CLAW,
@@ -98,7 +102,7 @@ static func regalia(c: CanvasItem,e: Dictionary,feet: Vector2,v: Vector2,h: floa
 	var change := 0.0 if reduced else sin(PI*float(e.get("stage_left",0))/0.65)
 	if stage<2 and warning<=0:
 		return
-	var hue: Color = WARDEN_LIGHT[e.wave]
+	var hue: Color = Color("d397ff") if e.has("shaman") else WARDEN_LIGHT[e.get("warden_profile",e.wave)]
 	var chest := feet+Vector2(v.x*0.16,-0.48+v.y*0.10)*h
 	var beat := 0.0 if reduced else sin(float(e.windup)*TAU)*0.06
 	Light.light(c,chest,h*(0.34+warning*0.2),hue,0.14*(stage-1)+warning*0.42+change*0.16+beat)

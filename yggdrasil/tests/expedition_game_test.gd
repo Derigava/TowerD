@@ -166,6 +166,25 @@ func _run() -> void:
 	ok(FileAccess.get_file_as_string(normal_path) == normal_before, "normal checkpoint untouched after expedition loss")
 	ok(game2.records.best_wave("campaign") == campaign_best and game2.records.best_wave("endless") == endless_best, "expedition loss creates no campaign/endless record")
 	_drop(game2)
+	# "В главное меню" from the setup screen before a run is active must close
+	# the expedition overlay instead of leaving it over the main menu.
+	var game3 = _new_game(_temp("normal3"), _temp("exp3"), "ExpeditionGameC")
+	await process_frame
+	game3._open_expedition_menu()
+	var overlay3 = game3.hud._expedition_overlay
+	ok(overlay3.visible and overlay3.screen == "setup", "setup screen opens from fresh menu")
+	var back_button: Button = null
+	for node in overlay3.find_children("*", "Button", true, false):
+		if node is Button and String((node as Button).text).contains("В главное меню"):
+			back_button = node as Button
+			break
+	ok(back_button != null, "setup offers return to main menu")
+	if back_button != null:
+		back_button.pressed.emit()
+		await process_frame
+	ok(not overlay3.visible, "returning from setup closes expedition overlay")
+	ok(game3.hud._menu_overlay.visible and game3.hud._menu_overlay._screen == "menu", "main menu is visible after leaving expedition setup")
+	_drop(game3)
 	_cleanup_all()
 	print("expedition_game_test: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)

@@ -131,9 +131,6 @@ func capture(game, code: String, preview: bool) -> bool:
 					print(code," ",frame," ",s.lasers.power)
 		elif code == "merge":
 			for e in s.enemies:
-				if not s.roots_spent and (e.kind == "merge" or e.get("fn2") == "merge"):
-					if not s.cast_roots():
-						return false
 				if e.get("merge_count", 1) > bodies:
 					bodies = e.merge_count
 					print("merge ×", bodies, " at frame ", frame)

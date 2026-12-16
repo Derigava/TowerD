@@ -21,6 +21,7 @@ static func _snapshot(sim) -> Dictionary:
 			"host_y": (t["host"] as Vector2i).y,
 			"uid": int(t.get("uid", 0)),
 		}
+		if t.get("bound",false): rec.bound = true
 		if t.id=="portal" and t.has("anchor"):
 			rec.anchor = t.anchor.duplicate()
 		# M6 target priority (defaults to nearest-to-root for legacy saves).
@@ -44,6 +45,7 @@ static func _snapshot(sim) -> Dictionary:
 	var snapshot = {
 		"version": 1,
 		"wave": sim.wave,
+		"wave_seed": sim.wave_seed,
 		"material": sim.material,
 		"integrity": sim.integrity,
 		"speed": sim.speed,
@@ -54,7 +56,10 @@ static func _snapshot(sim) -> Dictionary:
 		"mode": sim.mode,
 		"best_wave": sim.best_wave,
 	}
-	if sim.adaptive(): snapshot.chaos_memory = sim.memory.snapshot()
+	if sim.shaman_due or sim.truce:
+		snapshot.chains = [sim.shaman_due,sim.truce]
+	if not sim.expedition_active(): snapshot.reactions=sim.memory.reactions.snapshot(sim)
+	if not sim.expedition_active(): snapshot.chaos_memory = sim.memory.snapshot()
 	if sim.expedition_active():
 		var contract = sim.battle_context.duplicate(true)
 		# RunStore owns the outer checkpoint. Never nest the previous snapshot inside

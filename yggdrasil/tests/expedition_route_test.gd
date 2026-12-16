@@ -3,7 +3,7 @@ extends SceneTree
 ## Both fork branches are covered by two complete runs:
 ##   nature (single faction):      origin -> serpentine -> fork -> labyrinth -> root_bend
 ##   nature+cult+chrono (mixed):   origin -> root_bend  -> fork -> serpentine -> root_bend
-## Every battle uses only public build/upgrade/start_wave/cast_roots/step through
+## Every battle uses only public build/upgrade/start_wave/step through
 ## the real Game controller, including its separate expedition save.
 
 const GameScene = preload("res://scenes/game.tscn")
@@ -120,11 +120,6 @@ func _play_route(game, factions: Array, order: Array, choice_one: String, choice
 				for e in game.sim.enemies:
 					if e.has("warden"):
 						saw_warden = true
-				if not game.sim.roots_spent:
-					for e in game.sim.enemies:
-						if float(e.get("progress", 0.0)) >= 8.0 or (e.has("warden") and float(e.get("windup", 99.0)) <= 0.6):
-							game.sim.cast_roots()
-							break
 				game._physics_process(DT)
 				ticks += 1
 				if game.expedition_store.run.state != "battle":

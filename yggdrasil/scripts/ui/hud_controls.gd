@@ -6,13 +6,9 @@ static func _on_formation(hud, shot: Dictionary) -> void:
 static func _on_launch(hud, number: int) -> void:
 	if hud.sim.has_method("adaptive") and hud.sim.adaptive() and hud.sim.memory.notice!="":
 		if hud.sim.memory.announcing:
-			hud.set_notice("")
-			hud._epoch_t = hud.WeatherArt.DURATION
-			hud._place_wave_strip(hud._W)
+			hud.world_event(hud.sim.memory.active)
 		else:
-			hud.set_notice(hud.sim.memory.notice)
-		hud._sfx("weather")
-		hud._notice_t = 4.5
+			hud.world_event("hunt")
 		return
 	if hud._sim_mode()=="campaign" and not hud.Lore.campaign(number).is_empty():
 		hud.set_notice(hud.Lore.campaign(number))
@@ -22,6 +18,7 @@ static func _toggle_pause(hud) -> void:
 	if not hud._ok():
 		return
 	hud.sim.paused = not hud.sim.paused
+	hud._update_topbar()
 	hud._sfx("ui_click")
 	hud._update_action_panel()
 	hud.queue_redraw()
@@ -29,7 +26,14 @@ static func _toggle_pause(hud) -> void:
 static func _toggle_speed(hud) -> void:
 	if not hud._ok():
 		return
-	hud.sim.set_speed(2 if int(hud.sim.speed) == 1 else 1)
+	if hud.sim.paused:
+		hud.sim.paused = false
+		hud.sim.set_speed(1)
+	elif hud.sim.speed == 1:
+		hud.sim.set_speed(2)
+	else:
+		hud.sim.paused = true
+	hud.refresh()
 	hud._sfx("ui_click")
 	hud.queue_redraw()
 
@@ -93,6 +97,8 @@ static func _menu_new_game(hud, map_id: String, game_mode: String) -> void:
 		hud.normal_game_requested.emit(map_id, game_mode)
 		return
 	hud._build_type = ""
+	hud._intro_queue.clear()
+	hud._event_focus=""
 	hud.sim.new_game(map_id, game_mode)
 	hud.match_started.emit()
 	hud._confirm_open = false
@@ -132,19 +138,6 @@ static func _onboarding_finished(hud) -> void:
 		hud._settings_store.flush()
 	hud._sfx("ui_click")
 
-static func _toggle_auto(hud) -> void:
-	if hud.expedition_session and (hud.sim.battle_context.get("vows", []) as Array).has("haste"):
-		hud.set_notice("Нетерпение: автозапуск нельзя отключить")
-		return
-	hud.sim.auto_waves = not hud.sim.auto_waves
-	hud.set_notice("Автозапуск после зачистки" if hud.sim.auto_waves else "Волны запускаются вручную")
-	hud.refresh()
-
-static func _cast_roots(hud) -> void:
-	if hud.sim.cast_roots():
-		hud._sfx("world_roots")
-		hud.refresh()
-
 static func input_cb(hud, event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo or not hud._ok():
 		return
@@ -183,14 +176,14 @@ static func input_cb(hud, event: InputEvent) -> void:
 		return
 	var modal = hud._active_modal()
 	var key: int = event.physical_keycode if event.physical_keycode else event.keycode
-	if modal == hud.MODAL_PAUSE and key == KEY_SPACE:
+	if modal == hud.MODAL_PAUSE and key == KEY_F:
+		_toggle_speed(hud)
+	elif modal == hud.MODAL_PAUSE and key == KEY_SPACE:
 		_toggle_pause(hud)
 	elif modal != hud.MODAL_NONE:
 		return
 	elif key == KEY_SPACE and hud._phase() == "active":
 		_toggle_pause(hud)
-	elif key == KEY_R and hud._btn_roots.visible:
-		_cast_roots(hud)
 	elif key == KEY_F:
 		_toggle_speed(hud)
 	elif key == KEY_W:

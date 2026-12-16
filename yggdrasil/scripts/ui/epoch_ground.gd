@@ -61,9 +61,17 @@ static func field(h) -> void:
 			var power := 0.44 if z.has("cool") else 1.0
 			Art.light(h,p,u*0.63,Color("b4f3ff"),0.44*power)
 			stamp(h,ICE,p,u*1.04,alt,angle,power)
+		if z.has("fissure"):
+			stamp(h,GLASS,p,u*1.14,alt,angle)
+			Art.light(h,p,u*0.95,Color("ffbe64"),0.7)
 		if z.has("glass"):
 			stamp(h,GLASS,p,u*0.93,alt,angle)
 			Art.light(h,p+dir*u*0.29*sin(t*1.8+seed),u*0.18,Color("e8fff1"),0.56)
+		if z.has("plasma") or z.has("thaw") or z.has("live_root"):
+			var ink := Color("ff8942") if z.has("plasma") else (Color("81ffb3") if z.has("live_root") else Color("90e6ff"))
+			Art.light(h,p,u*1.2,ink,0.88)
+			for side in [-1,1]:
+				Magic._bolt(h,p-dir*u*0.5+bank*side*u*0.18,p+dir*u*0.5+bank*side*u*0.18,ink,t+side,0.86)
 		if z.has("ion"):
 			Art.light(h,p,u*0.61,Color("7287ff"),0.48)
 			stamp(h,ION,p,u*0.99,alt,angle)
@@ -72,7 +80,7 @@ static func field(h) -> void:
 		if z.has("rift"):
 			Art.light(h,p,u*0.58,Color("ac4cfa"),0.49)
 			stamp(h,RIFT,p,u*0.93,alt,angle+1.17,1.0,false,1.0+0.08*sin(t*2+seed))
-		if z.has("prism"):
+		if z.has("prism") or z.has("mirror"):
 			var q := p+bank*u*0.21-Vector2(0,u*0.12)
 			Art.light(h,q,u*0.56,Color("74ffeb"),0.5)
 			stamp(h,PRISM,q,u*0.87,alt)
@@ -122,6 +130,13 @@ static func currents(h) -> void:
 	for cell in world.currents.relays:
 		var base: Vector2 = h._cell_center(cell)
 		var head := base-Vector2(0,0.54*u)
+		if world.currents.arcs.has(cell) and h.sim.towers[cell].id=="electric":
+			var origin: Vector2=h._w2s(world.currents.arcs[cell])
+			var remaining: float=world.currents.relays[cell]/world.currents.STORM_TIME
+			Magic._bolt(h,origin,base,Color("754dff"),t,0.45+0.5*remaining)
+			h.draw_circle(base,u*0.45,Color("18153b99"))
+			h.draw_arc(base,u*0.46,-PI/2,TAU*remaining-PI/2,36,Color("b9eeff"),2.5,true)
+			Magic.paint(h,Magic.BOLT,base,u*0.52,1)
 		Art.light(h,head,u*0.72,Color("758fff"),0.66)
 		for sign_x in [-1,1]:
 			Magic._bolt(h,head,base+Vector2(sign_x*0.32,0.06)*u,Color("b6d8ff"),t+sign_x*0.25,0.92)

@@ -124,7 +124,7 @@ func tick(s,dt: float,animated: bool,fx: bool) -> void:
 		# Each moving foot presses a small patch of verge. Index by half tile
 		# so foliage cost does not multiply by the number of enemies.
 		for enemy in s.enemies:
-			if s.roots_left>0 or enemy.get("frozen",0.0)>0:
+			if enemy.get("frozen",0.0)>0:
 				continue
 			var pos: Vector2 = s.enemy_position(enemy)*2
 			var key := Vector2i(pos.floor())

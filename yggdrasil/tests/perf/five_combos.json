@@ -1,0 +1,865 @@
+{
+  "version": 1,
+  "name": "five_combos",
+  "description": "Разлом: пять одновременных комбо RG/FIY/SDP/TC/BB, 40 противников, Пепельный век и Вечная мерзлота.",
+  "map": "fork",
+  "mode": "endless",
+  "speed": 1,
+  "physics_ticks_per_second": 60,
+  "rng_seed": 20261215,
+  "epochs": [
+    "fire",
+    "frost"
+  ],
+  "camera": {
+    "zoom": 1.0,
+    "pan": [
+      0.0,
+      0.0
+    ]
+  },
+  "render": {
+    "window_width": 1920,
+    "window_height": 1080,
+    "ui_viewport": [
+      1152,
+      648
+    ]
+  },
+  "towers": [
+    {
+      "id": "turret",
+      "cell": [
+        2,
+        2
+      ],
+      "tracks": {
+        "rate": 4,
+        "damage": 4,
+        "range": 1
+      },
+      "priority": 0
+    },
+    {
+      "id": "turret",
+      "cell": [
+        2,
+        4
+      ],
+      "tracks": {
+        "rate": 4,
+        "damage": 4,
+        "range": 1
+      },
+      "priority": 0
+    },
+    {
+      "id": "fire",
+      "cell": [
+        3,
+        0
+      ],
+      "tracks": {
+        "rate": 1,
+        "damage": 4,
+        "range": 3
+      },
+      "priority": 0
+    },
+    {
+      "id": "cold",
+      "cell": [
+        2,
+        0
+      ],
+      "tracks": {
+        "rate": 4,
+        "damage": 1,
+        "range": 3
+      },
+      "priority": 0
+    },
+    {
+      "id": "electric",
+      "cell": [
+        4,
+        0
+      ],
+      "tracks": {
+        "rate": 4,
+        "damage": 4,
+        "range": 1
+      },
+      "priority": 0
+    },
+    {
+      "id": "seeds",
+      "cell": [
+        5,
+        2
+      ],
+      "tracks": {
+        "rate": 3,
+        "damage": 4
+      },
+      "priority": 0
+    },
+    {
+      "id": "roots",
+      "cell": [
+        4,
+        2
+      ],
+      "tracks": {
+        "rate": 1,
+        "damage": 4,
+        "range": 3
+      },
+      "priority": 0
+    },
+    {
+      "id": "poison",
+      "cell": [
+        6,
+        2
+      ],
+      "tracks": {
+        "damage": 4,
+        "range": 3
+      },
+      "priority": 0
+    },
+    {
+      "id": "tentacles",
+      "cell": [
+        6,
+        4
+      ],
+      "tracks": {
+        "rate": 3,
+        "damage": 1,
+        "range": 4
+      },
+      "priority": 0
+    },
+    {
+      "id": "curse",
+      "cell": [
+        5,
+        4
+      ],
+      "tracks": {
+        "rate": 3,
+        "damage": 4,
+        "range": 1
+      },
+      "priority": 0
+    },
+    {
+      "id": "rocket",
+      "cell": [
+        10,
+        4
+      ],
+      "tracks": {
+        "rate": 1,
+        "damage": 5,
+        "range": 3
+      },
+      "priority": 0,
+      "initial": {
+        "satellites": 6,
+        "spin": 0.75,
+        "rack_time": 0.0,
+        "rack_cap": 6
+      }
+    },
+    {
+      "id": "laser",
+      "cell": [
+        9,
+        4
+      ],
+      "tracks": {
+        "rate": 1,
+        "damage": 4,
+        "range": 4
+      },
+      "priority": 0
+    }
+  ],
+  "links": [
+    {
+      "modifier": [
+        2,
+        0
+      ],
+      "host": [
+        3,
+        0
+      ]
+    },
+    {
+      "modifier": [
+        4,
+        0
+      ],
+      "host": [
+        3,
+        0
+      ]
+    },
+    {
+      "modifier": [
+        6,
+        2
+      ],
+      "host": [
+        5,
+        2
+      ]
+    },
+    {
+      "modifier": [
+        5,
+        4
+      ],
+      "host": [
+        6,
+        4
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "code": "RG",
+      "leader": [
+        10,
+        4
+      ],
+      "members": [
+        [
+          10,
+          4
+        ],
+        [
+          9,
+          4
+        ]
+      ],
+      "mode": "orbit",
+      "style": ""
+    },
+    {
+      "code": "FIY",
+      "leader": [
+        3,
+        0
+      ],
+      "members": [
+        [
+          3,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "mode": "sequence",
+      "style": "front"
+    },
+    {
+      "code": "SDP",
+      "leader": [
+        5,
+        2
+      ],
+      "members": [
+        [
+          5,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          6,
+          2
+        ]
+      ],
+      "mode": "sequence",
+      "style": "bud"
+    },
+    {
+      "code": "TC",
+      "leader": [
+        6,
+        4
+      ],
+      "members": [
+        [
+          6,
+          4
+        ],
+        [
+          5,
+          4
+        ]
+      ],
+      "mode": "sequence",
+      "style": "grasp"
+    },
+    {
+      "code": "BB",
+      "leader": [
+        2,
+        2
+      ],
+      "members": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "mode": "sequence",
+      "style": "gate"
+    }
+  ],
+  "enemies": [
+    {
+      "id": 1,
+      "arm": 0,
+      "route_id": 1,
+      "progress": 1.5,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 375000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 2,
+      "arm": 0,
+      "route_id": 2,
+      "progress": 1.9,
+      "kind": "healer",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 3,
+      "arm": 0,
+      "route_id": 3,
+      "progress": 2.0,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 4,
+      "arm": 0,
+      "route_id": 4,
+      "progress": 2.3,
+      "kind": "conductor",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 5,
+      "arm": 0,
+      "route_id": 5,
+      "progress": 2.8,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 375000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 6,
+      "arm": 0,
+      "route_id": 6,
+      "progress": 4.2,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 7,
+      "arm": 0,
+      "route_id": 7,
+      "progress": 4.9,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 8,
+      "arm": 0,
+      "route_id": 8,
+      "progress": 5.0,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 9,
+      "arm": 0,
+      "route_id": 9,
+      "progress": 5.3,
+      "kind": "conductor",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 10,
+      "arm": 0,
+      "route_id": 10,
+      "progress": 5.7,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 375000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 11,
+      "arm": 0,
+      "route_id": 11,
+      "progress": 6.2,
+      "kind": "healer",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 12,
+      "arm": 0,
+      "route_id": 12,
+      "progress": 6.6,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 375000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 13,
+      "arm": 0,
+      "route_id": 13,
+      "progress": 7.1,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 14,
+      "arm": 0,
+      "route_id": 14,
+      "progress": 8.5,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 15,
+      "arm": 0,
+      "route_id": 15,
+      "progress": 8.9,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 16,
+      "arm": 0,
+      "route_id": 16,
+      "progress": 9.3,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 17,
+      "arm": 0,
+      "route_id": 17,
+      "progress": 9.7,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 375000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 18,
+      "arm": 0,
+      "route_id": 18,
+      "progress": 10.1,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 19,
+      "arm": 0,
+      "route_id": 19,
+      "progress": 0.8,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 20,
+      "arm": 0,
+      "route_id": 20,
+      "progress": 12.0,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 21,
+      "arm": 1,
+      "route_id": 21,
+      "progress": 2.6,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 22,
+      "arm": 1,
+      "route_id": 22,
+      "progress": 3.4,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 23,
+      "arm": 1,
+      "route_id": 23,
+      "progress": 4.2,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 24,
+      "arm": 1,
+      "route_id": 24,
+      "progress": 4.8,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 375000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 25,
+      "arm": 1,
+      "route_id": 25,
+      "progress": 5.2,
+      "kind": "healer",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 26,
+      "arm": 1,
+      "route_id": 26,
+      "progress": 5.6,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 375000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 27,
+      "arm": 1,
+      "route_id": 27,
+      "progress": 6.0,
+      "kind": "conductor",
+      "max_hp": 500000.0,
+      "hp": 375000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 28,
+      "arm": 1,
+      "route_id": 28,
+      "progress": 6.5,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 29,
+      "arm": 1,
+      "route_id": 29,
+      "progress": 7.0,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 30,
+      "arm": 1,
+      "route_id": 30,
+      "progress": 7.5,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 31,
+      "arm": 1,
+      "route_id": 31,
+      "progress": 8.0,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 32,
+      "arm": 1,
+      "route_id": 32,
+      "progress": 8.8,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 375000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 33,
+      "arm": 1,
+      "route_id": 33,
+      "progress": 9.4,
+      "kind": "healer",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 34,
+      "arm": 1,
+      "route_id": 34,
+      "progress": 10.0,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 375000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 35,
+      "arm": 1,
+      "route_id": 35,
+      "progress": 10.6,
+      "kind": "conductor",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 36,
+      "arm": 1,
+      "route_id": 36,
+      "progress": 11.2,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 37,
+      "arm": 1,
+      "route_id": 37,
+      "progress": 11.6,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 38,
+      "arm": 1,
+      "route_id": 38,
+      "progress": 12.0,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 39,
+      "arm": 1,
+      "route_id": 39,
+      "progress": 12.4,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    },
+    {
+      "id": 40,
+      "arm": 1,
+      "route_id": 40,
+      "progress": 12.8,
+      "kind": "normal",
+      "max_hp": 500000.0,
+      "hp": 500000.0,
+      "speed_base": 0.14,
+      "reward": 3,
+      "wave": 1
+    }
+  ],
+  "enemy_groups": {
+    "0": {
+      "normal": 16,
+      "healer": 2,
+      "conductor": 2
+    },
+    "1": {
+      "normal": 16,
+      "healer": 2,
+      "conductor": 2
+    }
+  },
+  "wave": {
+    "number": 1,
+    "spawned": 40,
+    "total": 40,
+    "hp": 500000.0,
+    "speed": 0.14,
+    "reward": 3
+  },
+  "initial_effects": {
+    "mines": [
+      {
+        "pos": [
+          5.5,
+          3.5
+        ],
+        "cell": [
+          5,
+          2
+        ],
+        "ttl": 10.0,
+        "damage": 27.456
+      }
+    ]
+  },
+  "acceptance": {
+    "warmup_seconds": 15,
+    "windows": 20,
+    "window_ticks": 90,
+    "budget_fps": 150,
+    "p95_ms": 6.666666666666667,
+    "p99_ms": 10.0,
+    "long_frame_ms": 16.67
+  }
+}

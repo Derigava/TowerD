@@ -496,10 +496,24 @@ static func _restore_normal_sim(game) -> void:
 		game.hud.refresh()
 
 static func _expedition_to_menu(game) -> void:
-	_restore_normal_sim(game)
-	if game.hud != null and game.hud.get("_menu_overlay") != null:
-		game.hud._menu_overlay.can_continue = game._normal_has_save
-		game.hud._menu_overlay.open("menu")
+	if game._expedition_mode:
+		_restore_normal_sim(game)
+	if game.hud == null:
+		return
+	# "В главное меню" can be pressed from the setup screen before a run is
+	# started (when no expedition Sim is attached). The expedition overlay must
+	# still be closed, otherwise its full-screen backdrop stays over the menu.
+	var expedition_overlay = game.hud.get("_expedition_overlay")
+	if expedition_overlay != null:
+		expedition_overlay.close()
+	var menu_overlay = game.hud.get("_menu_overlay")
+	if menu_overlay == null:
+		return
+	if game.sim != null and String(game.sim.phase) == "active" and not bool(game.sim.paused):
+		game.sim.paused = true
+	menu_overlay.can_continue = game._normal_has_save
+	menu_overlay.bind(game.sim, game.hud._settings_store)
+	menu_overlay.open("menu")
 
 static func _expedition_acknowledge_result(game) -> void:
 	if game.expedition_store == null or game.expedition_store.is_blocked():

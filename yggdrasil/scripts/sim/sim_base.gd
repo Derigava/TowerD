@@ -252,9 +252,6 @@ var lasers := preload("res://scripts/m2/laser_chain.gd").new()
 var volley := preload("res://scripts/m2/volley.gd").new()
 const Combos = preload("res://scripts/m2/combos.gd")
 const Wardens = preload("res://scripts/m2/wardens.gd")
-const ROOT_DURATION := 2.5
-var roots_left := 0.0
-var roots_spent := false
 var auto_waves := false
 
 var revision: int = 0
@@ -262,7 +259,7 @@ var last_error: String = ""
 
 ## Game mode (sprint §2.2): MODE_ENDLESS (default, no win phase) or MODE_CAMPAIGN
 ## (win after CAMPAIGN_WAVES). `best_wave` is the local record: the highest wave
-## reached this session (endless) — used by the HUD and the record store.
+## cleared this session (endless) — used by the HUD and the record store.
 var mode: String = MODE_ENDLESS
 var best_wave: int = 0
 ## Empty for campaign/endless. Expeditions use an explicit battle contract rather
@@ -333,6 +330,10 @@ var _recipe_locks: Dictionary = {}    # leader -> Array[Vector2i]
 # behaviour-preserving — it only removes the repeated floor/lerp work when many
 # towers/zones query the same enemy slot in one tick. Cleared once per step().
 var _ep_cache: Dictionary = {}
+# Per-enemy world position cache keyed by id: [progress, route_id, pos].
+# Positions are pure functions of progress and the fixed route; invalidated by
+# a progress/route change, so teleports, drags and portal moves stay exact.
+var _e_pos_cache: Dictionary = {}
 
 # ---------------------------------------------------------------- time tear
 const TOWER_RUNTIME_KEYS: Array = [

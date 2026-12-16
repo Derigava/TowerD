@@ -1,7 +1,7 @@
 extends SceneTree
 ## -- bench compares wave 50 with and without group shots. Extra health only
 ## prevents early termination. -- bench aim tests five contested formations.
-## -- FIY [roots] plays the full campaign on earned material with optional R.
+## -- FIY plays the full campaign on earned material.
 ## Dealt is capped per hit at remaining HP, before redistribution by Chaos.
 
 const Kit = preload("res://scripts/m2/combos.gd")
@@ -36,14 +36,11 @@ func buy(s,code) -> bool:
 					return false
 	return true
 
-var use_roots := false
 
 func battle(s):
 	var started: bool = s.start_wave()
 	assert(started)
 	for i in 7200:
-		if use_roots and s.can_cast_roots() and s.enemies.size() >= 4 and s.enemies[0].progress >= 8:
-			s.cast_roots()
 		s.step(1.0/60)
 		if s.phase != "active" or not s.waves_in_flight():
 			return i+1
@@ -89,7 +86,6 @@ func _initialize():
 		var s = Probe.new()
 		s.new_game("origin","campaign")
 		s.disabled = args.has("off")
-		use_roots = args.has("roots")
 		var plan = Plan.MIXED_PLAN
 		var idx = 0
 		var done := false

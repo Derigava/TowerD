@@ -54,7 +54,7 @@ static func allows_attach(context: Dictionary) -> bool:
 	return not has_vow(context, "isolation")
 
 
-static func allows_roots(context: Dictionary) -> bool:
+static func allows_combos(context: Dictionary) -> bool:
 	return not has_vow(context, "silence")
 
 

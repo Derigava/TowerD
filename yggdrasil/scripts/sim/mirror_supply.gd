@@ -114,9 +114,6 @@ static func attach_allowed(sim) -> bool:
 static func sell_allowed(sim) -> bool:
 	return sim.ExpeditionRules.allows_sell(sim.battle_context)
 
-static func roots_allowed(sim) -> bool:
-	return sim.ExpeditionRules.allows_roots(sim.battle_context)
-
 # ---------------------------------------------------------------- supplies
 
 # --- last argument ----------------------------------------------------------

@@ -256,7 +256,7 @@ func _test_hud(G) -> void:
 
 		# --- главный вызов волны выделен, инструменты тихие
 		var wave_sb = hud._btn_wave.get_theme_stylebox("normal")
-		var pause_sb = hud._btn_pause.get_theme_stylebox("normal")
+		var pause_sb = hud._btn_speed.get_theme_stylebox("normal")
 		ok(_is_painted(wave_sb), "%s: the wave call is the painted lit rail" % tag)
 		ok(_is_painted(wave_sb) and _sig(wave_sb) != _sig(pause_sb),
 			"%s: the wave call does not look like the other controls" % tag)

@@ -33,6 +33,9 @@ func tick(s,dt: float) -> void:
 		if stasis[i].ttl<=0: stasis.remove_at(i)
 	for i in range(running.size()-1,-1,-1):
 		var action: Dictionary = running[i]
+		if action.mode=="orbit" and (action.tower.has("bound") or action.tower.has("discord") or action.helpers.any(func(member): return member.ref.has("bound") or member.ref.has("discord"))):
+			running.remove_at(i)
+			continue
 		if action.mode=="shell" and not stasis.is_empty() and _frozen(action.p): continue
 		action.age += dt
 		if action.mode=="shell":
@@ -170,7 +173,7 @@ func _orbit(s,a: Dictionary) -> void:
 			a.tail.remove_at(0)
 	if a.prism and t<0.53:
 		var lens: Dictionary = a.lens
-		if is_same(s.towers.get(lens.cell),lens.ref):
+		if s.connected_tower(lens.cell) and is_same(s.towers.get(lens.cell),lens.ref):
 			lens.ref.aim = a.p
 			lens.ref.flash = 0.29
 	if t>=a.next and dive<=0:

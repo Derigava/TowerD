@@ -1,12 +1,18 @@
 extends "res://scripts/game_base.gd"
 
 const GameExpedition := preload("res://scripts/game_expedition.gd")
+var _hud_refresh_tick: int = -1
 
 func _ready() -> void:
+	# Стенд замера запускается из экспортированной игры отдельным профилем.
+	var bench_mode := "--battle-benchmark" in OS.get_cmdline_user_args()
 	# Test and packaging smoke runs must not write to the player's save.
 	if "--smoke" in OS.get_cmdline_user_args():
 		save_path = ""
 		expedition_path = ""
+	if bench_mode:
+		save_path = "user://bench_checkpoint.json"
+		expedition_path = "user://bench_expedition.json"
 	_normal_sim = sim
 	var invalid := false
 	if not save_path.is_empty():
@@ -34,7 +40,8 @@ func _ready() -> void:
 		if not has_save:
 			saved_revision = sim.revision
 		hud._menu_overlay.can_continue = has_save
-		hud._menu_overlay.open("menu")
+		if not bench_mode:
+			hud._menu_overlay.open("menu")
 	if invalid:
 		# Keep the damaged/unknown file exactly as it is; only an explicit new
 		# game may replace it.
@@ -43,6 +50,11 @@ func _ready() -> void:
 		_notice("Сохранение не прочитано. Файл оставлен без изменений до начала игры.")
 	if "--smoke" in OS.get_cmdline_user_args():
 		print("YGGDRASIL_READY")
+	if bench_mode and ResourceLoader.exists("res://tests/perf/battle_benchmark.gd"):
+		var runner := Node.new()
+		runner.name = "BattleBenchmark"
+		runner.set_script(load("res://tests/perf/battle_benchmark.gd"))
+		get_tree().root.add_child.call_deferred(runner)
 
 func _commit_new_match() -> void:
 	if _expedition_mode:
@@ -85,7 +97,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if sim.phase == "active" and not sim.paused:
 		for substep in range(sim.speed):
-			if sim.phase != "active":
+			if sim.phase != "active" or sim.paused:
 				break
 			sim.step(delta)
 	_poll_background_save()
@@ -105,7 +117,12 @@ func _process(_delta: float) -> void:
 	if get_tree().current_scene == self:
 		get_node("/root/AudioEngine").mix_battle(sim.phase == "active" and not sim.paused and sim.waves_in_flight(), _delta)
 	if hud != null and hud.has_method("refresh"):
-		hud.refresh()
+		# Текст и доступность меняются только с новым состоянием симуляции;
+		# непрерывная анимация идёт в HUD._process и не требует refresh каждый кадр.
+		var tick := Engine.get_physics_frames()
+		if tick != _hud_refresh_tick or sim.paused:
+			_hud_refresh_tick = tick
+			hud.refresh()
 
 func _reset_match() -> void:
 	if _expedition_mode:

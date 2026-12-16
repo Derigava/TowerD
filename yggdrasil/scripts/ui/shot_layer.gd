@@ -73,13 +73,29 @@ static func draw_shots(h) -> void:
 	# (портал, резонанс, электричество, семена).
 	for ls in legacy:
 		h._draw_shot_marker(ls)
-	for p in h._shot_fx_primitives(legacy):
-		h._draw_fx_primitive(p)
+	h._draw_fx_primitives(h._shot_fx_primitives(legacy))
 	# S7: рисованные кадры атак из атласов — вместо прежних линий и кругов.
 	draw_painted_fx(h)
 	if h.sim.has_method("try_combo"):
 		h.LaserArt.links(h,h.sim.lasers)
 		h.VolleyArt.draw(h,h.sim.volley,h._reduced_effects)
+
+static func _flush_sprite_batch(h, batch: Dictionary) -> void:
+	var idx: PackedInt32Array = batch["idx"]
+	if idx.is_empty():
+		return
+	var tex: Texture2D = batch["tex"]
+	if tex == null:
+		return
+	RenderingServer.canvas_item_add_triangle_array(h.get_canvas_item(), idx,
+		batch["pts"], batch["cols"], batch["uvs"], PackedInt32Array(), PackedFloat32Array(),
+		tex.get_rid())
+	batch["book"] = ""
+	batch["tex"] = null
+	batch["pts"] = PackedVector2Array()
+	batch["cols"] = PackedColorArray()
+	batch["uvs"] = PackedVector2Array()
+	batch["idx"] = PackedInt32Array()
 
 static func should_draw_legacy_marker(h, s: Dictionary) -> bool:
 	return s.get("kind","") not in ["roots","recipe_roots"] and not painted_kind(h, String(s.get("kind", "")))
@@ -133,24 +149,65 @@ static func draw_painted_fx(h) -> void:
 				h.LaserArt.stream(h,a,facet,power,alpha,true)
 				a = facet
 		h.LaserArt.stream(h,a,b,power,alpha)
+	var batch: Dictionary = {"book": "", "tex": null, "pts": PackedVector2Array(),
+		"cols": PackedColorArray(), "uvs": PackedVector2Array(), "idx": PackedInt32Array()}
 	for d in draws:
 		h.draw_set_transform(Vector2.ZERO)
 		if d.tag=="tentacle":
+			_flush_sprite_batch(h, batch)
 			h.Tendril.draw(h,d,h._cell,h._reduced_effects)
 			continue
 		if d.tag=="laser_src":
+			_flush_sprite_batch(h, batch)
 			h.BondArt.light(h,d.center,h._cell*0.24,h.BondArt.ink("laser"),d.alpha)
 			continue
 		if h.Projectiles.draw(h,d,h._cell,h._reduced_effects) or h.Impacts.draw(h,d,h._cell,h._reduced_effects):
+			_flush_sprite_batch(h, batch)
 			continue
-		var tex: Texture2D = h.PaintedFx.frame_texture(String(d["book"]), int(d["row"]),
-			int(d["col"]))
+		var book := String(d["book"])
+		var tex: Texture2D = h.PaintedFx.sheet_texture(book)
 		if tex == null:
 			continue
 		var tint: Color = d["tint"]
 		if tint.a <= 0.02:
 			continue
+		if String(batch["book"]) != book:
+			_flush_sprite_batch(h, batch)
+			batch["book"] = book
+			batch["tex"] = tex
+		var row := int(d["row"])
+		var col := int(d["col"])
+		var edges: Array = h.PaintedFx.EDGES
 		var size_v: Vector2 = d["size"]
-		h.draw_set_transform(d["center"], float(d["rot"]), Vector2.ONE)
-		h.draw_texture_rect(tex, Rect2(-size_v * 0.5, size_v), false, tint)
+		var center_v: Vector2 = d["center"]
+		var rot := float(d["rot"])
+		var cr := cos(rot)
+		var sr := sin(rot)
+		var hx := size_v.x * 0.5
+		var hy := size_v.y * 0.5
+		var pts: PackedVector2Array = batch["pts"]
+		var cols: PackedColorArray = batch["cols"]
+		var uvs: PackedVector2Array = batch["uvs"]
+		var idxs: PackedInt32Array = batch["idx"]
+		var base := pts.size()
+		var lx := [-hx, hx, hx, -hx]
+		var ly := [-hy, -hy, hy, hy]
+		for i in 4:
+			pts.append(center_v + Vector2(cr * lx[i] - sr * ly[i], sr * lx[i] + cr * ly[i]))
+			cols.append(tint)
+		var sheet_sz := tex.get_size()
+		var u0 := float(edges[col]) / sheet_sz.x
+		var u1 := float(edges[col + 1]) / sheet_sz.x
+		var v0 := float(edges[row]) / sheet_sz.y
+		var v1 := float(edges[row + 1]) / sheet_sz.y
+		uvs.append(Vector2(u0, v0))
+		uvs.append(Vector2(u1, v0))
+		uvs.append(Vector2(u1, v1))
+		uvs.append(Vector2(u0, v1))
+		idxs.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
+		batch["pts"] = pts
+		batch["cols"] = cols
+		batch["uvs"] = uvs
+		batch["idx"] = idxs
+	_flush_sprite_batch(h, batch)
 	h.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

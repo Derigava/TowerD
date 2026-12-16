@@ -31,67 +31,65 @@ static func _draw_bars(hud, W: float, H: float) -> void:
 	# rectangle any more — the bars belong to the same world as the board.
 	# S7: the command bar is a MATTE deep-navy plate closed by one gold incision.
 	# No carved frame on top of it, so the crest and the stat inks carry the art.
-	hud.draw_style_box(hud.WorldTheme.panel_style(false,92), Rect2(0,0,W,hud.TOPBAR_H+hud.WAVE_STRIP_H))
+	hud.draw_style_box(hud.WorldTheme.panel_style(false,hud.TOPBAR_H), Rect2(0,0,W,hud.TOPBAR_H+hud.WAVE_STRIP_H))
 	# the heraldic crest sits with the resources, not in the middle of the text:
 	# a small emblem in the reserved mark band at the very left of the bar.
 	hud.GroveUI.crest(hud, Rect2(hud.PAD - 8.0, (hud.TOPBAR_H - 30.0) * 0.5, 56.0, 30.0),
 		Color(1.0, 0.96, 0.86, 0.95))
 	hud.draw_line(Vector2(0,hud.TOPBAR_H),Vector2(W,hud.TOPBAR_H),hud.C_GRID,1)
-	# wave preview strip (M4 §11.1: a readable line, not a hover tooltip). It is
-	# opaque and drawn after the board, so a zoomed/panned board is clipped here.
-	var sy = hud.TOPBAR_H
 	hud.WeatherArt.strip(hud)
-	var pip = Vector2(hud._lbl_wave_preview.position.x-18,sy+hud.WAVE_STRIP_H*0.5)
-	if not hud._warden.is_empty() and hud._lbl_wave_preview.visible:
-		var emblem = "warning" if hud._warden.windup<hud.Wardens.WARNING else "crown"
-		hud.draw_texture_rect_region(hud._statuses.Sheet,Rect2(pip-Vector2.ONE*11,Vector2.ONE*22),hud._statuses.source(emblem))
-	else:
-		for dx in [-4,2]:
-			hud.draw_polyline(PackedVector2Array([pip+Vector2(dx-3,-4),pip+Vector2(dx+1,0),pip+Vector2(dx-3,4)]),hud.C_TURQ,2,true)
-	if not hud._warden.is_empty() and hud._lbl_wave_preview.visible:
-		var fill = clampf(float(hud._warden.hp) / float(hud._warden.max_hp), 0, 1)
-		hud.draw_rect(Rect2(hud._lbl_wave_preview.position.x, sy + hud.WAVE_STRIP_H - 3, hud._lbl_wave_preview.size.x * fill, 3), hud.C_ENEMY)
 	# chip backgrounds: material in gold, the wave in its own blue
 	if hud._ok():
 		hud._chip(hud._lbl_mat, hud._sb_chip)
 		if hud._lbl_wave.visible:
 			hud._chip(hud._lbl_wave, hud._sb_wave_chip)
 		# Health and the wave are two separate meters, never one blended bar.
-		for seg in theme_meters(hud):
-			hud.WorldTheme.draw_meter(hud, seg)
+
 	# bottom palette bar: same plate, gold incision, turquoise tick under the
 	# chosen faction tab so the active tab is readable at a glance.
-	for tool in [hud._btn_reset,hud._btn_mode,hud._btn_pause,hud._btn_speed]:
+	for tool in [hud._btn_menu,hud._btn_speed]:
 		var x: float = tool.position.x-5
 		hud.draw_line(Vector2(x,17),Vector2(x,hud.TOPBAR_H-17),hud.C_GRID,1)
 	var y0 = H - hud.PALETTE_H
 	hud.draw_style_box(hud.WorldTheme.panel_style(false,hud.PALETTE_H),Rect2(0,y0,W,hud.PALETTE_H))
 
+static func _draw_meters_batch(hud, segs: Array) -> void:
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	for seg in segs:
+		var rect: Rect2 = seg["rect"]
+		var col: Color = seg["color"]
+		_rect_quad(pts, cols, idx, rect, Color(0, 0, 0, 0.55))
+		_rect_quad(pts, cols, idx, Rect2(rect.position, Vector2(rect.size.x, 1.0)), col.darkened(0.55))
+		var frac: float = float(seg.get("frac", 0.0))
+		if frac > 0.0:
+			_rect_quad(pts, cols, idx, Rect2(rect.position,
+				Vector2(maxf(2.0, rect.size.x * frac), rect.size.y - 1.0)), col)
+	if not idx.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(hud.get_canvas_item(), idx, pts, cols)
+
+static func _rect_quad(pts: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array,
+		r: Rect2, col: Color) -> void:
+	var b := pts.size()
+	pts.append(r.position)
+	pts.append(Vector2(r.end.x, r.position.y))
+	pts.append(r.end)
+	pts.append(Vector2(r.position.x, r.end.y))
+	for _i in 4:
+		cols.append(col)
+	idx.append_array(PackedInt32Array([b, b + 1, b + 2, b, b + 2, b + 3]))
+
 static func _chip(hud, lbl: Label, sb: StyleBox) -> void:
 	hud.draw_style_box(sb, Rect2(lbl.position - Vector2(hud.STAT_PAD, 0),
 		Vector2(lbl.size.x + hud.STAT_PAD * 2.0, lbl.size.y)))
 
-## The two meters of the top bar, computed from the LIVE label geometry (so a
-## narrow screen cannot clip them): integrity under the material chip, the wave
-## under its own chip — or, when the band is too narrow for the wave chip, along
-## the right end of the wave strip. Exposed for the layout gate (S6).
+## Compact meter anchors inside the crest, clear of the single-row status text.
 static func theme_meters(hud) -> Array:
 	if hud.sim == null or hud._lbl_mat == null or hud._lbl_mat.size.x < 2.0:
 		return []
-	var mat_chip = Rect2(hud._lbl_mat.position - Vector2(hud.STAT_PAD, 0),
-		Vector2(hud._lbl_mat.size.x + hud.STAT_PAD * 2.0, hud._lbl_mat.size.y))
-	# the meter sits in its own band UNDER the chip: the two stat lines never
-	# share a pixel with the bar, and the band stays inside the topbar
-	var health = Rect2(mat_chip.position.x + hud.STAT_PAD, mat_chip.end.y + 4.0,
-		maxf(24.0, minf(mat_chip.size.x - hud.STAT_PAD * 2.0, 200.0)), 3.0)
-	var wave: Rect2
-	if hud._lbl_wave != null and hud._lbl_wave.visible and hud._lbl_wave.size.x > 2.0:
-		var wc = Rect2(hud._lbl_wave.position - Vector2(hud.STAT_PAD, 0),
-			Vector2(hud._lbl_wave.size.x + hud.STAT_PAD * 2.0, hud._lbl_wave.size.y))
-		wave = Rect2(wc.position.x + hud.STAT_PAD, wc.end.y + 4.0,
-			maxf(24.0, minf(wc.size.x - hud.STAT_PAD * 2.0, 200.0)), 3.0)
-	else:
-		wave = Rect2(maxf(hud.PAD, hud._W - hud.PAD - 200.0), hud.TOPBAR_H + hud.WAVE_STRIP_H - 5.0, 200.0, 3.0)
+	var health := Rect2(hud.PAD,hud.TOPBAR_H-8,38,2)
+	var wave := Rect2(hud.PAD,hud.TOPBAR_H-4,38,2)
 	var cap: float = maxf(1.0, float(hud._integrity_cap()))
 	var health_frac: float = clampf(float(hud.sim.integrity) / cap, 0.0, 1.0)
 	# The wave meter shows real progress of the campaign when there is a goal;

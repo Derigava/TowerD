@@ -6,6 +6,7 @@ static func attach_error(sim, mod_cell: Vector2i, host_cell: Vector2i) -> String
 		return "Разобщение: подключение модификаторов запрещено"
 	if not sim.towers.has(mod_cell) or not sim.towers.has(host_cell):
 		return "Башня не найдена"
+	if sim.towers[mod_cell].has("bound") or sim.towers[host_cell].has("bound"): return "Проклятие оков"
 	var mid: String = sim.towers[mod_cell]["id"]
 	var hid: String = sim.towers[host_cell]["id"]
 	if not sim.MODIFIERS.has(mid):
@@ -27,6 +28,9 @@ static func attach(sim, mod_cell: Vector2i, host_cell: Vector2i) -> bool:
 		sim.last_error = err
 		return false
 	var old_host: Vector2i = sim.towers[mod_cell]["host"]
+	if sim.towers.get(old_host,{}).has("bound"):
+		sim.last_error="Проклятие оков"
+		return false
 	if old_host != host_cell:
 		if sim.towers.has(old_host):
 			(sim.towers[old_host]["mods"] as Array).erase(mod_cell)
@@ -44,6 +48,9 @@ static func detach(sim, mod_cell: Vector2i) -> bool:
 		sim.last_error = "Башня не найдена"
 		return false
 	var host: Vector2i = sim.towers[mod_cell]["host"]
+	if sim.towers[mod_cell].has("bound") or sim.towers.get(host,{}).has("bound"):
+		sim.last_error="Проклятие оков"
+		return false
 	if host == sim.SENTINEL:
 		sim.last_error = "Нет подключения"
 		return false
@@ -89,7 +96,7 @@ static func _nearest_auto_host(sim, mod_cell: Vector2i) -> Vector2i:
 	var mid: String = String(sim.towers[mod_cell]["id"])
 	var best = sim.SENTINEL
 	for c in sim.towers:
-		if not sim._link_adjacent(mod_cell,c):
+		if sim.towers[c].has("bound") or not sim._link_adjacent(mod_cell,c):
 			continue
 		if not sim.ATTACKERS.has(String(sim.towers[c]["id"])):
 			continue
@@ -159,7 +166,8 @@ static func recipe_cells(sim, leader: Vector2i) -> Array[Vector2i]:
 ## True when `cell` belongs to an activated recipe whose members are still valid.
 static func recipe_active(sim, cell: Vector2i) -> bool:
 	for leader in sim._recipe_active:
-		if _locked_members(sim, leader).has(cell):
+		var members := _locked_members(sim, leader)
+		if members.has(cell) and members.all(sim.connected_tower):
 			return true
 	return false
 

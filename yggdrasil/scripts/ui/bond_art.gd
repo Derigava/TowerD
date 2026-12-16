@@ -54,31 +54,43 @@ static func thread(c: CanvasItem,a: Vector2,b: Vector2,id: String,unit: float,al
 	var phase := time+float(FAMILY[id])*0.49
 	var width := clampf(unit*0.025,1.1,3.0)*(1.0 if strong else 0.62)
 	var center := PackedVector2Array()
-	var edge := PackedVector2Array()
-	var other := PackedVector2Array()
-	var haze := PackedColorArray()
 	var middle := PackedColorArray()
 	var core := PackedColorArray()
-	var wisps := PackedColorArray()
 	var steps := 24 if strong else 12
-	for i in steps+1:
-		var x := float(i)*reach/steps
-		var crest := exp(-pow((x-u)*6.3,2))
-		var tone := source.lerp(to_ink,x*0.83)
-		var weight := alpha*(0.68+0.32*crest)
-		var p := _point(a,b,side,x,phase)
-		var v := side*sin(x*PI)*sin(phase*5.4-TAU*x*1.4)
-		center.append(p)
-		edge.append(p+v*0.65)
-		other.append(p-v*0.74)
-		haze.append(Color(tone,weight*0.13))
-		middle.append(Color(tone,weight*0.44))
-		core.append(Color(tone.lightened(0.42+0.45*crest),weight))
-		wisps.append(Color(tone.lightened(0.27),weight*0.63*sin(PI*x)))
 	if strong:
+		var edge := PackedVector2Array()
+		var other := PackedVector2Array()
+		var haze := PackedColorArray()
+		var wisps := PackedColorArray()
+		for i in steps+1:
+			var x := float(i)*reach/steps
+			var crest := exp(-pow((x-u)*6.3,2))
+			var tone := source.lerp(to_ink,x*0.83)
+			var weight := alpha*(0.68+0.32*crest)
+			var p := _point(a,b,side,x,phase)
+			var v := side*sin(x*PI)*sin(phase*5.4-TAU*x*1.4)
+			center.append(p)
+			edge.append(p+v*0.65)
+			other.append(p-v*0.74)
+			haze.append(Color(tone,weight*0.13))
+			middle.append(Color(tone,weight*0.44))
+			core.append(Color(tone.lightened(0.42+0.45*crest),weight))
+			wisps.append(Color(tone.lightened(0.27),weight*0.63*sin(PI*x)))
 		c.draw_polyline_colors(center,haze,width*5.5,true)
 		c.draw_polyline_colors(edge,wisps,width*0.45,true)
 		c.draw_polyline_colors(other,wisps,width*0.40,true)
+	else:
+		center.resize(steps + 1)
+		middle.resize(steps + 1)
+		core.resize(steps + 1)
+		for i in steps+1:
+			var x := float(i)*reach/steps
+			var crest := exp(-pow((x-u)*6.3,2))
+			var tone := source.lerp(to_ink,x*0.83)
+			var weight := alpha*(0.68+0.32*crest)
+			center[i] = _point(a,b,side,x,phase)
+			middle[i] = Color(tone,weight*0.44)
+			core[i] = Color(tone.lightened(0.42+0.45*crest),weight)
 	c.draw_polyline_colors(center,middle,width*2.4,true)
 	c.draw_polyline_colors(center,core,width,true)
 	if u<0 or u>1:

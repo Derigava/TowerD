@@ -157,6 +157,7 @@ static func _relay(s,cell: Vector2i,group: Dictionary) -> Dictionary:
 	return best
 
 static func formation(s, lead: Vector2i, ready := false) -> Dictionary:
+	if not s.battle_context.is_empty() and not s.ExpeditionRules.allows_combos(s.battle_context): return {}
 	if not s.towers.has(lead):
 		return {}
 	var letter = TYPES.find_key(s.towers[lead].id)
@@ -205,7 +206,7 @@ static func _try_formation(s, lead: Vector2i, letter: String, ready: bool, inclu
 
 static func available(s, cell: Vector2i) -> bool:
 	# Only the initiator needs a normal attack. Helpers spend their group charge.
-	return s.special_ready(cell) and s.towers[cell].get("combo_cd",0.0) <= 0
+	return s.connected_tower(cell) and s.special_ready(cell) and s.towers[cell].get("combo_cd",0.0) <= 0
 
 static func fire(s, cell: Vector2i, target: Dictionary) -> bool:
 	if not s.towers.has(cell) or not available(s,cell):
@@ -244,6 +245,7 @@ static func fire(s, cell: Vector2i, target: Dictionary) -> bool:
 			d = p.distance_to(Geometry2D.get_closest_point_to_segment(p,origin,end))
 		if d > radius:
 			continue
+		s.memory.world.break_guard(s,e,group.code)
 		hits.append(p)
 		targets.append(e.id)
 		victims.append(e)

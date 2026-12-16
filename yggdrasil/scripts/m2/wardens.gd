@@ -12,11 +12,11 @@ const SIGNS := ["I","II","III"]
 
 static func describe(wave: int) -> String:
 	var text: String = {
-		10:"После рывка учится прыгать дважды. Оковы срывают прыжок.",
+		10:"После рывка учится прыгать дважды.",
 		20:"Лечит стаю. Второй куплет достаётся самому раненому.",
 		30:"Ускоряет стаю. Затем бойцы подхватывают зов по очереди.",
 		40:"После рывка поглощает вредные чары и лечится ими.",
-		50:"Рывок, пульс и разрыв. Оковы могут сорвать всю серию."
+		50:"Рывок, пульс и разрыв."
 	}.get(wave,"")
 	return "Страж %d-й волны. "%wave+text
 
@@ -147,8 +147,7 @@ static func _cast(foes: Array,e: Dictionary) -> void:
 					ally.rally_in = 0.12+0.14*mini(index,4)
 					index += 1
 		FEAST:
-			# One status at a time. Currently immobilising effects, including
-			# the player's global roots, are never eligible for consumption.
+			# Immobilising effects are never consumed.
 			for tag in ["charge","frost","curse","burn","poison","res_mark"]:
 				if e.get(tag,0)>0:
 					e[tag] = 0.0

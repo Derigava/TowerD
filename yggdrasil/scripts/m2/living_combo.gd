@@ -43,7 +43,7 @@ static func start(a: Dictionary) -> void:
 static func together(s,a: Dictionary) -> bool:
 	# Already launched shells, hearths and planted seeds survive a sale.
 	for h in a.helpers:
-		if not is_same(s.towers.get(h.cell),h.ref):
+		if not s.connected_tower(a.cell) or not s.connected_tower(h.cell) or not is_same(s.towers.get(h.cell),h.ref):
 			return false
 		if bool(h.get("mirrored",false)) and s.has_method("projection_for"):
 			if s.projection_for(h.cell) != h.get("position", Vector2i(-1,-1)):
@@ -59,6 +59,7 @@ static func zone(s,a: Dictionary,p: Vector2,kind: String,r: float,rate: float,li
 
 static func burst(s,a: Dictionary,p: Vector2,r: float,factor: float,kind := "") -> void:
 	for e in s._targets_in_range(p,r,"area"):
+		s.memory.world.break_guard(s,e,a.code)
 		match kind:
 			"poison":
 				s._apply_poison(e)
@@ -84,7 +85,7 @@ static func victim(s,a: Dictionary,near: Vector2,r: float,priority: int) -> Dict
 static func pass_charge(s,a: Dictionary,dst: Vector2) -> void:
 	# Each lens, claw or seed is intercepted in flight by a specific helper.
 	var h: Dictionary = a.helpers[a.beat%a.helpers.size()]
-	if not is_same(s.towers.get(h.cell),h.ref):
+	if not s.connected_tower(a.cell) or not s.connected_tower(h.cell) or not is_same(s.towers.get(h.cell),h.ref):
 		return
 	h.ref.flash = 0.34
 	h.ref.aim = dst
@@ -306,7 +307,7 @@ static func _storm(s,a: Dictionary,p: Vector2) -> void:
 			var best := 2.25
 			for cell in s.towers:
 				if cell==a.cell or s._cd.get(cell,0)<=0: continue
-				if not s.ATTACKERS.has(s.towers[cell].id): continue
+				if not s.connected_tower(cell) or not s.ATTACKERS.has(s.towers[cell].id): continue
 				var d: float = q.distance_squared_to(s._center(cell))
 				if d<best or (d==best and cell<ally):
 					best = d
@@ -349,7 +350,7 @@ static func _plant(s,a: Dictionary,p: Vector2) -> void:
 # persists after the cast and never produces another generation of seeds.
 static func germinate(s,m: Dictionary,e: Dictionary) -> void:
 	var code: String = m.graft
-	var a := {"cell":m.cell,"power":m.damage}
+	var a := {"cell":m.cell,"power":m.damage,"code":code}
 	var p: Vector2 = m.pos
 	if "F" in code:
 		zone(s,a,p,"fire",1.04,0.37,2.35)
@@ -385,8 +386,6 @@ static func _traps(s,a: Dictionary) -> void:
 		pass_charge(s,a,p)
 		a.next += 0.33
 		a.beat += 1
-	if a.style=="bud" and a.beat==4:
-		a.life = a.age
 
 static func watches(s,a: Dictionary,dt: float) -> void:
 	for n in a.nodes:

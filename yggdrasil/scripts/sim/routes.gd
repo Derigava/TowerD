@@ -25,10 +25,22 @@ static func enemy_pos(sim, progress: float) -> Vector2:
 ## Position of a specific enemy: fork enemies walk their own arm (see _routes),
 ## so the route lookup is per enemy while the maths stays exactly the same.
 static func enemy_position(sim, e: Dictionary) -> Vector2:
-	var r = sim._routes.get(int(e.get("route_id", -1)), null)
+	var prog := float(e.get("progress", 0.0))
+	var rid: Variant = e.get("route_id", -1)
+	var eid := int(e.get("id", -1))
+	if eid >= 0:
+		var cached: Variant = sim._e_pos_cache.get(eid)
+		if cached != null and float(cached[0]) == prog and cached[1] == rid:
+			return cached[2]
+	var r = sim._routes.get(int(rid), null) if rid != null else null
+	var pos: Vector2
 	if r is Array and (r as Array).size() >= 2:
-		return _pos_on_route(sim, r, float(e.get("progress", 0.0)))
-	return enemy_pos(sim, float(e.get("progress", 0.0)))
+		pos = _pos_on_route(sim, r, prog)
+	else:
+		pos = enemy_pos(sim, prog)
+	if eid >= 0:
+		sim._e_pos_cache[eid] = [prog, rid, pos]
+	return pos
 
 static func _pos_on_route(sim, route: Array, progress: float) -> Vector2:
 	var n: int = route.size()
@@ -119,7 +131,7 @@ static func _rebuild_portals(sim) -> void:
 	sim._portals = []
 	var routes = _portal_routes(sim, sim.path,sim.Maps.resolve(sim.map_id))
 	for cell in sim._sorted_cells():
-		if sim.towers[cell].id!="portal":
+		if sim.towers[cell].id!="portal" or sim.towers[cell].has("bound"):
 			continue
 		var plan = sim.Board.portal_plan(routes,cell,sim._portals,sim.portal_distance(),sim.towers[cell].get("anchor",{}))
 		if not plan.has("error"):

@@ -109,8 +109,13 @@ static func surface(fill: Color,edge: Color,pad: Vector2 = Vector2(8,3),r: int =
 const ASH := preload("res://assets/ash_panel.png")
 static var _frames := {}
 
+static var _panel_cache: Dictionary = {}
+
 static func panel_style(active: bool = false, height: float = 150.0) -> StyleBox:
 	var side := 192 if height < 110 else (256 if height < 220 else 340)
+	var ckey := "%s:%d" % [str(active), side]
+	if _panel_cache.has(ckey):
+		return _panel_cache[ckey]
 	if not _frames.has(side):
 		var grain := ASH.get_image()
 		grain.resize(side,side,Image.INTERPOLATE_LANCZOS)
@@ -129,9 +134,14 @@ static func panel_style(active: bool = false, height: float = 150.0) -> StyleBox
 	box.content_margin_right = 15
 	box.content_margin_top = 12
 	box.content_margin_bottom = 12
+	_panel_cache[ckey] = box
 	return box
 
+static var _bar_cache: Dictionary = {}
+
 static func bar_style(height: float = 52.0) -> StyleBox:
+	if _bar_cache.has(height):
+		return _bar_cache[height]
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = C_NAVY_DEEP
 	sb.set_border_width_all(0)
@@ -142,6 +152,7 @@ static func bar_style(height: float = 52.0) -> StyleBox:
 	sb.content_margin_right = 10
 	sb.content_margin_top = 2
 	sb.content_margin_bottom = 2
+	_bar_cache[height] = sb
 	return sb
 
 

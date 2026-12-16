@@ -15,6 +15,12 @@ static func update_towers(s, dt: float) -> void:
 		s._cd[cell] = maxf(0.0, float(s._cd.get(cell,0.0)) - dt)
 	for cell in cells:
 		var t: Dictionary = s.towers[cell]
+		if t.has("unsealed"):
+			t.unsealed-=dt
+			if t.unsealed<=0: t.erase("unsealed")
+		if t.has("bound"):
+			t.bound_age=minf(1,t.get("bound_age",0.0)+dt)
+			continue
 		if s.memory.world.currents.relays.has(cell): continue
 		Talents.tick(s,cell,t,dt)
 		var id: String = t.id
@@ -53,10 +59,11 @@ static func update_m1_tower(s, cell: Vector2i, t: Dictionary, id: String, dt: fl
 		if id=="turret":
 			Roles.turret(s,cell,e,dmg)
 		else:
-			s._damage(e,dmg)
+			var hit := Roles.repeated(s,e,id,dmg)
+			s._damage(e,hit)
 			if id=="poison":
 				Roles.poison(s,e)
-			s._fx.on_hit(s,cell,e,dmg)
+			s._fx.on_hit(s,cell,e,hit)
 		s._emit_shot(origin, s._e_pos(e), id)
 		if id=="tentacles":
 			s.shots.back().victim = e.id

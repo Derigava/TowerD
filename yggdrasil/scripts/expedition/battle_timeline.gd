@@ -65,8 +65,6 @@ static func battle_snapshot(s) -> Dictionary:
 		"last_started": s._last_started,
 		"start_rev": s._start_rev,
 		"next_id": s._next_id,
-		"roots_left": s.roots_left,
-		"roots_spent": s.roots_spent,
 		"enemies": s._clone_data(s.enemies),
 		"active_waves": s._clone_data(s.active_waves),
 		"queue": s._clone_data(s._queue),
@@ -104,10 +102,13 @@ static func restore_battle_snapshot(s, snapshot: Dictionary) -> bool:
 	s._last_started = int(snapshot.get("last_started", -1))
 	s._start_rev = int(snapshot.get("start_rev", -1))
 	s._next_id = maxi(1, int(snapshot.get("next_id", 1)))
-	s.roots_left = float(snapshot.get("roots_left", 0.0))
-	s.roots_spent = bool(snapshot.get("roots_spent", false))
 	s.enemies = s._clone_data(snapshot.get("enemies", []))
+	# The time tear keeps money. Restoring a spent allowance would mint it again.
+	var balances := {}
+	for w in s.active_waves: balances[w.wave]=w.get("extra",0)
 	s.active_waves = s._clone_data(snapshot.get("active_waves", []))
+	for w in s.active_waves:
+		w.extra=maxi(w.get("extra",0),balances.get(w.wave,0))
 	s._queue = s._clone_data(snapshot.get("queue", []))
 	s._wave_cfg = s._clone_data(snapshot.get("wave_cfg", {}))
 	s._spawn_plan = s._clone_data(snapshot.get("spawn_plan", []))

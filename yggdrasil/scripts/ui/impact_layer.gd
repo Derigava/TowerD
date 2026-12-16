@@ -189,13 +189,10 @@ static func draw_painted_zones(h, zones: Array) -> void:
 			h._fires.shade(h._enemy_draw_pos(e))
 		h._fires.draw(h,h._origin,h._cell,h._painted_fx.clock,h._reduced_effects)
 
-	var bind := 0.0
-	if h.sim.has_method("cast_roots") and h.sim.roots_left>0:
-		bind = smoothstep(0,0.16,h.sim.ROOT_DURATION-h.sim.roots_left)*smoothstep(0,0.3,h.sim.roots_left)
-	if bind>0 or h._vines.has_growth():
+	if h._vines.has_growth():
 		for e in h.sim.enemies:
 			var held := smoothstep(0,0.22,e.get("holds",{}).get("snare",0.0))
-			h._vines.catch_at(h._enemy_draw_pos(e),held,bind)
+			h._vines.catch_at(h._enemy_draw_pos(e),held,0.0)
 	h._vines.draw_bank(h,h._origin,h._cell,false)
 	h.WeatherArt.field(h)
 
@@ -253,3 +250,100 @@ static func shot_color(h, kind: String) -> Color:
 			return Color("9df0ff")
 		_:
 			return h.C_ACCENT
+
+static func _add_line_quad(pts: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array,
+		a: Vector2, b: Vector2, width: float, c: Color) -> void:
+	var d := b - a
+	var length := d.length()
+	if length < 0.001 or width <= 0.0 or c.a <= 0.01:
+		return
+	var n := d / length * width * 0.5
+	var base := pts.size()
+	pts.append(a + n)
+	pts.append(a - n)
+	pts.append(b + n)
+	pts.append(b - n)
+	for _i in 4:
+		cols.append(c)
+	idx.append_array(PackedInt32Array([base, base + 1, base + 2, base + 1, base + 3, base + 2]))
+
+static func _add_disc_batch(pts: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array,
+		center: Vector2, r: float, c: Color, seg := 10) -> void:
+	if r <= 0.0 or c.a <= 0.01:
+		return
+	var base := pts.size()
+	pts.append(center)
+	cols.append(c)
+	for i in seg:
+		var a := TAU * float(i) / float(seg)
+		pts.append(center + Vector2(cos(a), sin(a)) * r)
+		cols.append(c)
+	for i in seg:
+		idx.append(base)
+		idx.append(base + 1 + i)
+		idx.append(base + 1 + ((i + 1) % seg))
+
+static func _add_ring_batch(pts: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array,
+		center: Vector2, r: float, width: float, c: Color, seg := 20) -> void:
+	if r <= 0.0 or width <= 0.0 or c.a <= 0.01:
+		return
+	var inner := maxf(0.0, r - width * 0.5)
+	var outer := r + width * 0.5
+	var base := pts.size()
+	for i in seg + 1:
+		var a := TAU * float(i) / float(seg)
+		var d := Vector2(cos(a), sin(a))
+		pts.append(center + d * outer)
+		pts.append(center + d * inner)
+		cols.append(c)
+		cols.append(c)
+	for i in seg:
+		var k := base + i * 2
+		idx.append_array(PackedInt32Array([k, k + 1, k + 2, k + 1, k + 3, k + 2]))
+
+static func draw_fx_primitives(h, primitives: Array) -> void:
+	if primitives.is_empty():
+		return
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	for p in primitives:
+		var c: Color = p.get("c", Color.WHITE)
+		if c.a <= 0.01:
+			continue
+		match String(p.get("t", "")):
+			"line":
+				var a: Vector2 = p["a"]
+				var b: Vector2 = p["b"]
+				var w: float = float(p.get("w", 1.5))
+				if bool(p.get("dash", false)):
+					var delta := b - a
+					var length := delta.length()
+					if length > 0.001:
+						var dir := delta / length
+						var pos := 0.0
+						while pos < length:
+							var end := minf(length, pos + 6.0)
+							_add_line_quad(pts, cols, idx, a + dir * pos, a + dir * end, w, c)
+							pos += 12.0
+				else:
+					_add_line_quad(pts, cols, idx, a, b, w, c)
+			"poly":
+				var poly: Array = p.get("pts", [])
+				var w: float = float(p.get("w", 1.5))
+				for i in range(1, poly.size()):
+					_add_line_quad(pts, cols, idx, poly[i - 1] as Vector2, poly[i] as Vector2, w, c)
+			"disc":
+				_add_disc_batch(pts, cols, idx, p["p"] as Vector2, float(p.get("r", 2.0)), c, 10)
+			"ring":
+				_add_ring_batch(pts, cols, idx, p["p"] as Vector2, float(p.get("r", 3.0)), float(p.get("w", 1.5)), c, 20)
+			"tri":
+				var tri: Array = p.get("pts", [])
+				if tri.size() == 3:
+					var base := pts.size()
+					for v in tri:
+						pts.append(v as Vector2)
+						cols.append(c)
+					idx.append_array(PackedInt32Array([base, base + 1, base + 2]))
+	if not idx.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(h.get_canvas_item(), idx, pts, cols)

@@ -160,6 +160,7 @@ static func restore(s, data: Dictionary) -> bool:
 		max_uid = maxi(max_uid, tower_uid)
 		tmp[cell] = {"id": id, "level": level, "host": host, "mods": [], "track": track, "invest": invest,
 			"priority": clampi(int(rec.get("priority", s.TARGET_PRIORITY_NEAREST)), 0, 3), "uid": tower_uid}
+		if rec.get("bound",false): tmp[cell].bound = true
 		if id=="portal" and rec.has("anchor"):
 			var pin = rec.anchor
 			if not pin is Dictionary or not s._is_num(pin.get("arm")) or not s._is_num(pin.get("center")):
@@ -239,6 +240,7 @@ static func restore(s, data: Dictionary) -> bool:
 	s._apply_axis_dict(saved_battle.get("axis"))
 	s._next_tower_uid = max_uid + 1
 	s.wave = new_wave
+	s.wave_seed = int(data.wave_seed) & 0xffffffff if s._is_num(data.get("wave_seed")) else 0
 	var expedition_started := not saved_battle.is_empty() and bool(saved_battle.get("started", false))
 	s.phase = "active" if expedition_started else "prep"
 	s.prep_running = saved_battle.is_empty() or expedition_started
@@ -250,11 +252,18 @@ static func restore(s, data: Dictionary) -> bool:
 	s.speed = spd if (spd == 1 or spd == 2) else 1
 	# M6 game mode: validated at the top (a legacy save without the field is endless).
 	s.mode = saved_mode
-	if s.adaptive(): s.memory.restore(s,data.get("chaos_memory",{}))
+	var chains = data.get("chains",[0,0])
+	if chains is Array and chains.size()==2 and s._is_num(chains[0]) and s._is_num(chains[1]):
+		s.shaman_due = maxi(0,int(chains[0]))
+		s.truce = maxi(0,int(chains[1]))
+	if not s.expedition_active(): s.memory.restore(s,data.get("chaos_memory",{}))
 	var stored_best: Variant = data.get("best_wave", 0)
 	if s._is_num(stored_best):
 		s.best_wave = clampi(int(stored_best), 0, s.WAVE_HARD_LIMIT)
 	s.towers = tmp
+	for c in tmp:
+		if tmp[c].has("bound"): s.memory.reactions.seals.append(c)
+	if not s.expedition_active(): s.memory.reactions.restore(s,data.get("reactions",{}))
 	s._invest = {}
 	for cell in s.towers:
 		var rec: Dictionary = s.towers[cell]
@@ -302,6 +311,8 @@ static func restore(s, data: Dictionary) -> bool:
 		if cells.size() == 3:
 			s._recipe_active[leader] = true
 			s._recipe_locks[leader] = cells.duplicate()
+	if s.shaman_due!=0 and not s.memory.reactions.seals.is_empty():
+		s.memory.reactions.bind_majority(s,maxi(0,s.memory.responses.get("chains",1)-1))
 	s.revision = rev + 1
 	s.last_error = ""
 	return true

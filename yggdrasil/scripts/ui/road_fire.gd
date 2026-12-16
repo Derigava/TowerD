@@ -29,7 +29,11 @@ func prepare(strokes: Array) -> void:
 				if used.has(key):
 					continue
 				used[key] = true
-				beds.append({"point":p,"dir":a.direction_to(b),"seed":p.dot(Vector2(13.8,29.7))})
+				var dv := a.direction_to(b)
+				var sn := sin(p.dot(Vector2(13.8, 29.7)))
+				beds.append({"point":p,"dir":dv,"seed":p.dot(Vector2(13.8,29.7)),
+					"dir_angle":dv.angle(),"normal_off":dv.orthogonal()*sn*0.043,
+					"cos33":cos(p.dot(Vector2(13.8,29.7))*3.3)})
 
 func burn(center: Vector2,radius: float,alpha: float) -> void:
 	if radius<=0 or alpha<=0:
@@ -53,12 +57,10 @@ func draw(c: CanvasItem,origin: Vector2,unit: float,t: float,reduced: bool) -> v
 		var bed: Dictionary = beds[i]
 		var seed: float = bed.seed
 		var heat: float = burning[i]*(1.0-0.55*shade_at.get(i,0.0))
-		var dir: Vector2 = bed.dir
-		var normal := dir.orthogonal()
-		var base: Vector2 = origin+(bed.point+normal*sin(seed)*0.043)*unit
+		var base: Vector2 = origin+(bed.point+bed.normal_off)*unit
 		var flicker := 0.0 if reduced else sin(7.1*t+seed)*0.042+sin(4.3*t+seed*0.65)*0.032
-		var size := unit*(0.29+0.054*cos(seed*3.3)+flicker)*(0.66+heat*0.34)
-		Land.stamp(c,i%3,base,unit*0.53,dir.angle(),heat*0.80)
+		var size := unit*(0.29+0.054*float(bed.cos33)+flicker)*(0.66+heat*0.34)
+		Land.stamp(c,i%3,base,unit*0.53,float(bed.dir_angle),heat*0.80)
 		# Feet stay on the paving, even when flames rise on a vertical road.
 		var height := size*(0.70 if reduced else 1.0)
 		Magic.paint(c,Magic.FLAME,base-Vector2(0,height*0.31),height,heat*0.92,flicker*1.6,i%2==1)

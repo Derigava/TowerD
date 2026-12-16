@@ -81,6 +81,7 @@ const TINT: Dictionary = {
 static var _images: Dictionary = {}      # book -> Image
 static var _slices: Dictionary = {}      # book:row:col -> Image
 static var _textures: Dictionary = {}    # book:row:col -> ImageTexture
+static var _sheets: Dictionary = {}      # book -> full atlas ImageTexture
 
 var events: Array = []
 var clock: float = 0.0
@@ -167,6 +168,16 @@ static func frame_texture(book: String, row: int, col: int) -> Texture2D:
 	_textures[key] = tex
 	return tex
 
+
+static func sheet_texture(book: String) -> Texture2D:
+	if _sheets.has(book):
+		return _sheets[book]
+	var img: Image = image(book)
+	var tex: Texture2D = null
+	if img != null:
+		tex = ImageTexture.create_from_image(img)
+	_sheets[book] = tex
+	return tex
 
 static func is_painted(kind: String) -> bool:
 	return PAINTED.has(kind)

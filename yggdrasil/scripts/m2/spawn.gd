@@ -11,9 +11,20 @@ static func update_spawns(s, dt: float) -> void:
 		var spawned: int = int(entry["spawned"])
 		var guard: int = 0
 		while spawned < int(entry["total"]) and float(entry["timer"]) <= 0.0 and guard < 256:
+			var delay := interval
+			if cfg.has("phases"):
+				var idx: int = entry.get("phase_index",0)
+				var phases: Array = cfg.phases
+				if idx+1 < phases.size() and spawned == phases[idx+1].first:
+					idx += 1
+					entry.phase_index = idx
+					s.memory.reactions.on_phase(s,entry,idx)
+				delay = maxf(0.05,interval*phases[idx].pace)
+				if idx+1 < phases.size() and spawned+1 == phases[idx+1].first:
+					delay += phases[idx+1].gap
 			spawn_enemy(s, entry, spawned, cfg)
 			spawned += 1
-			entry["timer"] = float(entry["timer"]) + interval
+			entry["timer"] = float(entry["timer"]) + delay
 			guard += 1
 		entry["spawned"] = spawned
 
@@ -43,6 +54,8 @@ static func spawn_enemy(s, entry: Dictionary, index: int, cfg: Dictionary) -> vo
 		"reward": int(cfg.get("reward", s.Chaos.REWARD_DEFAULT)),
 		"pay_key": "%s:%d:%d:%d" % [String(s.battle_context.get("run_id", "battle")), int(entry["wave"]), index, eid],
 	}
+	if cfg.has("phases"):
+		e.speed_base *= cfg.phases[entry.get("phase_index",0)].speed * entry.get("rush",1.0)
 	if fn2 != "":
 		e["fn2"] = fn2
 	if s.mode == s.MODE_CAMPAIGN and index == 1 and s.Wardens.NAMES.has(e.wave):
@@ -54,13 +67,27 @@ static func spawn_enemy(s, entry: Dictionary, index: int, cfg: Dictionary) -> vo
 	if entry.has("hunt") and index==1:
 		s.Wardens.mark(e,entry.hunt.profile)
 		e.warden = entry.hunt.name
+	if index==2 and entry.has("shaman"):
+		s.Wardens.mark(e,30)
+		e.warden = "Великий шаман"
+		e.shaman = true
+		s.memory.hunting = true
+	if entry.has("mass") and index==(mini(3,entry.total-1) if s.adaptive() else 0):
+		e.kind = "normal"
+		e.erase("fn2")
+		e.colossus = true
+		e.hp *= entry.mass
+		e.max_hp = e.hp
+		e.speed_base *= 0.75
 	apply_fork(s, e, int(entry["wave"]), index)
 	s.Chaos.configure(e)
-	if index==0 and s.adaptive() and kind=="normal":
+	if index==0 and not e.has("colossus") and s.adaptive() and kind=="normal":
 		e.vanguard = true
 		if s.active_waves.size()>1 and s.Confluence.join(s,e):
 			return
-	if s.adaptive(): s.memory.world.spawn(s,e,index)
+	if entry.has("rush"): e.reserve_rush=true
+	if entry.has("shell") and not e.has("warden"): e.resonance=entry.shell
+	if not s.memory.known.is_empty(): s.memory.world.spawn(s,e,index)
 	s.enemies.append(e)
 	s.encountered.emit(e)
 

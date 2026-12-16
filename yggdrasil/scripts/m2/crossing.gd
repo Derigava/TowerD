@@ -55,7 +55,7 @@ static func preview(s,c: Vector2i,id: String,ready := false) -> Dictionary:
 	var a := Geo.point(c)
 	for other in s.towers:
 		if other==c or s.towers[other].id!=PARTNER[id]: continue
-		if ready and (not s.special_ready(other) or s.towers[other].get("combo_cd",0)>0): continue
+		if ready and (not s.connected_tower(other) or not s.special_ready(other) or s.towers[other].get("combo_cd",0)>0): continue
 		var d := a.distance_squared_to(Geo.point(other))
 		if d>distance or (d==distance and Geo.point(other)>=best.to): continue
 		var gate := between(s,c,other)
@@ -80,6 +80,7 @@ static func contact(s,a: Dictionary,dt: float) -> void:
 		if a.beat==0:
 			a.beat = 1
 			a.life = minf(a.life,a.age+a.duration)
+		s.memory.world.break_guard(s,e,a.code)
 		match a.code:
 			"BB":
 				if a.seen.has(e.id) or a.seen.size()>=6: continue

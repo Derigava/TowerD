@@ -247,7 +247,7 @@ func _test_catalog_and_rules() -> void:
 	_equal(Rules.start_material({}), 100, "ordinary material unchanged")
 	_equal(Rules.integrity_cap({}), 20, "ordinary integrity unchanged")
 	_expect(Rules.allows_tower({}, "anything"), "ordinary shop is unfiltered")
-	_expect(Rules.allows_sell({}) and Rules.allows_attach({}) and Rules.allows_roots({}), "ordinary actions remain allowed")
+	_expect(Rules.allows_sell({}) and Rules.allows_attach({}) and Rules.allows_combos({}), "ordinary actions remain allowed")
 	_expect(Rules.allows_upgrade({}, "range"), "ordinary range upgrade remains allowed")
 	_expect(not Rules.forced_auto_waves({}), "ordinary waves are not forced")
 	var all: Dictionary = {"kind": "expedition", "vows": Catalog.vow_ids()}
@@ -256,7 +256,7 @@ func _test_catalog_and_rules() -> void:
 	_equal(Rules.wave_limit(all), 8, "expedition wave limit is eight")
 	_expect(not Rules.allows_sell(all), "irrevocable blocks selling")
 	_expect(not Rules.allows_attach(all), "isolation blocks attachment")
-	_expect(not Rules.allows_roots(all), "silence blocks active roots")
+	_expect(not Rules.allows_combos(all), "silence blocks combos")
 	_expect(not Rules.allows_upgrade(all, "range"), "oblivion blocks range")
 	_expect(Rules.allows_upgrade(all, "damage"), "oblivion leaves damage upgrades alone")
 	_expect(Rules.forced_auto_waves(all), "haste forces auto waves")

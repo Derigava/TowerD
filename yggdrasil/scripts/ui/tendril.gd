@@ -7,6 +7,31 @@ const STOPS := [-1.05,-0.84,-0.59,-0.13,0.31,0.67,0.92,1.05]
 const PIGMENT := [Color("291337"),Color("623478"),Color("b66cbd"),Color("733892"),
 		Color("422052"),Color("9a516a"),Color("d58463"),Color("2a1734")]
 static var _indices := PackedInt32Array()
+const SUCKER_SEG := 8
+static var _suck_cos := PackedFloat32Array()
+static var _suck_sin := PackedFloat32Array()
+
+static func _add_disc(pts: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array,
+		center: Vector2, radius: float, color: Color) -> void:
+	if radius <= 0.05:
+		return
+	if _suck_cos.is_empty():
+		_suck_cos.resize(SUCKER_SEG)
+		_suck_sin.resize(SUCKER_SEG)
+		for k in SUCKER_SEG:
+			var a := TAU * float(k) / float(SUCKER_SEG)
+			_suck_cos[k] = cos(a)
+			_suck_sin[k] = sin(a)
+	var base := pts.size()
+	pts.append(center)
+	cols.append(color)
+	for k in SUCKER_SEG:
+		pts.append(center + Vector2(_suck_cos[k] * radius, _suck_sin[k] * radius))
+		cols.append(color)
+	for k in SUCKER_SEG:
+		idx.append(base)
+		idx.append(base + 1 + k)
+		idx.append(base + 1 + ((k + 1) % SUCKER_SEG))
 
 static func reach(t: float) -> float:
 	return (0.22*smoothstep(0.0,0.18,t)+0.78*smoothstep(0.12,0.45,t))*(1.0-smoothstep(0.55,1.0,t))
@@ -76,6 +101,9 @@ static func draw(c: CanvasItem,d: Dictionary,unit: float,reduced: bool) -> void:
 	RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(),_indices,vertices,colors)
 	# Measure along the skin from the tip. New suckers emerge at the socket,
 	# without changing the separation of those already visible.
+	var spts := PackedVector2Array()
+	var scols := PackedColorArray()
+	var sidx := PackedInt32Array()
 	var offset := unit*0.115
 	while offset<arc:
 		var f := STEPS*(1.0-offset/arc)
@@ -83,9 +111,11 @@ static func draw(c: CanvasItem,d: Dictionary,unit: float,reduced: bool) -> void:
 		var radius := lerpf(radii[i],radii[i+1],f-i)
 		var center := pts[i].lerp(pts[i+1],f-i)+normals[i].lerp(normals[i+1],f-i)*radius*0.54
 		var r := radius*0.32*smoothstep(0,unit*0.06,arc-offset)
-		c.draw_circle(center,r,Color("efb285"),true,-1,true)
-		c.draw_circle(center,r*0.61,Color("743047"))
+		_add_disc(spts, scols, sidx, center, r, Color("efb285"))
+		_add_disc(spts, scols, sidx, center, r*0.61, Color("743047"))
 		offset += unit*0.083+radius*0.79
+	if not sidx.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(), sidx, spts, scols)
 	if not reduced and t>0.41 and t<0.81:
 		var age := (t-0.41)/0.4
 		for i in 6:

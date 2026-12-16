@@ -1,6 +1,46 @@
 extends RefCounted
 const Grade := preload("res://scripts/ui/epoch_sky.gdshader")
 const Glow := preload("res://scripts/ui/bond_art.gd")
+const FLAKE_SEG := 8
+static var _flake_cos := PackedFloat32Array()
+static var _flake_sin := PackedFloat32Array()
+
+static func _ensure_flake_lut() -> void:
+	if _flake_cos.size() == FLAKE_SEG:
+		return
+	_flake_cos.resize(FLAKE_SEG)
+	_flake_sin.resize(FLAKE_SEG)
+	for i in FLAKE_SEG:
+		var a := TAU * float(i) / float(FLAKE_SEG)
+		_flake_cos[i] = cos(a)
+		_flake_sin[i] = sin(a)
+
+func _frost_batch(h, box: Rect2, t: float) -> void:
+	_ensure_flake_lut()
+	var pts := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	for i in 64:
+		var depth := 0.4 + 0.6 * fposmod(i * 0.618, 1.0)
+		var speed := 0.035 * depth
+		var v := fposmod(i * 0.3819 + t * speed * 2.6, 1.0)
+		var u := fposmod(i * 0.729 + t * speed * 1.6 + 0.011 * sin(t * 0.86 + i), 1.0)
+		var p := box.position + box.size * Vector2(u, v)
+		var a := smoothstep(0.0, 0.09, minf(minf(u, 1.0 - u), minf(v, 1.0 - v))) * depth
+		var color := Color("f2fcff", 0.85 * a)
+		var radius := 2.3 * depth
+		var base := pts.size()
+		pts.append(p)
+		cols.append(color)
+		for k in FLAKE_SEG:
+			pts.append(p + Vector2(_flake_cos[k] * radius, _flake_sin[k] * radius))
+			cols.append(color)
+		for k in FLAKE_SEG:
+			idx.append(base)
+			idx.append(base + 1 + k)
+			idx.append(base + 1 + ((k + 1) % FLAKE_SEG))
+	if not idx.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(h.get_canvas_item(), idx, pts, cols)
 # Shadow, highlights, sunlight, moving shadow contrast, reflected road light.
 const PALETTE := {
 	"fire":["311d26","ff964a",0.23,0.69,"ffbc86"],
@@ -68,6 +108,9 @@ func weather(h) -> void:
 	if active=="" or h._reduced_effects or not h._settings_store.get_bool("effects","shot_effects"): return
 	var box: Rect2 = h._board_viewport().grow(-6)
 	var t: float = h._anim_t
+	if active == "frost":
+		_frost_batch(h, box, t)
+		return
 	var count := 64 if active in ["frost","charge"] else 31
 	var glow := Color(PALETTE[active][1])
 	for i in count:

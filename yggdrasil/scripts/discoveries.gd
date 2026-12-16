@@ -4,6 +4,7 @@ const Combos := preload("res://scripts/m2/combos.gd")
 const Wardens := preload("res://scripts/m2/wardens.gd")
 const Chaos := preload("res://scripts/m2/chaos.gd")
 var enemies := {}
+var events := {}
 var combos := {}
 var _legacy := []
 var _path := ""
@@ -14,6 +15,8 @@ func _init(path: String = "") -> void:
 	var cfg := ConfigFile.new()
 	if path.is_empty() or not FileAccess.file_exists(path) or cfg.load(path)!=OK:
 		return
+	for key in cfg.get_value("journal","events",[]):
+		if key is String: events[key]=true
 	for key in cfg.get_value("journal","enemies",[]):
 		if Chaos.NAMES.has(key) or key in Wardens.NAMES.values():
 			enemies[key] = true
@@ -51,10 +54,17 @@ func unlock(code: String) -> void:
 		combos[code] = true
 		_save()
 
+func discover_event(id: String) -> bool:
+	if events.has(id): return false
+	events[id] = true
+	_save()
+	return true
+
 func _save() -> void:
 	if _path.is_empty():
 		return
 	var cfg := ConfigFile.new()
+	cfg.set_value("journal","events",events.keys())
 	cfg.set_value("journal","enemies",enemies.keys())
 	cfg.set_value("journal","combos",combos.keys()+_legacy)
 	if cfg.save(_path+".tmp")!=OK or DirAccess.rename_absolute(_path+".tmp",_path)!=OK:

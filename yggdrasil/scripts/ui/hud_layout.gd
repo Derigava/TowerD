@@ -12,13 +12,14 @@ static func _build_palette(hud) -> void:
 		tb.text = String(hud._factions[i]["name"])
 		tb.toggle_mode = true
 		tb.mouse_filter = Control.MOUSE_FILTER_STOP
-		tb.add_theme_stylebox_override("normal", hud.WorldTheme.tab_style(false, false))
-		tb.add_theme_stylebox_override("hover", hud.WorldTheme.tab_style(false, true))
-		tb.add_theme_stylebox_override("pressed", hud.WorldTheme.tab_style(true, false))
-		tb.add_theme_stylebox_override("hover_pressed", hud.WorldTheme.tab_style(true, false))
-		tb.add_theme_stylebox_override("focus", hud.WorldTheme.button_styles()["focus"])
-		# S7 calm navigation: idle tabs are ink on the navy band (one dim
-		# baseline), the active one alone wears the lit carved rail.
+		var ids: Array = hud._factions[i].ids
+		if not ids.is_empty():
+			tb.icon = hud._shop_icon(hud.SHOP_ICONS.get(ids[0],""))
+			tb.add_theme_constant_override("icon_max_width",23)
+		tb.add_theme_stylebox_override("normal",hud._flat(Color("201c19"),Color("99754d"),6,1))
+		tb.add_theme_stylebox_override("hover",hud._flat(Color("423322"),Color("ffda91"),6,2))
+		for state in ["pressed","hover_pressed"]:
+			tb.add_theme_stylebox_override(state,hud.WorldTheme.surface(Color("153d39"),hud.C_TURQ,Vector2(5,2),6))
 		tb.add_theme_color_override("font_color", hud.C_MUTED.lightened(0.30))
 		tb.add_theme_color_override("font_hover_color", hud.C_PAPER)
 		tb.add_theme_color_override("font_pressed_color", hud.C_TURQ)
@@ -158,27 +159,15 @@ static func _relayout(hud) -> void:
 	hud.queue_redraw()
 
 static func _place_wave_strip(hud, W: float) -> void:
-	# leave room on the left for the enemy glyph drawn in the strip
-	var extra = 0.0
-	if hud._btn_bag != null and hud._btn_bag.visible:
-		extra += 86.0
-	if hud._btn_mirror_axis != null and hud._btn_mirror_axis.visible:
-		extra += 86.0
 	hud._epoch_slots = hud.WeatherArt.count(hud)
-	var marks: float = hud._epoch_slots*hud.WeatherArt.SLOT
-	extra += marks
-	hud._lbl_wave_preview.position = Vector2(hud.PAD + 30.0 + marks, hud.TOPBAR_H)
-	hud._lbl_wave_preview.size = Vector2(maxf(10.0, W - 2.0 * hud.PAD - 266.0 - extra), hud.WAVE_STRIP_H)
-	hud._btn_auto.position = Vector2(W - hud.PAD - 110, hud.TOPBAR_H + 2)
-	hud._btn_roots.position = hud._btn_auto.position - Vector2(118, 0)
-	var next_x: float = hud._btn_roots.position.x - 6.0
+	var next_x: float = hud._btn_menu.position.x - 6.0
 	if hud._btn_bag != null and hud._btn_bag.visible:
 		hud._btn_bag.size = Vector2(80, 34)
-		hud._btn_bag.position = Vector2(next_x - 80.0, hud.TOPBAR_H + 2)
+		hud._btn_bag.position = Vector2(next_x - 80.0, (hud.TOPBAR_H-34)/2)
 		next_x -= 86.0
 	if hud._btn_mirror_axis != null and hud._btn_mirror_axis.visible:
 		hud._btn_mirror_axis.size = Vector2(80, 34)
-		hud._btn_mirror_axis.position = Vector2(next_x - 80.0, hud.TOPBAR_H + 2)
+		hud._btn_mirror_axis.position = Vector2(next_x - 80.0, (hud.TOPBAR_H-34)/2)
 		next_x -= 86.0
 
 static func _place_topbar(hud, W: float) -> void:
@@ -186,7 +175,7 @@ static func _place_topbar(hud, W: float) -> void:
 	var bh = 36.0
 	var by = (hud.TOPBAR_H - bh) / 2.0
 	var specs = [
-		[hud._btn_wave, 118.0], [hud._btn_speed, 48.0], [hud._btn_pause, 88.0 if W < 900 else 110.0], [hud._btn_mode, 106.0], [hud._btn_reset, 78.0], [hud._btn_menu, 72.0],
+		[hud._btn_wave, 118.0], [hud._btn_speed, 58.0], [hud._btn_menu, 72.0],
 	]
 	var gap = 5.0 if W < 1024 else 10.0
 	var btn_total = gap * float(specs.size() - 1)
@@ -201,43 +190,16 @@ static func _place_topbar(hud, W: float) -> void:
 		b.position = Vector2(x - w, by)
 		x -= w + gap
 
-	# --- stat blocks (two lines each; see the STAT_* contract above) ----------
-	# Blocks are sized from the WIDEST text they can ever hold (five-digit
-	# material, the highest integrity, the campaign goal, the longest phase
-	# word), so live numbers can never clip a line between relayouts.
-	var mark_right = hud.PAD + 56.0          # S7: reserved band for the crest emblem
-	var room = maxf(0.0, buttons_left - 10.0 - mark_right)
-	var mat_w = hud._stat_block_w(_widest_mat_lines(hud))
-	var wave_w = hud._stat_block_w(_widest_wave_lines(hud))
-	var show_wave = room >= mat_w + hud.STAT_GAP + wave_w
-	var title_w = _title_w(hud)
+	hud._btn_mode.hide()
+	hud._btn_reset.hide()
+	hud._lbl_title.hide()
+	hud._lbl_wave.hide()
+	hud._lbl_wave_preview.hide()
+	hud._lbl_mat.position = Vector2(hud.PAD+56,0)
+	hud._lbl_mat.size = Vector2(clampf(buttons_left-hud.PAD-72,80,210),hud.TOPBAR_H)
+	hud._lbl_mat.add_theme_font_size_override("font_size",13)
+	hud._lbl_mat.add_theme_constant_override("line_spacing",0)
 
-	# The wordmark is a luxury: it only keeps its place when both blocks still
-	# fit beside it at full size. Otherwise health/material/wave win the width.
-	var with_title = room - title_w - 10.0
-	var show_title = title_w > 0.0 and with_title >= mat_w + hud.STAT_GAP + wave_w
-	hud._lbl_title.visible = show_title
-	var chips_left = mark_right
-	if show_title:
-		hud._lbl_title.position = Vector2(mark_right, 0.0)
-		hud._lbl_title.size = Vector2(title_w + 2.0, hud.TOPBAR_H)
-		chips_left = mark_right + title_w + 10.0
-
-	# Two blocks side by side; the wave block degrades to hidden only when the
-	# band is too narrow for both (below 960×540), never by silently clipping.
-	var span = maxf(0.0, buttons_left - 10.0 - chips_left)
-	hud._lbl_mat.position = Vector2(chips_left + hud.STAT_PAD, hud.STAT_Y)
-	hud._lbl_mat.size = Vector2(maxf(24.0, mat_w - 2.0 * hud.STAT_PAD), hud.STAT_H)
-	if show_wave:
-		hud._lbl_wave.position = Vector2(chips_left + mat_w + hud.STAT_GAP + hud.STAT_PAD, hud.STAT_Y)
-		hud._lbl_wave.size = Vector2(maxf(24.0, wave_w - 2.0 * hud.STAT_PAD), hud.STAT_H)
-		hud._lbl_wave.visible = true
-	else:
-		# tight band: health/resource line takes the remainder, wave chip hides
-		hud._lbl_mat.size = Vector2(maxf(24.0, span - 2.0 * hud.STAT_PAD), hud.STAT_H)
-		hud._lbl_wave.visible = false
-
-## Width the topbar wordmark needs at its own font and size (0 when absent).
 static func _title_w(hud) -> float:
 	if hud._lbl_title == null or hud._font_head == null:
 		return 0.0
@@ -280,6 +242,8 @@ static func _place_palette(hud, W: float, H: float) -> void:
 			var tb: Button = hud._faction_tabs[i]
 			tb.text = "Стихии" if tw < 150 and hud._factions[i]["name"] == "Элементалисты" else hud._factions[i]["name"]
 			tb.add_theme_font_size_override("font_size",13 if tw<125 else 15)
+			tb.expand_icon = true
+			tb.clip_text = true
 			tb.position = Vector2(hud.PAD+i*(tw+4),y0+9)
 			tb.size = Vector2(tw,32)
 	if hud._palette.is_empty():

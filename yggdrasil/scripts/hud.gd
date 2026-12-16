@@ -12,7 +12,15 @@ const HudDraw := preload("res://scripts/ui/hud_draw.gd")
 # ==========================================================================
 # lifecycle
 # ==========================================================================
+var _event_caption_left := 0.0
+var _event_focus := ""
+var _event_hint := false
+var _intro = preload("res://scripts/ui/event_intro.gd").new()
+var _intro_queue := []
+
 func _ready() -> void:
+	add_child(_intro)
+	_intro.hide()
 	# Own the rect explicitly: full-rect anchors on a late-sized Control parent
 	# can leave size at (0,0) (input dead). Track the viewport/parent instead.
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -38,6 +46,10 @@ func _ready() -> void:
 	queue_redraw()
 
 func bind(s) -> void:
+	_intro.finish()
+	_intro_queue.clear()
+	_event_focus=""
+	_event_caption_left=0.0
 	if _ok() and sim.has_signal("formation_fired") and sim.formation_fired.is_connected(_on_formation):
 		sim.formation_fired.disconnect(_on_formation)
 		sim.wave_launched.disconnect(_on_launch)
@@ -47,6 +59,7 @@ func bind(s) -> void:
 	_axis_pending_a = null
 	sim = s
 	_epoch_t = 0.0
+	_clear_event_banner()
 	if _ok() and sim.has_signal("formation_fired"):
 		sim.formation_fired.connect(_on_formation)
 		sim.wave_launched.connect(_on_launch)
@@ -61,6 +74,15 @@ func bind(s) -> void:
 	if sid != _painted_sim_id:
 		_painted_fx.reset()
 		_painted_sim_id = sid
+		# Never carry expedition enemies/animations into the restored match.
+		_prev_enemy_pos.clear()
+		_dying.clear()
+		_hit_clock.clear()
+		_health_bars.clear()
+		_warden = {}
+		_enemy_id = -1
+		_last_integrity = -1
+		_last_phase = ""
 	_sync_board_size()
 	_build_palette()
 	if _menu_overlay:
@@ -99,7 +121,67 @@ func set_notice(text: String) -> void:
 			_notice_panel.position = Vector2((_W - _notice_panel.size.x) / 2.0, TOPBAR_H + WAVE_STRIP_H + 8.0)
 			_avoid_notice_overlap()
 
+func announce_event(text: String, duration: float = 0.0) -> void:
+	var message := text.strip_edges()
+	if message == "":
+		return
+	if _event_t > 0.0 and _event_text != "":
+		if _event_text == message or _event_queue.has(message):
+			return
+		if _event_queue.size() < 4:
+			_event_queue.append(message)
+		return
+	_begin_event(message, duration)
+
+func _begin_event(text: String, duration: float = 0.0) -> void:
+	_event_text = text
+	_event_duration = duration if duration > 0.0 else EventBanner.DURATION
+	_event_t = _event_duration
+
+func _clear_event_banner() -> void:
+	_event_text = ""
+	_event_t = 0.0
+	_event_duration = 0.0
+	_event_queue.clear()
+
+func world_event(id: String) -> void:
+	if not _ok() or id.is_empty(): return
+	_event_hint=false
+	_event_focus=id
+	_event_caption_left=7.0
+	if not journal.events.has(id) and id not in _intro_queue:
+		_intro_queue.append(id)
+	_show_next_event()
+	_sfx("weather")
+
+func _show_next_event() -> void:
+	if _intro.visible or _intro_queue.is_empty() or not _ok(): return
+	if sim.phase in ["win","loss"]:
+		_intro_queue.clear()
+		return
+	if _menu_overlay.visible or _onboarding.visible or _confirm_open: return
+	var id: String = _intro_queue.pop_front()
+	if journal.discover_event(id):
+		set_notice("")
+		_intro.begin(self,id)
+		_clear_event_banner()
+		_update_topbar()
+
 func _process(dt: float) -> void:
+	if _event_caption_left>0:
+		_event_caption_left=maxf(0,_event_caption_left-dt)
+	if _intro.visible:
+		_intro.advance(dt)
+		if not _intro.visible: refresh()
+	_show_next_event()
+	if _ok():
+		var bwin := get_window()
+		var bsig: Array = [sim.revision, _cell, bwin.size.x if bwin != null else 0, bwin.size.y if bwin != null else 0]
+		if bsig != _bake_sig:
+			_bake_sig = bsig
+			preload("res://scripts/ui/tower_bake.gd").ensure_bakes(self)
+	else:
+		_bake_sig = []
 	if _ok() and sim.has_signal("formation_fired"):
 		var audio = get_node_or_null("/root/AudioEngine")
 		if audio!=null:
@@ -118,6 +200,10 @@ func _process(dt: float) -> void:
 			if _hit_clock[id] >= 0.18:
 				_hit_clock.erase(id)
 	if _epoch_t>0: _epoch_t = maxf(0,_epoch_t-dt)
+	if _event_t > 0.0:
+		_event_t = maxf(0.0, _event_t - dt)
+		if _event_t <= 0.0 and not _event_queue.is_empty():
+			_begin_event(String(_event_queue.pop_front()))
 	if _notice_t > 0.0:
 		_notice_t -= dt
 		if _notice_t <= 0.0 and _notice_panel:
@@ -140,10 +226,7 @@ func _start_wave() -> void:
 		return
 	if _btn_wave.disabled:
 		return
-	var launching := int(sim.next_wave()) if sim.has_method("next_wave") else int(sim.wave)
 	if sim.start_wave():
-		if not (sim.has_method("adaptive") and sim.adaptive() and sim.memory.notice!="") and (_sim_mode()!="campaign" or Lore.campaign(launching).is_empty()):
-			set_notice("Волна %d началась" % launching)
 		_sfx("wave_start")
 	else:
 		set_notice(String(sim.last_error))
@@ -208,7 +291,7 @@ func _draw() -> void:
 				LaserArt.hint(self,_selected,false)
 
 	_draw_bars(W, H)
-	if _epoch_t>0 and _ok(): WeatherArt.title(self)
+	if _ok() and (_event_t > 0.0 or _epoch_t > 0.0): WeatherArt.title(self)
 	if _ok() and _settings_store.get_bool("graphics", "show_fps"):
 		draw_string(_font_mono, Vector2(PAD, H - PALETTE_H - 8), "%d FPS" % Engine.get_frames_per_second(), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, C_PAPER)
 
@@ -244,9 +327,11 @@ func _menu_new_game(map_id: String, game_mode: String) -> void: HudControls._men
 func _menu_exit() -> void: HudControls._menu_exit(self)
 func _show_onboarding() -> void: HudControls._show_onboarding(self)
 func _onboarding_finished() -> void: HudControls._onboarding_finished(self)
-func _toggle_auto() -> void: HudControls._toggle_auto(self)
-func _cast_roots() -> void: HudControls._cast_roots(self)
-func _input(event: InputEvent) -> void: HudControls.input_cb(self, event)
+func _input(event: InputEvent) -> void:
+	if _intro.visible:
+		get_viewport().set_input_as_handled()
+		return
+	HudControls.input_cb(self, event)
 func _ask_reset() -> void: HudControls._ask_reset(self)
 func _hide_confirm() -> void: HudControls._hide_confirm(self)
 func _do_reset_confirm() -> void: HudControls._do_reset_confirm(self)
@@ -457,6 +542,7 @@ func _draw_shot_marker(s: Dictionary) -> void: Trails.draw_shot_marker(self, s)
 func _shot_fx_primitives(shots: Array) -> Array: return Trails.shot_fx_primitives(self, shots)
 func _shot_ttl_max() -> float: return Trails.shot_ttl_max(self)
 func _draw_fx_primitive(p: Dictionary) -> void: Trails.draw_fx_primitive(self, p)
+func _draw_fx_primitives(prims: Array) -> void: Trails.draw_fx_primitives(self, prims)
 func _uses_static_line(s: Dictionary) -> bool: return Trails.uses_static_line(self, s)
 func _shot_visual(s: Dictionary) -> Dictionary: return Trails.shot_visual(self, s)
 func _draw_zones() -> void: Trails.draw_zones(self)

@@ -10,8 +10,7 @@ extends SceneTree
 ##
 ## Сравниваются две стратегии:
 ##   * СМЕШАННАЯ — закупка и развитие по плану (щупальца, корни, огонь, замедление,
-##     яд, холод), явные связи модификатор→носитель и улучшения по ветке урона на всё,
-##     что осталось после плана;
+##     яд, холод), явные связи модификатор→носитель и с 19-й волны таланты для комбо;
 ##   * КОНТРОЛЬ — ровно первая закупка плана и больше ничего (материал копится,
 ##     никаких башен, улучшений и связей).
 ##
@@ -189,6 +188,10 @@ func _run(title: String, plan: Array, links: Array, allow_upgrades: bool) -> Dic
 	var fails: Array = []
 	if not started_ok or s.mode != Sim.MODE_CAMPAIGN:
 		fails.append("new_game не включил кампанию")
+	var training = preload("res://tests/upgrade_picker.gd").new()
+	training.use_corridor_plan()
+	var combos := {}
+	s.combined.connect(func(code): combos[code]=combos.get(code,0)+1)
 	var waves: Array = []
 	var idx: int = 0
 	var total_ticks: int = 0
@@ -219,7 +222,11 @@ func _run(title: String, plan: Array, links: Array, allow_upgrades: bool) -> Dic
 			fails.append("волна %d: выплата за наложение %d" % [expected, s.early_start_bonus()])
 		# --- покупки перед волной
 		var before_mat: int = int(s.material)
-		var bought: Array = _purchase_phase(s, plan, idx, allow_upgrades, fails)
+		var train: bool=allow_upgrades and expected>18 and idx==plan.size() and not OS.get_cmdline_user_args().has("--damage-only")
+		var bought: Array = _purchase_phase(s, plan, idx, allow_upgrades and not train, fails)
+		if train:
+			while training.invest(s,"combo"): pass
+			bought[1]=before_mat-int(s.material)
 		idx = int(bought[0])
 		var spent: int = int(bought[1])
 		total_spend += spent
@@ -236,6 +243,8 @@ func _run(title: String, plan: Array, links: Array, allow_upgrades: bool) -> Dic
 				var key: String = "%d,%d>%d,%d" % [mod_cell.x, mod_cell.y, host_cell.x, host_cell.y]
 				if links_done.has(key):
 					continue
+				if s.towers[mod_cell].has("bound") or s.towers[host_cell].has("bound"):
+					continue # Retry after the shaman falls. Both links are still required.
 				if s.attach(mod_cell, host_cell):
 					links_done.append(key)
 				else:
@@ -285,6 +294,10 @@ func _run(title: String, plan: Array, links: Array, allow_upgrades: bool) -> Dic
 	var wall_ms: int = int(Time.get_ticks_msec()) - wall_start
 	var outcome: String = String(s.phase)
 	var won: bool = outcome == "win"
+	if allow_upgrades:
+		print("Комбо ",combos)
+		if won and combos.is_empty() and not OS.get_cmdline_user_args().has("--damage-only"):
+			fails.append("За прохождение не сработало ни одного комбо")
 	if won and not (completed == Sim.CAMPAIGN_WAVES and last_completed == Sim.CAMPAIGN_WAVES):
 		fails.append("победа без 50 пройденных волн: %d" % completed)
 	if not won and outcome != "loss" and abort_reason == "":
@@ -329,6 +342,7 @@ func _plan_text(plan: Array, links: Array, allow_upgrades: bool) -> String:
 	for l in links:
 		link_parts.append("(%d,%d)->(%d,%d)" % [int(l[0]), int(l[1]), int(l[2]), int(l[3])])
 	var tail: String = " + дальнейшие улучшения урона на остаток" if allow_upgrades else ""
+	if allow_upgrades and not OS.get_cmdline_user_args().has("--damage-only"): tail=" + таланты для комбо с 19-й волны, затем урон"
 	var text: String = "План (%d действий): " % plan.size() + " · ".join(parts) + tail
 	if not link_parts.is_empty():
 		text += "\nСвязи: " + ", ".join(link_parts)
@@ -354,6 +368,8 @@ func _initialize() -> void:
 		fails.append("план смешанной выполнен не полностью: %d из %d" % [mixed["plan_done"], mixed["plan_size"]])
 	if mixed["won"] and int(mixed["completed"]) != Sim.CAMPAIGN_WAVES:
 		fails.append("победа смешанной без 50 волн")
+	if mixed["won"] and mixed["links"]!=MIXED_LINKS.size():
+		fails.append("Не удалось подключить все модификаторы после снятия оков")
 	if require_win and not bool(mixed["won"]):
 		fails.append("--require-win: смешанная стратегия не победила (волн %d из %d)"
 			% [mixed["completed"], Sim.CAMPAIGN_WAVES])

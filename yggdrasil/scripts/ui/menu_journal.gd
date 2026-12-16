@@ -183,10 +183,88 @@ static func _branches(menu, vb: VBoxContainer) -> void:
 	nameplate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	page.add_child(nameplate)
 	var entry: Array = menu.Talents.DATA[id]
-	page.add_child(menu.Kit.label("%s   ·   %s" % [entry[0],menu.Talents.hint(id)],menu.Kit.font_body(),15 if small else 16,menu.Kit.C_GOLD))
+	page.add_child(menu.Kit.label(String(entry[0]),menu.Kit.font_body(),15 if small else 16,menu.Kit.C_GOLD))
 	page.add_child(menu.Kit.label(entry[3],menu.Kit.font_body(),15 if small else 16,menu.Kit.C_PAPER))
 	page.add_child(menu.Kit.hrule(0))
 	page.add_child(menu.Kit.label(menu.Lore.story(id),menu.Kit.font_body(),15 if small else 17,menu.Kit.C_PAPER))
 	var leave = menu.Kit.button("Назад",Vector2(0,40))
 	leave.pressed.connect(menu.back)
 	vb.add_child(leave)
+
+const Events = preload("res://scripts/ui/world_events.gd")
+const Vows = preload("res://scripts/expedition/catalog.gd")
+
+static func book(menu,vb: VBoxContainer) -> void:
+	var contents: bool = menu._screen=="glossary"
+	var events: bool = menu._screen=="events"
+	menu._title(vb,"Глоссарий" if contents else ("События" if events else "Вериги"))
+	var spread := HBoxContainer.new()
+	spread.add_theme_constant_override("separation",22)
+	spread.custom_minimum_size.y=clampf(menu._viewport_size().y-175,210,348)
+	vb.add_child(spread)
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	left.alignment=BoxContainer.ALIGNMENT_CENTER
+	spread.add_child(left)
+	spread.add_child(VSeparator.new())
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	right.alignment=BoxContainer.ALIGNMENT_CENTER
+	right.add_theme_constant_override("separation",10)
+	spread.add_child(right)
+	if contents:
+		var art = preload("res://assets/sprites/yggdrasil/yggdrasil_base.png")
+		var cover = _page_icon(menu,art,140)
+		cover.size_flags_vertical=Control.SIZE_EXPAND_FILL
+		left.add_child(cover)
+		var chapters = {"branches":"Башни и фракции","events":"События","vows":"Вериги","enemies":"Противники","combos":"Комбо"}
+		for key in chapters:
+			var chapter = menu.Kit.button(chapters[key],Vector2(0,36))
+			chapter.pressed.connect(func(k=key): menu.book_page=0; menu.open(k))
+			right.add_child(chapter)
+	else:
+		var rows := []
+		if events:
+			for id in Events.RECORDS.keys()+Events.Epochs.EVENTS.keys():
+				var data := Events.entry(id)
+				var description: String=data[3]
+				if Events.ANSWER.has(id): description+="\n\n"+Events.ANSWER[id]
+				rows.append([data[0],Events.icon(id),description,menu.journal.events.has(id)])
+		else:
+			for vow in Vows.vows():
+				rows.append([vow.title,load("res://assets/expedition/vows/%s.svg"%vow.id),vow.desc,true])
+		var i: int = clampi(menu.book_page,0,rows.size()-1)
+		var row: Array = rows[i]
+		var icon = _page_icon(menu,row[1],104)
+		icon.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+		left.add_child(icon)
+		var nameplate = menu.Kit.label(row[0],menu.Kit.font_head(),20,menu.Kit.C_GOLD)
+		nameplate.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		left.add_child(nameplate)
+		if events:
+			var status = menu.Kit.label("Встречено" if row[3] else "Ещё не встречено",menu.Kit.font_body(),15,menu.Kit.C_MUTED)
+			status.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+			left.add_child(status)
+		var reading := ScrollContainer.new()
+		reading.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+		reading.size_flags_vertical=Control.SIZE_EXPAND_FILL
+		right.add_child(reading)
+		var prose = menu.Kit.label(row[2],menu.Kit.font_body(),17,menu.Kit.C_PAPER)
+		prose.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		reading.add_child(prose)
+		var nav := HBoxContainer.new()
+		nav.alignment=BoxContainer.ALIGNMENT_CENTER
+		right.add_child(nav)
+		for step in [-1,0,1]:
+			if step==0:
+				var page = menu.Kit.label("  %d / %d  "%[i+1,rows.size()],menu.Kit.font_mono(),15,menu.Kit.C_GOLD,false)
+				page.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+				nav.add_child(page)
+			else:
+				var flip = menu.Kit.button("Пред." if step<0 else "След.",Vector2(76,36))
+				flip.disabled=i+step<0 or i+step>=rows.size()
+				flip.pressed.connect(func(index=i+step): menu.book_page=index; menu._rebuild())
+				nav.add_child(flip)
+	var back = menu.Kit.button("Назад" if contents else "К оглавлению",Vector2(0,40))
+	back.pressed.connect(menu.back)
+	vb.add_child(back)

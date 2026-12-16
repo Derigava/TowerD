@@ -6,7 +6,7 @@ static func forecast(h, flying: bool) -> String:
 		return h._forecast_detail
 	var n: int = h.sim.next_wave()
 	var adaptive: bool = h.sim.has_method("adaptive") and h.sim.adaptive()
-	var key = [n,h.sim.map_id,h.sim.phase,h.sim.mode,flying,h.journal.enemies.keys(),h._W,h.sim.memory if adaptive else null,h.sim.memory.pending if adaptive else "",h.sim.memory.revision if adaptive else 0]
+	var key = [n,h.sim.wave_seed,h.sim.map_id,h.sim.phase,h.sim.mode,flying,h.journal.enemies.keys(),h._W,h.sim.memory if adaptive else null,h.sim.memory.pending if adaptive else "",h.sim.memory.revision if adaptive else 0]
 	if key==h._forecast_key:
 		return h._forecast_line
 	h._forecast_key = key
@@ -34,8 +34,15 @@ static func forecast(h, flying: bool) -> String:
 		var caption := "Волна %d · Врагов %d" % [n,cfg.count]
 		if cfg.spike:
 			caption += " · Натиск"
+		if cfg.has("formation"): caption += " · "+cfg.formation
 		var full := caption+" · "+" · ".join(known)
 		h._forecast_detail = caption+" · Здоровье %d · Интервал %.2f с"%[roundi(cfg.hp),cfg.interval]
+		if cfg.has("phases"):
+			var sizes := PackedStringArray()
+			for i in cfg.phases.size():
+				var end: int = cfg.phases[i+1].first if i+1<cfg.phases.size() else cfg.count
+				sizes.append(str(end-cfg.phases[i].first))
+			h._forecast_detail = caption+" · Здоровье %d"%roundi(cfg.hp)+"\nОтряды: "+" → ".join(sizes)
 		for j in range(0,known.size(),3):
 			h._forecast_detail += "\n"+" · ".join(known.slice(j,j+3))
 		var free = maxf(100,h._W-370)
@@ -43,27 +50,6 @@ static func forecast(h, flying: bool) -> String:
 			known.resize(known.size()-1)
 			full = caption+" · "+" · ".join(known)+" …"
 		h._forecast_line = full
-	if adaptive:
-		var memory = h.sim.memory
-		var decision: Dictionary = memory.forecast(n,h.sim._build_spawn_plan(cfg))
-		var hunt: Dictionary = decision.hunt
-		if not hunt.is_empty():
-			h._forecast_line = hunt.name+" · "+h._forecast_line
-			h._forecast_detail = hunt.name+" · "+h.Wardens.describe(hunt.profile)+"\n"+h._forecast_detail
-		var omen: String = memory.omen(n)
-		if omen!="":
-			h._forecast_line = omen+" · "+h._forecast_line
-			if decision.weather!="":
-				h._forecast_detail = memory.detail()+"\n"+h._forecast_detail
-			else:
-				h._forecast_detail += "\nПредвестие · "+omen+" · с волны %d" % memory.next_allowed
-				h._forecast_detail += "\n"+memory.EVENTS[memory.leading().id].effect
-		if not memory.known.is_empty():
-			var names := PackedStringArray()
-			for id in memory.known: names.append(memory.EVENTS[id].title)
-			for j in range(0,names.size(),3):
-				h._forecast_detail += ("\nДо конца игры · " if j==0 else "\n")+", ".join(names.slice(j,j+3))
-			if omen=="": h._forecast_detail += "\n"+memory.EVENTS[memory.active].effect
 	if flying:
 		h._forecast_line = "Далее  ·  "+h._forecast_line
 	return h._forecast_line
@@ -81,64 +67,23 @@ static func update_topbar(h) -> void:
 	var integrity_cap = int(h.sim.integrity_cap()) if h.sim.has_method("integrity_cap") else int(h.sim.MAX_INTEGRITY)
 	h._lbl_mat.text = "МАТЕРИЯ %d\nЦЕЛОСТНОСТЬ %d/%d" % [int(h.sim.material), int(h.sim.integrity), integrity_cap]
 	var phase = String(h.sim.phase)
-	var phase_ru = h._phase_label(phase)
 	var flying: bool = h.sim.has_method("waves_in_flight") and h.sim.waves_in_flight()
 	var shown = int(h.sim.wave) - (1 if flying or phase == "win" or phase == "loss" else 0)
 	var goal = "/%d" % int(h._sim_const("CAMPAIGN_WAVES", 50)) if h._sim_mode() == "campaign" else ""
 	if h.expedition_session:
 		goal = "/8"
-	if phase == "active" and not flying:
-		phase_ru = h._phase_label("prep")
-	elif phase == "active" and flying:
-		phase_ru = "На пути: %d" % h.sim.enemies.size()
-	h._lbl_wave.text = "ВОЛНА %d%s\n%s" % [maxi(1, shown), goal, phase_ru]
+	h._lbl_mat.text += "\nВОЛНА %d%s" % [maxi(1,shown),goal]
 	if h._epoch_slots!=h.WeatherArt.count(h): h._place_wave_strip(h._W)
-	var preview = forecast(h, flying)
-	if flying and h.sim.has_method("adaptive") and h.sim.adaptive():
-		var risk: int = h.sim.fusion_risk()
-		if risk>=2:
-			preview = "Слияние ×%d · "%risk+preview
-		for foe in h.sim.enemies:
-			if foe.get("shell",0)>0:
-				preview = "Панцирь ×%d · Убейте свиту, чтобы разрушить панцирь" % foe.merge_count
-				break
-	h._btn_wave.tooltip_text = ("" if h._mobile else "W · ") + h._forecast_detail
-	if h._lbl_wave_preview:
-		h._lbl_wave_preview.text = preview
-		h._lbl_wave_preview.modulate = Color.WHITE
-		if not h._warden.is_empty() and flying:
-			var action: String = h.Wardens.caption(h._warden)
-			var hint = "Оковы прервут приём" if not h.sim.roots_spent else "Оковы потрачены"
-			if h.sim.roots_left >= h._warden.windup:
-				hint = "Приём заблокирован"
-			if h._warden.get("interrupted", false) and h._warden.windup > 4:
-				hint = "Приём сорван!"
-			h._lbl_wave_preview.text = "%s  ·  %d / %d  ·  %s через %.1f с  ·  %s" % [h._warden.warden, ceili(h._warden.hp), ceili(h._warden.max_hp), action, h._warden.windup, hint]
-			h._lbl_wave_preview.modulate = Color("ffae88") if h._warden.windup < h.Wardens.WARNING else Color("ffe5a3")
-		elif h._sim_mode() == "campaign" and h.sim.has_method("next_wave") and h.Wardens.NAMES.has(h.sim.next_wave()) and h.journal.enemies.has(h.Wardens.NAMES[h.sim.next_wave()]):
-			h._lbl_wave_preview.text = "Страж: %s   ·   %s" % [h.Wardens.NAMES[h.sim.next_wave()], preview]
-	if h.sim.has_method("cast_roots"):
-		h._btn_roots.disabled = not h.sim.can_cast_roots()
-		h._btn_roots.text = "Оковы" if h._mobile else "Оковы · R"
-		if h.sim.has_method("roots_allowed") and not h.sim.roots_allowed():
-			h._btn_roots.text = "Безмолвие"
-		elif h.sim.roots_left > 0:
-			h._btn_roots.text = "Оковы %.1f" % h.sim.roots_left
-		elif h.sim.roots_spent:
-			h._btn_roots.text = "Нет заряда"
-		h._btn_auto.text = "Авто: вкл" if h.sim.auto_waves else "Авто: выкл"
-		h._btn_auto.disabled = h.expedition_session and (h.sim.battle_context.get("vows", []) as Array).has("haste")
-		if h._btn_auto.disabled:
-			h._btn_auto.text = "Авто: обет"
-		if h.sim.auto_waves and not flying and phase == "active" and h.sim.can_start():
-			h._btn_auto.text = "Старт %d с" % ceili(h.sim.prep_timer)
-	h._btn_pause.text = "Продолжить" if bool(h.sim.paused) else "Пауза"
-	h._btn_speed.text = "×2" if int(h.sim.speed) == 2 else "×1"
+	if not h._mobile and h.sim.has_method("wave_config") and not h.expedition_session:
+		forecast(h,flying)
+		h._btn_wave.tooltip_text = "W · Начать волну\n"+h._forecast_detail
+	else:
+		h._btn_wave.tooltip_text = "" if h._mobile else "W"
+	h._btn_speed.text = "×0" if h.sim.paused else "×%d" % h.sim.speed
 	var bonus = int(h.sim.early_start_bonus()) if h.sim.has_method("early_start_bonus") else 0
 	var ready: bool = h.sim.can_start() if h.sim.has_method("can_start") else phase == "prep"
 	h._btn_wave.text = "Волна %d · +%d" % [h.sim.next_wave(),bonus] if ready and bonus > 0 else "Волна"
-	h._btn_wave.disabled = not ready or bool(h.sim.paused) or (flying and bonus == 0)
-	h._btn_pause.disabled = phase == "win" or phase == "loss"
+	h._btn_wave.disabled = not ready or bool(h.sim.paused)
 	h._btn_speed.disabled = phase == "win" or phase == "loss"
 	h._btn_reset.disabled = h.expedition_session
 	h._btn_mode.disabled = h.expedition_session

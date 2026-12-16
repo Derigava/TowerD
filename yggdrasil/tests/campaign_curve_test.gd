@@ -214,7 +214,7 @@ func _check_hud_matches_battle() -> void:
 		# указатель, поэтому полоса сообщает о финале, а старт заблокирован.
 		if n < Sim.CAMPAIGN_WAVES:
 			ok(
-				campaign.wave_preview() == WaveGen.preview(n + 1, Maps.resolve("origin"), Sim.Chaos.NAMES, Sim.MODE_CAMPAIGN),
+				campaign.wave_preview() == WaveGen.preview(n + 1, Maps.resolve("origin"), Sim.Chaos.NAMES, Sim.MODE_CAMPAIGN, campaign.wave_config(n+1)),
 				"прогноз HUD после старта %d берёт кампанийную кривую волны %d" % [n, n + 1]
 			)
 		else:
@@ -248,7 +248,7 @@ func _check_hud_matches_battle() -> void:
 		# В endless 51-я существует: после 50-й полоса прогнозирует её как обычно.
 		if n == WAVE_TO:
 			ok(
-				endless.wave_preview() == WaveGen.preview(n + 1, Maps.resolve("origin"), Sim.Chaos.NAMES, Sim.MODE_ENDLESS),
+				endless.wave_preview() == WaveGen.preview(n + 1, Maps.resolve("origin"), Sim.Chaos.NAMES, Sim.MODE_ENDLESS, endless.wave_config(n+1)),
 				"в endless после %d прогноз HUD — обычный прогноз волны %d" % [n, n + 1]
 			)
 		var k: int = 0

@@ -70,6 +70,7 @@ func _play(game, id: String, fork) -> bool:
 				var src := Vector2i(link[0], link[1])
 				var dst := Vector2i(link[2], link[3])
 				if not links.has(src) and s.towers.has(src) and s.towers.has(dst):
+					if s.towers[src].has("bound") or s.towers[dst].has("bound"): continue
 					if not s.attach(src, dst):
 						errors.append(s.last_error)
 					links.append(src)
@@ -110,8 +111,6 @@ func _play_wave(s, hud, wave: int) -> bool:
 			s.step(DT)
 			if not s.waves_in_flight() or s.phase == "loss":
 				break
-			if s.map_id == "fork" and not s.roots_spent and not s.enemies.is_empty() and s.enemies[0].progress >= s.path.size() * 0.64:
-				s.cast_roots()
 		if not s.waves_in_flight() or s.phase == "loss":
 			break
 		if start < 0 or frame >= start + CLIP_FRAMES:

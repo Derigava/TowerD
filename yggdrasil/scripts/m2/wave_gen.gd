@@ -260,10 +260,11 @@ static func reward(n: int) -> int:
 
 
 ## Russian, one-line description of the wave for the HUD strip.
-static func preview(n: int, map: Dictionary, chaos_names: Dictionary, mode: String = "") -> String:
-	var cfg := wave_config(n, map, mode)
+static func preview(n: int, map: Dictionary, chaos_names: Dictionary, mode: String = "", cfg: Dictionary = {}) -> String:
+	if cfg.is_empty(): cfg = wave_config(n, map, mode)
 	var text := "Волна %d: %d врагов, здоровье %d" % [n, int(cfg["count"]), int(round(float(cfg["hp"])))]
-	text += ", интервал %.2f с" % float(cfg["interval"])
+	if cfg.has("formation"): text += " · %s · фаз %d" % [cfg.formation,cfg.phases.size()]
+	else: text += ", интервал %.2f с" % float(cfg["interval"])
 	var healers: int = int(cfg["healers"])
 	if healers > 0:
 		text += ", лекарей: %d" % healers

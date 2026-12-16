@@ -74,5 +74,5 @@ static func distill(s,cell: Vector2i,lab: Dictionary) -> bool:
 
 static func harvest(s,m: Dictionary) -> void:
 	if m.get("graft","")!="DSm": return
-	s.material += 1
+	s.memory.reactions.pay(s,1)
 	s.volley.flash("gold",m.pos,s._center(m.cell),0.35)

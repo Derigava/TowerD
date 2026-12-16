@@ -6,6 +6,11 @@ const Bestiary := preload("res://scripts/ui/bestiary.gd")
 
 static func tint(e: Dictionary) -> Color:
 	if e.get("frozen",0)>0 and e.get("holds",{}).has("ice"): return Color(0.7,1.35,1.65)
+	if e.has("exposed"): return Color(1.45,1.18,0.76)
+	if e.has("cinder"): return Color(1.26,0.63,0.46)
+	if e.has("filter"): return Color(0.79,1.26,0.52)
+	if e.has("cracked"): return Color(0.61,1.03,1.37)
+	if e.has("mirrored"): return Color(0.87,1.35,1.18)
 	if e.has("born") and e.has("adaptation"):
 		match e.adaptation:
 			"loop": return Color(1.43,0.77,1.78,0.78)
@@ -17,7 +22,7 @@ static func tint(e: Dictionary) -> Color:
 
 static func echo(h,e: Dictionary,body: Rect2,key: String,dir: String,pose: float) -> void:
 	var past: Vector2 = h._w2s(h.sim._pos_on_route(h.sim.route_of(e),e.past))
-	var strength := 1.0-clampf(e.echo_in/1.6,0,1)
+	var strength := 1.0-clampf(e.loop_echo_in/1.6,0,1)
 	var ghost := Rect2(past-Vector2(body.size.x*0.5,body.size.y),body.size)
 	Art.light(h,past,h._cell*0.48,Color("c972ff"),0.48)
 	Bestiary.draw(h,key,ghost,dir,pose,Color(1.8,1.0,2.0,0.29+0.45*strength),{},1,-1,true)

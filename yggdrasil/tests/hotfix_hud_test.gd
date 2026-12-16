@@ -317,7 +317,7 @@ func test_modifier_shows_next_step() -> void:
 	s.build(cell, "poison")   # a modifier that is not attached yet
 	hud._select(cell)
 	ok(hud._action_panel.visible, "modifier panel shown")
-	ok(hud._lbl_action_info.tooltip_text.find("Соединить") != -1, "an unattached modifier advertises the next step")
+	ok(hud._btn_connect.visible, "unattached modifier offers connection directly")
 
 # ---------------------------------------------------------------- event VFX
 func test_shot_event_visuals_are_distinct_and_capped() -> void:

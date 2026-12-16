@@ -32,7 +32,7 @@ static func gain(size: int) -> float:
 
 static func layout(towers: Dictionary,extra := Vector2i(-1,-1),nodes := {}) -> Dictionary:
 	nodes.clear()
-	var cells := towers.keys().filter(func(c): return towers[c].id=="laser")
+	var cells := towers.keys().filter(func(c): return towers[c].id=="laser" and not towers[c].has("bound") and not towers[c].has("discord"))
 	if extra.x>=0 and not towers.has(extra):
 		cells.append(extra)
 	# Break ties by world coordinates, never insertion or save-file order.
@@ -166,7 +166,7 @@ func prepare(s,dt: float) -> void:
 		for source in state.parent:
 			feeds[source] = state.parent[source]
 			for mod in s.towers[source].mods:
-				state.mods[s.towers[mod].id] = true
+				if s.connected_tower(mod): state.mods[s.towers[mod].id] = true
 			s._ramp.erase(source)
 
 func collect(s,head: Vector2i,heat: float,burst := false) -> float:

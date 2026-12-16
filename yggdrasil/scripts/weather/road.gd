@@ -4,7 +4,7 @@ extends RefCounted
 var routes := []
 var sites := {}
 var growth := 0.0
-const FIELDS := ["ash","root","gas","glass","flame","ice","rift","ion","prism","cool","visits","scorch","delay","spores","ember","seed"]
+const FIELDS := ["ash","root","gas","glass","flame","ice","rift","ion","prism","cool","visits","scorch","delay","spores","ember","seed","plasma","thaw","live_root","mirror","fissure"]
 
 func bind(s) -> void:
 	if routes.is_empty(): routes = s._portal_routes(s.path,s.Maps.resolve(s.map_id))
@@ -65,7 +65,7 @@ func tick(dt: float,known: Array) -> void:
 	var edges := []
 	for key in sites.keys():
 		var z: Dictionary = sites[key]
-		for timer in ["cool","flame","scorch","gas","delay"]:
+		for timer in ["cool","flame","scorch","gas","delay","plasma","thaw","live_root","mirror","fissure"]:
 			if not z.has(timer): continue
 			z[timer] -= dt
 			if z[timer]>0: continue

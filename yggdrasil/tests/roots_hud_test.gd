@@ -1,42 +1,83 @@
 extends SceneTree
-
-func _initialize() -> void:
+const Store = preload("res://scripts/discoveries.gd")
+func _initialize():
 	call_deferred("run")
 
-func press(hud, key: Key) -> void:
-	var event := InputEventKey.new()
-	event.physical_keycode = key
-	event.pressed = true
-	hud._input(event)
+func snap(name):
+	if DisplayServer.get_name()=="headless": return
+	for i in 5: await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("/tmp/td-"+name+".png")
 
-func run() -> void:
+func run():
 	var game = load("res://scenes/game.tscn").instantiate()
-	game.save_path = ""
+	game.save_path=""
 	root.add_child(game)
-	var h = game.hud
-	var s = game.sim
+	game.set_physics_process(false)
+	game.set_process(false)
+	var h=game.hud
+	var s=game.sim
+	h.set_process(false)
+	var path = "user://events-%s.cfg"%Time.get_ticks_usec()
+	h.journal=Store.new(path)
+	s.new_game("serpentine","campaign")
+	h.bind(s)
+	assert(h._board_viewport().position.y==h.TOPBAR_H)
+	s.material=2000
+	for y in s.HEIGHT:
+		for x in s.WIDTH:
+			if s.towers.size()<12: s.build(Vector2i(x,y),"rocket")
+	s.start_wave()
+	h._toggle_speed()
+	assert(s.speed==2 and not s.paused)
+	h._toggle_speed()
+	assert(s.paused and h._btn_speed.text=="×0")
+	h._toggle_speed()
+	assert(not s.paused and s.speed==1)
+	h._toggle_speed()
+	for i in 250: s.step(1.0/60)
 	h.refresh()
-	assert(h._btn_roots.disabled)
-	press(h, KEY_W)
-	s.step(0.016)
+	assert(s.paused and h._intro.visible and h._intro.id=="chains")
+	assert(h._active_modal()==h.MODAL_NONE)
+	h._process(1)
+	await snap("intro")
+	h._process(5)
+	assert(not s.paused and s.speed==2 and not h._intro.visible)
+	await snap("strip")
+	h._process(1.1)
+	assert(h._event_caption_left==0)
+	assert(h.WeatherArt.inspect_epoch(h,h.WeatherArt.slot(h,0).get_center()) and h._event_hint)
+	await snap("hint")
+	h._process(6)
+	h._process(1.1)
+	assert(h._event_caption_left==0)
+	h.journal=Store.new(path)
+	h.bind(s)
+	h.world_event("chains")
+	assert(not s.paused and not h._intro.visible)
+	h._process(8)
+	assert(h._event_caption_left==0 and "chains" in h.WeatherArt.slots(h))
+	h.world_event("chains")
+	assert(h._event_caption_left==7 and not h._intro.visible)
+	s.enemies.clear()
+	s.active_waves[0].spawned=1
 	h.refresh()
-	assert(not h._btn_roots.disabled)
-	h._btn_auto.pressed.emit()
-	assert(s.auto_waves)
-	press(h, KEY_SPACE)
-	press(h, KEY_R)
-	assert(s.paused and not s.roots_spent)
-	press(h, KEY_SPACE)
-	press(h, KEY_R)
-	assert(s.roots_spent and h._btn_roots.disabled)
-	press(h, KEY_F)
-	assert(s.speed == 2)
-	h._open_menu()
-	press(h, KEY_F)
-	assert(s.speed == 2)
-	h._menu_continue()
-	h.refresh()
-	assert(not h._btn_auto.get_rect().intersects(h._btn_roots.get_rect()))
-	assert(not h._lbl_wave_preview.get_rect().intersects(h._btn_roots.get_rect()))
-	print("PASS: battle controls")
+	assert(not h._btn_wave.disabled and s.early_start_bonus()>0)
+	h.world_event("fire")
+	assert(s.paused)
+	h._process(6)
+	assert(not s.paused and s.speed==2)
+	h.world_event("rift")
+	h._process(1)
+	await snap("colossus-intro")
+	h._process(5)
+	for key in ["glossary","events","vows","branches"]:
+		h._menu_overlay.open(key)
+		await snap(key)
+		h._menu_overlay.back()
+		assert(h._menu_overlay._screen==("menu" if key=="glossary" else "glossary"))
+	DirAccess.remove_absolute(path)
+	game.queue_free()
+	await process_frame
+	await process_frame
+	print("PASS: one row, speeds, first discovery, restore, chapters")
 	quit()

@@ -125,3 +125,4 @@ var _collect_total: int = 0
 var _recipe_awarded: int = 0
 var _clock: float = 0.0             # advanced by tick(); throttles on_hit at source/target
 var _hit_stamp: Dictionary = {} # enemy id -> signed source key -> next allowed hit
+var _cell_info_cache: Dictionary = {} # cell -> [revision, id, mod bits, near_electric]

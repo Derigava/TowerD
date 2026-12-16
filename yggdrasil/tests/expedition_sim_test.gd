@@ -161,9 +161,8 @@ func _test_silence_and_isolation() -> void:
 	s.start_wave()
 	for i in range(4):
 		s.step(0.1)
-	ok(not s.can_cast_roots(), "Silence blocks roots cast")
-	ok(not s.cast_roots(), "Silence cast_roots false")
-	ok(s.roots_left == 0.0, "Silence leaves roots inactive")
+	ok(not s.ExpeditionRules.allows_combos(s.battle_context), "Silence blocks combos")
+	ok(not s.has_method("cast_roots"), "no global freeze")
 	# Roots tower itself remains available in a mixed faction context.
 	var rs := _start(["silence"], ["nature"])
 	rs.material = 100

@@ -85,20 +85,21 @@ func test_endless_never_wins() -> void:
 	ok(s.phase != "win", "endless never enters win phase (got phase=%s)" % s.phase)
 
 
-## best_wave must be recorded when a run ends by integrity loss.
+## Losing wave eight must preserve the last clear.
 func test_best_wave_tracks_on_loss() -> void:
 	var s := Sim.new()
 	s.material = 100
 	s.integrity = 1  # a single leak ends the run
 	s.build(Vector2i(3, 2), "turret")
-	s._last_started = 7
+	s.best_wave = 7
+	s.wave = 8
 	s.start_wave()
 	var guard := 0
 	while guard < 400000 and s.phase != "loss":
 		s.step(1.0 / 30.0)
 		guard += 1
 	ok(s.phase == "loss", "run ends in loss")
-	ok(s.best_wave >= 1, "best_wave recorded the reached wave (got %d)" % s.best_wave)
+	ok(s.best_wave == 7, "best_wave preserved the last cleared wave (got %d)" % s.best_wave)
 
 
 func test_mode_survives_save_restore() -> void:

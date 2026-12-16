@@ -47,7 +47,6 @@ func run() -> void:
 	for i in 230:
 		g.sim.step(1.0/60)
 	await shot("warden")
-	g.sim.cast_roots()
 	await shot("shackles")
 	print("PASS: fresh boot, map selection, save, reload and battle")
 	quit()

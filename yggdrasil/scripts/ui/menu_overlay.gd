@@ -1,5 +1,9 @@
 extends "res://scripts/ui/menu_overlay_base.gd"
 
+var book_page := 0
+
+signal restart_run
+signal switch_run
 const MenuMaps := preload("res://scripts/ui/menu_maps.gd")
 const MenuJournal := preload("res://scripts/ui/menu_journal.gd")
 
@@ -27,7 +31,9 @@ func open(screen: String = "menu") -> void:
 	_rebuild()
 
 func back() -> void:
-	if _screen != "menu":
+	if _screen in ["branches","enemies","combos","events","vows"]:
+		open("glossary")
+	elif _screen != "menu":
 		open("menu")
 	elif can_continue:
 		continue_requested.emit()
@@ -165,6 +171,8 @@ func _rebuild() -> void:
 	panel.add_child(vb)
 	_root.add_child(panel)
 	match _screen:
+		"glossary","events","vows":
+			MenuJournal.book(self,vb)
 		"branches":
 			_branches(vb)
 		"enemies","combos":
@@ -262,6 +270,17 @@ func _build_menu(vb: VBoxContainer) -> void:
 	btn_continue.pressed.connect(func() -> void: continue_requested.emit())
 	btn_continue.visible = can_continue
 	vb.add_child(btn_continue)
+	if can_continue and _sim != null and not _sim.expedition_active() and restart_run.get_connections().size()>0:
+		var actions := HBoxContainer.new()
+		vb.add_child(actions)
+		var restart := Kit.button("Сброс",Vector2(0,34))
+		var mode := Kit.button("В бесконечный" if _sim.mode=="campaign" else "В кампанию",Vector2(0,34))
+		for b in [restart,mode]:
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			actions.add_child(b)
+		mode.disabled = _sim.waves_in_flight()
+		restart.pressed.connect(func(): restart_run.emit())
+		mode.pressed.connect(func(): switch_run.emit())
 	var btn_new := Kit.button("Новая игра", Vector2(0, 44))
 	btn_new.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn_new.pressed.connect(func() -> void: open("maps"))
@@ -273,17 +292,9 @@ func _build_menu(vb: VBoxContainer) -> void:
 	_grove_button(expedition, false)
 	expedition.pressed.connect(func() -> void: expedition_requested.emit())
 	vb.add_child(expedition)
-	var book := Kit.button("Шесть ветвей",Vector2(0,40))
-	book.pressed.connect(open.bind("branches"))
+	var book := Kit.button("Глоссарий",Vector2(0,42))
+	book.pressed.connect(open.bind("glossary"))
 	vb.add_child(book)
-	var archive := HBoxContainer.new()
-	archive.add_theme_constant_override("separation",8)
-	vb.add_child(archive)
-	for key in ["enemies","combos"]:
-		var page := Kit.button("Противники" if key=="enemies" else "Комбо",Vector2(0,40))
-		page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		page.pressed.connect(open.bind(key))
-		archive.add_child(page)
 	var utility := HBoxContainer.new()
 	utility.add_theme_constant_override("separation",8)
 	vb.add_child(utility)
@@ -329,7 +340,7 @@ func _build_settings(vb: VBoxContainer) -> void:
 	vb.add_child(columns)
 	var sections := [
 		{"audio": ["master", "music", "sfx", "ui_sounds"], "controls": ["zoom_step", "invert_pan"]},
-		{"graphics": ["show_grid", "show_fps"], "effects": ["shot_effects", "range_hint"], "interface": ["show_wave_strip", "notices"]},
+		{"graphics": ["show_grid", "show_fps"], "effects": ["shot_effects", "range_hint"], "interface": ["notices"]},
 	]
 	for groups in sections:
 		var col := VBoxContainer.new()

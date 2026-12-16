@@ -9,38 +9,76 @@ static func _apply_settings_to_audio(hud) -> void:
 ## Preserve the last visible form, facing and stride when the sim releases an
 ## enemy. Both the live and dying sprites sample the same distance-based pose.
 static func _track_enemy_deaths(hud) -> void:
-	var live = {}
-	var absorbed = {}
+	var live := {}
+	var absorbed := {}
+	var prev_map: Dictionary = hud._prev_enemy_pos
+	var enemies: Array = hud.sim.enemies
+	var count: int = enemies.size()
+	var lane_scale: float = 0.069 * smoothstep(6.0, 14.0, float(count))
+	var actors = hud.Actors
+	var sim = hud.sim
+	var has_route: bool = sim.has_method("route_of")
 	hud._warden = {}
-	for e in hud.sim.enemies:
-		var id = int(e.get("id",-1))
-		if id<0:
+	for e in enemies:
+		var id := int(e.get("id", -1))
+		if id < 0:
 			continue
 		if e.has("warden") and (hud._warden.is_empty() or e.windup < hud._warden.windup):
 			hud._warden = e
-		var hp = float(e.get("hp",0.0))
-		for lost in e.get("merged_ids",[]):
+		var hp := float(e.get("hp", 0.0))
+		for lost in e.get("merged_ids", []):
 			absorbed[lost] = true
 			if lost == hud._enemy_id:
 				hud._enemy_id = id
-		var previous: Dictionary = hud._prev_enemy_pos.get(id,{})
-		var taking_damage = hp<float(previous.get("hp",hp))-0.001
-		if taking_damage and not previous.get("taking_damage",false) and not hud._hit_clock.has(id):
+		var rec: Dictionary = prev_map.get(id, {})
+		if rec.is_empty():
+			if e.has("warden"): hud.set_notice("Из разлома выходит " + String(e.warden))
+			elif e.has("colossus"): hud.set_notice("Волны сомкнулись · Колосс Хаоса")
+			var form: String = hud._enemy_form(e)
+			var stride: float = {"small": 0.44, "medium": 0.53, "large": 0.66}[form]
+			rec = {
+				"key": "colossus" if e.has("colossus") else e.get("warden", e.get("kind", "normal")),
+				"form": form,
+				"stride": stride,
+				"scale": hud._actor_scale(e, form),
+				"merge_count": int(e.get("merge_count", 1)),
+				"pos": Vector2.ZERO,
+				"dir": "e",
+				"pose": 0.0,
+				"hp": hp,
+				"taking_damage": false,
+			}
+		else:
+			var mc := int(e.get("merge_count", 1))
+			if int(rec.get("merge_count", 1)) != mc or e.has("warden") != (String(rec.get("key", "")) in hud.Wardens.NAMES.values()):
+				var form2: String = hud._enemy_form(e)
+				rec.form = form2
+				rec.key = "colossus" if e.has("colossus") else e.get("warden", e.get("kind", "normal"))
+				rec.stride = {"small": 0.44, "medium": 0.53, "large": 0.66}[form2]
+				rec.scale = hud._actor_scale(e, form2)
+				rec.merge_count = mc
+		var taking_damage: bool = hp < float(rec.get("hp", hp)) - 0.001
+		if taking_damage and not rec.get("taking_damage", false) and not hud._hit_clock.has(id):
 			hud._hit_clock[id] = 0.0
-		var form = hud._enemy_form(e)
-		var stride: float = {"small":0.44,"medium":0.53,"large":0.66}[form]
-		live[id] = {
-			"key": e.get("warden",e.get("kind","normal")), "form": form,
-			"pos": hud._lane_position(e), "scale": hud._actor_scale(e,form), "dir": hud._enemy_dir(e),
-			"pose": 0.0 if hud._reduced_effects else float(e.progress)/stride*0.6+0.217*id,
-			"hp": hp, "taking_damage": taking_damage
-		}
+		var prog := float(e.get("progress", 0.0))
+		var pos: Vector2 = sim.enemy_position(e)
+		var route: Array = sim.route_of(e) if has_route else sim.path
+		if not e.has("warden") and count > 6 and lane_scale > 0.0001:
+			var lane: float = float((id * 3) % 5 - 2) * lane_scale
+			var tang: Vector2 = actors.lane_tangent(route, prog)
+			pos += tang.orthogonal() * lane
+		rec.pos = pos
+		rec.dir = actors.route_dir(route, prog)
+		rec.pose = 0.0 if hud._reduced_effects else prog / float(rec.stride) * 0.6 + 0.217 * float(id)
+		rec.hp = hp
+		rec.taking_damage = taking_damage
+		live[id] = rec
 		hud._dying.erase(id)
-	for id in hud._prev_enemy_pos:
+	for id in prev_map:
 		if not live.has(id) and not absorbed.has(id):
-			var rec: Dictionary = hud._prev_enemy_pos[id]
-			rec.t = 0.0
-			hud._dying[id] = rec
+			var rec2: Dictionary = prev_map[id]
+			rec2.t = 0.0
+			hud._dying[id] = rec2
 	hud._prev_enemy_pos = live
 
 ## Advance the death-animation clock and drop finished clips. Called from _process.
@@ -54,6 +92,13 @@ static func _tick_dying(hud, dt: float) -> void:
 ## M6 audio: one-shot sounds driven by state TRANSITIONS, so they fire exactly once
 ## per event (not once per frame). Detection reads public sim state only.
 static func _detect_battle_events(hud) -> void:
+	if hud.sim.has_method("adaptive") and hud.sim.memory.reactions.message!="":
+		var reactions = hud.sim.memory.reactions
+		reactions.message=""
+		hud.world_event(reactions.event_id)
+		if reactions.event_id=="tithe" and "gold" in hud.sim.memory.known:
+			# The tithe and the gold epoch arrive together. A single introduction covers both.
+			hud.journal.discover_event("gold")
 	var integ: int = int(hud.sim.integrity)
 	var ph: String = String(hud.sim.phase)
 	if hud._last_integrity >= 0 and integ < hud._last_integrity:
@@ -142,7 +187,7 @@ static func _active_modal(hud) -> String:
 	var ph = _phase(hud)
 	if ph == "win" or ph == "loss":
 		return hud.MODAL_END
-	if _ok(hud) and bool(hud.sim.paused) and ph == "active" and hud._supply_mode == "" and not hud._axis_mode:
+	if not hud._intro.visible and _ok(hud) and bool(hud.sim.paused) and ph == "active" and hud._supply_mode == "" and not hud._axis_mode:
 		return hud.MODAL_PAUSE
 	return hud.MODAL_NONE
 
@@ -164,7 +209,7 @@ static func _sync_modals(hud) -> void:
 					hud._lbl_end_record.text = "Волна %d · режим: %s" % [int(hud.sim.get("best_wave")), mode_label]
 				else:
 					hud._lbl_end_record.text = "Режим: %s" % mode_label
-			if hud.sim.has_method("cast_roots"):
+			if hud.sim.has_method("integrity_cap"):
 				hud._lbl_end_record.text += "\n%s  ·  Башен: %d  ·  Целостность: %d/%d" % [hud.sim.Maps.resolve(hud.sim.map_id).name, hud.sim.towers.size(), hud.sim.integrity, _integrity_cap(hud)]
 			hud._center(hud._end_panel, hud._W, hud._H)
 	if m == hud.MODAL_CONFIRM and hud._confirm_panel:
@@ -176,9 +221,7 @@ static func _sync_modals(hud) -> void:
 	# the wave preview is a child Label (drawn above _draw), so hide it while a
 	# modal owns the screen — a modal must never overlap it (§17.3 / M4 gate).
 	if hud._lbl_wave_preview:
-		hud._lbl_wave_preview.visible = m == hud.MODAL_NONE and hud._settings_store.get_bool("interface", "show_wave_strip")
-		hud._btn_roots.visible = m == hud.MODAL_NONE and _ok(hud) and hud.sim.has_method("cast_roots")
-		hud._btn_auto.visible = hud._btn_roots.visible
+		hud._lbl_wave_preview.hide()
 	# the pre-purchase description belongs to an active palette selection only,
 	# and is never drawn under a modal
 	if hud._desc_panel:

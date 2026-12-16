@@ -1,7 +1,10 @@
 extends SceneTree
 
 const Sim = preload("res://scripts/sim.gd")
-const TYPES := ["tentacles","tentacles","slow","tentacles","roots","tentacles","tentacles","roots","tentacles","tentacles","tentacles","roots","slow","tentacles","tentacles","roots","tentacles","tentacles","tentacles","roots","tentacles","tentacles","roots","tentacles","tentacles","roots"]
+## Mixed roster: no single hull type exceeds half the attackers (so the Chaos
+## shell reaction cannot hard-counter the bot) and upgrades keep the defence
+## developed enough to avoid Проклятие оков.
+const TYPES := ["tentacles", "roots", "poison", "tentacles", "roots", "fire", "tentacles", "roots", "cold", "tentacles", "roots", "slow", "tentacles", "roots", "poison", "tentacles", "roots", "fire", "tentacles", "roots", "cold", "tentacles", "roots", "slow", "tentacles", "roots", "poison", "roots", "fire", "roots", "cold", "roots", "slow", "roots"]
 
 func spot(s, kind: String, road: Array) -> Vector2i:
 	var best := Vector2i(-1,-1)
@@ -25,29 +28,52 @@ func spot(s, kind: String, road: Array) -> Vector2i:
 				best = c
 	return best
 
+func _counts(s) -> Array:
+	var attackers := 0
+	var developed := 0
+	for c in s.towers:
+		var id := String(s.towers[c].id)
+		if not s.ATTACKERS.has(id):
+			continue
+		attackers += 1
+		var rows: Dictionary = s.upgrade_tracks(c)
+		if int(rows.get("damage", {}).get("level", 1)) > 1 or int(rows.get("rate", {}).get("level", 1)) > 1:
+			developed += 1
+	return [attackers, developed]
+
+func _upgrade_one(s) -> bool:
+	var best := Vector2i(-1,-1)
+	var cost := INF
+	var stat := ""
+	for c in s.towers:
+		var rows: Dictionary = s.upgrade_tracks(c)
+		for key in rows:
+			if s.map_id not in ["root_bend", "fork"] and key != "damage":
+				continue
+			var price := int(rows[key].cost)
+			var weight := 1.0 if key == "damage" else (1.3 if key == "rate" else 1.9)
+			if int(rows[key].get("level", 1)) <= 1:
+				weight *= 0.25
+			if price > 0 and price <= s.material and price * weight < cost:
+				best = c
+				cost = price * weight
+				stat = key
+	return best.x >= 0 and s.upgrade_stat(best, stat)
+
 func buy(s, road: Array) -> void:
-	while s.towers.size() < (26 if s.map_id in ["fork","labyrinth"] else 34):
-		var kind: String = TYPES[s.towers.size() % TYPES.size()]
-		if s.material < Sim.TYPES[kind].cost:
-			return
-		if not s.build(spot(s, kind, road), kind):
-			break
+	var target: int = 26 if s.map_id in ["fork", "labyrinth"] else 34
 	while true:
-		var best := Vector2i(-1,-1)
-		var cost := INF
-		var stat := ""
-		for c in s.towers:
-			var rows: Dictionary = s.upgrade_tracks(c)
-			for key in rows:
-				if s.map_id not in ["root_bend", "fork"] and key != "damage":
-					continue
-				var price := int(rows[key].cost)
-				var weight := 1.0 if key == "damage" else (1.3 if key == "rate" else 1.9)
-				if price > 0 and price <= s.material and price * weight < cost:
-					best = c
-					cost = price * weight
-					stat = key
-		if best.x < 0 or not s.upgrade_stat(best,stat):
+		var bought := false
+		if s.towers.size() < target:
+			var kind: String = TYPES[s.towers.size() % TYPES.size()]
+			var counts := _counts(s)
+			var next_attackers: int = int(counts[0]) + (1 if s.ATTACKERS.has(kind) else 0)
+			var safe: bool = next_attackers < 12 or int(counts[1]) * 3 >= next_attackers
+			if safe and s.material >= Sim.TYPES[kind].cost and s.build(spot(s, kind, road), kind):
+				bought = true
+		if not bought and _upgrade_one(s):
+			bought = true
+		if not bought:
 			return
 
 func play(id: String) -> bool:

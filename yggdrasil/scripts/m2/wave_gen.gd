@@ -60,6 +60,8 @@ const OPENING: Array = [
 ## The generated curve is blended onto the opening so wave 10 of the formula
 ## connects exactly to the hand-tuned wave 10 (no step at the join).
 const JOIN_WAVE: int = 10
+# Campaign pressure peaks before the first crowd and converges at wave ten.
+const EARLY_LOAD: Array[float] = [1.40,1.42,1.38,1.16,1.24,1.22,1.18,1.14,1.08,1.0]
 
 ## --- the finite campaign (waves 11..50) --------------------------------------
 ## The endless ramp above is unbounded by design (1.11^n keeps growing), so a
@@ -164,6 +166,8 @@ static func wave_config(n: int, map: Dictionary = {}, mode: String = "") -> Dict
 		spike = campaign_test(w)
 	elif spike:
 		hp *= SPIKE_MULT
+	if campaign and w <= JOIN_WAVE:
+		hp *= EARLY_LOAD[w - 1]
 	var count: int = int(opener.get("count", mini(COUNT_CAP, COUNT_BASE + int(floor(float(w - 1) * COUNT_GROWTH)))))
 	if w > JOIN_WAVE:
 		count = mini(COUNT_CAP, COUNT_BASE + int(floor(float(w - 1) * COUNT_GROWTH)))

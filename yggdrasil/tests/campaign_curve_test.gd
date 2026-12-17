@@ -2,7 +2,7 @@ extends SceneTree
 ## S3 · Кривая кампании 11–50: изоляция режимов, стык с 1–10 и прогноз HUD.
 ##
 ## Проверяет ровно то, что обещает карточка настройки кампании:
-##   * волны 1–10 кампании не изменились (тот же hand-tuned вход, что и в endless);
+##   * волны 1–9 усиливают давление в кампании;
 ##   * endless не изменился ни на одной волне 11–50 (замороженные значения);
 ##   * кампания 11–50 идёт СВОЕЙ кривой: рост плавный, шаг между соседями в узком
 ##     коридоре, на стыке 10→11 нет скачка;
@@ -74,7 +74,7 @@ func _capacity(n: int) -> float:
 
 func _initialize() -> void:
 	print("Кривая кампании: origin, волны %d–%d, стык %d" % [WAVE_FROM, WAVE_TO, JOIN_WAVE])
-	_check_opening_untouched()
+	_check_opening_pressure()
 	_check_endless_untouched()
 	_check_join_has_no_step()
 	_check_campaign_is_smooth()
@@ -90,16 +90,16 @@ func _initialize() -> void:
 		quit(1)
 
 
-## 1–10 в кампании — ровно тот же вход, что и в endless (ни одного отличия).
-func _check_opening_untouched() -> void:
+## 1–10 в кампании — усиление с плавным возвратом к десятой волне.
+func _check_opening_pressure() -> void:
 	for n in range(1, JOIN_WAVE + 1):
 		var a: Dictionary = _cfg(n, Sim.MODE_CAMPAIGN)
 		var b: Dictionary = _cfg(n, Sim.MODE_ENDLESS)
 		ok(
-			is_equal_approx(float(a["hp"]), float(b["hp"]))
+			is_equal_approx(float(a["hp"]), float(b["hp"]) * [1.40,1.42,1.38,1.16,1.24,1.22,1.18,1.14,1.08,1.0][n-1])
 				and int(a["count"]) == int(b["count"])
 				and is_equal_approx(float(a["interval"]), float(b["interval"])),
-			"волна %d кампании совпадает с endless (hp %.2f, врагов %d)" % [n, float(a["hp"]), int(a["count"])]
+			"волна %d кампании держит заданное давление (hp %.2f, врагов %d)" % [n, float(a["hp"]), int(a["count"])]
 		)
 	# Стык 10 должна держать формула, а не ручной вход: с него растёт кампания.
 	ok(

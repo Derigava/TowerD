@@ -6,6 +6,14 @@ const Sim = preload("res://scripts/sim.gd")
 ## developed enough to avoid Проклятие оков.
 const TYPES := ["tentacles", "roots", "poison", "tentacles", "roots", "fire", "tentacles", "roots", "cold", "tentacles", "roots", "slow", "tentacles", "roots", "poison", "tentacles", "roots", "fire", "tentacles", "roots", "cold", "tentacles", "roots", "slow", "tentacles", "roots", "poison", "roots", "fire", "roots", "cold", "roots", "slow", "roots"]
 
+var strategy := OS.get_environment("YGG_STRATEGY")
+const ROSTERS := {
+	"mass": ["turret"],
+	"control": ["roots","tentacles","cold","roots","poison","slow"],
+	"direct": ["turret","rocket","laser","electric"],
+	"upgrade": ["tentacles","roots","poison","fire"],
+	"combo": ["fire","cold","electric","roots","tentacles","roots"],
+}
 func spot(s, kind: String, road: Array) -> Vector2i:
 	var best := Vector2i(-1,-1)
 	var score := -1.0
@@ -62,14 +70,17 @@ func _upgrade_one(s) -> bool:
 
 func buy(s, road: Array) -> void:
 	var target: int = 26 if s.map_id in ["fork", "labyrinth"] else 34
+	if strategy == "upgrade" and s.towers.size() >= 4:
+		_upgrade_one(s)
 	while true:
 		var bought := false
 		if s.towers.size() < target:
-			var kind: String = TYPES[s.towers.size() % TYPES.size()]
+			var roster: Array = ROSTERS.get(strategy,TYPES)
+			var kind: String = roster[s.towers.size() % roster.size()]
 			var counts := _counts(s)
 			var next_attackers: int = int(counts[0]) + (1 if s.ATTACKERS.has(kind) else 0)
 			var safe: bool = next_attackers < 12 or int(counts[1]) * 3 >= next_attackers
-			if safe and s.material >= Sim.TYPES[kind].cost and s.build(spot(s, kind, road), kind):
+			if (safe or strategy == "mass") and s.material >= Sim.TYPES[kind].cost and s.build(spot(s, kind, road), kind):
 				bought = true
 		if not bought and _upgrade_one(s):
 			bought = true
@@ -102,6 +113,7 @@ func play(id: String) -> bool:
 	return s.phase == "win"
 
 func _initialize() -> void:
+	print("strategy ",strategy)
 	var ok := true
 	for id in OS.get_cmdline_user_args():
 		ok = play(id) and ok

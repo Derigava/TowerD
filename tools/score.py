@@ -1,4 +1,4 @@
-"""Render the two synchronized stems of Northern Lights with NumPy and ffmpeg."""
+"""Render the three synchronized stems of Northern Lights with NumPy and ffmpeg."""
 from pathlib import Path
 import subprocess
 import numpy as np
@@ -35,7 +35,7 @@ def note(start, midi, amp, pan, voice):
         track[start:start+n,ch] += a[:n]*gain
         track[:len(a)-n,ch] += a[n:]*gain
 
-for layer in ['aurora','march']:
+for layer in ['aurora','march','warden']:
     track = np.zeros((int(length*rate),2))
     for bar in range(32):
         b = bar*4
@@ -48,6 +48,11 @@ for layer in ['aurora','march']:
             if bar%8 in (0,2,4,6) or bar//8==2:
                 for i,m in enumerate(motifs[bar%8]):
                     note(b+[0,1.5,2,3][i],m,.115,.45+.14*np.sin(bar),'bell')
+        elif layer == 'warden':
+            note(b,chord[0],.34,.5,'bow')
+            for j in [0,.375,2,2.375,3.5]:
+                note(b+j,chord[0],.48 if j in (0,2) else .19,.5,'drum')
+            note(b+1,chord[3],.13,.28 if bar%2 else .72,'bell')
         else:
             for j in [0,1.5,2,3.5]:
                 note(b+j,38 if j==0 else 45,.54 if j==0 else .26,.5,'drum')

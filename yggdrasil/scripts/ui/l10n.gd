@@ -179,6 +179,9 @@ static func ensure_loaded() -> void:
 			if key.is_empty() or val.is_empty() or key==val:
 				continue
 			translation.add_message(key, val)
+			# Existing Godot controls use Russian source strings as translation keys.
+			if locale == "en" and cells.size() >= 3 and not cells[2].is_empty():
+				translation.add_message(cells[2],val)
 		f.close()
 		if locale != "":
 			translation.locale = locale

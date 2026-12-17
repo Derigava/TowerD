@@ -241,3 +241,38 @@ error.bad_save_version,Неподдерживаемая версия сохра�
 error.bad_route,Некорректный маршрут
 error.route_broken,Маршрут разорван
 error.invalid_save_data,Некорректные данные сохранения
+menu.new,Новая игра
+menu.resume,Продолжить игру
+menu.expedition,Экспедиции
+menu.glossary,Глоссарий
+menu.settings,Настройки
+menu.quit,Выход
+menu.back,Назад
+menu.start,Старт
+menu.map,Выбор карты
+menu.endless,Бесконечный
+menu.campaign,Кампания
+menu.length,Кампания · 50 волн
+menu.tutorial,Повторить обучение
+menu.menu,Меню
+map.name.root_bend,Корневая заводь
+map.preview.root_bend,Дорога огибает островок и тянется вдоль нижнего края.
+menu.audio,ЗВУК
+menu.graphics,ГРАФИКА
+menu.controls,УПРАВЛЕНИЕ КАМЕРОЙ
+menu.effects,ОТОБРАЖЕНИЕ ЭФФЕКТОВ
+menu.ui,ИНТЕРФЕЙС
+menu.ambient,Окружение
+menu.master,Общая громкость
+menu.interface,Интерфейс
+menu.music,Музыка
+menu.clicks,Звуки интерфейса
+menu.on,✓ Вкл
+menu.off,Выкл
+menu.zoom,Шаг колеса
+menu.pan,Инвертировать перетаскивание
+menu.grid,Сетка клеток
+menu.fps,Счётчик кадров
+menu.shots,Эффекты выстрелов
+menu.range,Радиус при наведении
+menu.notices,Подсказки-уведомления

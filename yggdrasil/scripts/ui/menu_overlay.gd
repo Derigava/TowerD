@@ -5,6 +5,7 @@ const MenuMaps := preload("res://scripts/ui/menu_maps.gd")
 const MenuJournal := preload("res://scripts/ui/menu_journal.gd")
 
 func _init() -> void:
+	L10n.ensure_loaded()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false

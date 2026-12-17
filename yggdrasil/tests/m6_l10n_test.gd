@@ -115,6 +115,8 @@ func _run_tests() -> void:
 	if L10n == null:
 		_ok(false, "Cannot preload l10n.gd")
 	else:
+		var initial := TranslationServer.get_locale()
+		TranslationServer.set_locale("ru")
 		L10n.ensure_loaded()
 
 		# tr() with a known key
@@ -152,6 +154,12 @@ func _run_tests() -> void:
 		_ok(L10n.t("map.name.origin") == "Пролом", "map.name.origin wired")
 		_ok(L10n.t("stat.name.rate") == "Темп", "stat.name.rate wired")
 		_ok(L10n.t("ui.phase.win") == "победа", "ui.phase.win wired")
+		TranslationServer.set_locale("en")
+		_ok(L10n.t("tower.name.turret") == "Turret", "English tower name")
+		_ok(L10n.t("menu.new") == "New game", "English menu")
+		_ok(L10n.t("Новая игра") == "New game", "Godot source label")
+		_ok(L10n.t("map.name.root_bend") == "Root Hollow", "English fourth map")
+		TranslationServer.set_locale(initial)
 
 
 	# ----------------------------------------------------------------

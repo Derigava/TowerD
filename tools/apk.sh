@@ -45,7 +45,7 @@ if grep -E '(SCRIPT )?ERROR:' "$work/android.log"; then exit 1; fi
 grep -E '^(package:|sdkVersion:|targetSdkVersion:|native-code:|launchable-activity:)' "$work/manifest.txt"
 grep -q "org.towerd.yggdrasil" "$work/manifest.txt"
 unzip -Z1 "$work/signed.apk" >"$work/contents.txt"
-for asset in ash_seal.svg scars.png strike_tentacles.wav skill_roots.wav choir_fiy.wav choir_brrgb.wav world_roots.wav; do
+for asset in factions.png canopy.ogg warden.ogg ash_seal.svg scars.png strike_tentacles.wav skill_roots.wav choir_fiy.wav choir_brrgb.wav world_roots.wav; do
     grep -Fq "/$asset-" "$work/contents.txt" || { echo "Missing asset $asset" >&2; exit 1; }
 done
 mv "$work/signed.apk" dist/Yggdrasil-Android.apk

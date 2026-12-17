@@ -1,0 +1,25 @@
+strategy,route,outcome,wave,hp,towers,combos,cash
+mass,serpentine,loss,8,0,,,
+mass,fork,loss,7,0,,,
+mass,labyrinth,loss,8,0,,,
+mass,root_bend,loss,7,0,,,
+control,serpentine,win,50,20,34,{  },398
+control,fork,win,50,20,26,{  },405
+control,labyrinth,win,50,20,26,{  },397
+control,root_bend,win,50,20,34,{  },380
+direct,serpentine,loss,49,0,,,
+direct,fork,win,50,12,26,"{ ""BB"": 67 }",374
+direct,labyrinth,win,50,20,26,{  },410
+direct,root_bend,win,50,20,34,"{ ""BB"": 46 }",375
+upgrade,serpentine,win,50,16,34,{  },355
+upgrade,fork,win,50,20,26,{  },405
+upgrade,labyrinth,win,50,20,26,{  },399
+upgrade,root_bend,win,50,20,34,{  },373
+combo,serpentine,loss,49,0,,,
+combo,fork,win,50,20,26,"{ ""FI"": 11, ""FIY"": 74 }",398
+combo,labyrinth,win,50,20,26,"{ ""FI"": 13, ""FIY"": 94 }",391
+combo,root_bend,win,50,20,34,"{ ""FI"": 9, ""FIY"": 94 }",386
+mixed,serpentine,win,50,20,34,{  },371
+mixed,fork,win,50,20,26,{  },393
+mixed,labyrinth,win,50,20,26,{  },378
+mixed,root_bend,win,50,20,34,{  },392

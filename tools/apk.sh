@@ -48,6 +48,7 @@ unzip -Z1 "$work/signed.apk" >"$work/contents.txt"
 for asset in factions.png canopy.ogg warden.ogg ash_seal.svg scars.png strike_tentacles.wav skill_roots.wav choir_fiy.wav choir_brrgb.wav world_roots.wav; do
     grep -Fq "/$asset-" "$work/contents.txt" || { echo "Missing asset $asset" >&2; exit 1; }
 done
+python3 tools/check_apk_assets.py "$work/signed.apk"
 mv "$work/signed.apk" dist/Yggdrasil-Android.apk
 rm -f "$work/game.apk" "$work/aligned.apk" "$work/signed.apk.idsig"
 (cd dist && sha256sum Yggdrasil-Android.apk > Yggdrasil-Android.apk.sha256 && sha256sum -c Yggdrasil-Android.apk.sha256)

@@ -195,6 +195,7 @@ static func route_len(s, e: Dictionary) -> int:
 	return (r as Array).size() if r is Array else s.path.size()
 
 static func release_route(s, e: Dictionary) -> void:
+	s._e_pos_cache.erase(int(e.get("id",-1)))
 	s._routes.erase(int(e.get("route_id", -1)))
 
 static func release_chains(s) -> void:

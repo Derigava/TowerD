@@ -1,6 +1,8 @@
 extends RefCounted
 
 static func _clear_wave_state(sim) -> void:
+	sim._e_pos_cache.clear()
+	sim._ep_cache.clear()
 	sim.lasers.clear()
 	sim.volley.clear()
 	for tower in sim.towers.values():

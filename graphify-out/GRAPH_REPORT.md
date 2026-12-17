@@ -1,226 +1,227 @@
 # Graph Report - TowerD  (2026-12-17)
 
 ## Corpus Check
-- 357 files · ~312,874 words
+- 366 files · ~314,006 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 4430 nodes · 11280 edges · 233 communities (203 shown, 30 thin omitted)
+- 4457 nodes · 11345 edges · 234 communities (202 shown, 32 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 183 edges (avg confidence: 0.81)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
+- Simulation Core & Persistence
 - Chaos System & Tests
 - HUD Rendering
+- Board Rules & Portal Tests
 - Python CLI & Audio Tools
 - Weather & Chaos Memory
-- Tower Build & Combat Stats
+- Attack FX & Tests
 - Upgrade HUD Tests
 - HUD Runtime & Styles
-- Attack FX & Tests
 - HUD Upgrade Panel
-- Benchmark & Persistence Tests
+- Expedition Supply Actions
 - HUD Input & Controls
 - HUD Layout
-- Board Rules & Portal Tests
-- Simulation Core & Persistence
 - Expeditions v3 Design
-- Link HUD Tests
-- M1.1 Upgrade Tests
 - Waves & Formations
-- Expedition Overlay UI
-- Campaign & Wave Tests
 - Portal & Mode Tests
-- Weather Reactions & Adaptations
-- M6 Combat Tests
-- Actor & Board Art
-- Audio Engine & Bus Mix
-- Living Combo Engine
-- M2 HUD Tests
-- Expedition Run State
+- Campaign & Wave Tests
+- Link HUD Tests
 - HUD Events & Settings
-- Tower Attack Effects
-- M4 HUD Tests
+- Expedition Overlay UI
+- Weather Reactions & Adaptations
+- M6 Combat Test Tests
+- Actor Art Module
+- Tower Build & Combat Stats
 - Expedition Catalog & Supply
-- Game Expeditions Flow
-- HUD Mode & Menu Controls
-- Expedition Store
+- M2 HUD Tests
+- Audio Engine & Bus Mix
+- Expedition Run State
+- Tower Attack Effects
 - M2 Integration Tests
+- M4 HUD Tests
+- HUD Mode & Menu Controls
+- Game Expeditions Flow
+- Living Combo Engine
+- Benchmark & Persistence Tests
+- Placement & Projections
 - Weather & Merge Tests
+- M5 Acceptance Tests
 - World Theme Tests
 - Legion Explosive Towers
 - M2 Effects Tests
 - Painted FX & Tests
 - Hotfix HUD Tests
-- Combos & Resale Tests
-- Living World Visuals
 - Sim Core Tests
-- Game Controller Core
-- Map Branching & Continuity
-- Mirror Supply System
-- Routes & Portals
-- Placement & Projections
 - Expedition Model Tests
 - Battle Routes Tests
-- Tower Linking
+- Wave Gen Module
+- Linking Module
+- M1.1 Upgrade Tests
 - Painted FX & Actors
 - Shop Icons Tests
-- Poison Link Tests
-- Status Bar Tests
+- Maps Module
+- Menu Embers & Models
 - Combo & Invocation Art
 - Map Preview UI
 - Road Texture Tests
-- Map Picker Tests
-- Campaign & Capture Tests
+- Map Picker Test Tests
 - Reactive Waves Design
-- Boot & HUD Smoke Tests
+- Meadow & Epoch Sky
+- Game Module
 - Menu Overlay UI
 - M3 Stress Tests
 - Upgrade Preview HUD Tests
 - Upgrade Preview Tests
-- Visual Routes Tests
-- Link Value Tests
+- Visual Routes Module
+- Living Combos System
+- Expedition Store
+- Link Value Test Tests
 - Tower Parts & Assembly
 - Elementalist Lightning Towers
-- Living Combos System
-- Reactive Mode README
 - Ritual Gameplay Screenshot
-- M1.1 Auto Link Tests
+- Sim Module
+- M1 1 Auto Link Test Tests
 - M3 HUD Tests
+- Campaign & Capture Tests
 - Settings Screen UI
+- M1.1 Auto Link Tests
 - Expedition Rules
-- Laser Chain & Tests
-- Weather Art & Event Banner
 - Road Vines & Route Motion
 - Cult Curse Towers
-- Meadow & Epoch Sky
 - Release & Benchmark Scripts
 - Effects Runtime
+- Weather Art & Event Banner
 - Map Flow Tests
 - Visual Motion Tests
+- Player Guide & Code Map
+- Reactive Mode README
 - Expeditions Catalog Build Tools
-- Expedition Supply Actions
-- Combat Flow & Damage
-- Portal Restore Tests
+- Checkpoint Store Module
+- Combos & Balance Probes
 - Reaction & Epoch Art
 - Terrain Layer UI
-- Tower Growth & Energy
-- M6 Vfx Test Tests
+- Tower Growth Module
 - Palette Touch Tests
+- Talents System
+- HUD Base & Wave Bar
 - Impact Layer UI
+- Living World Visuals
+- UI Kit & Status Capture
 - Grove UI Tests
+- OpenCode Architecture Roles
 - Nature Tower Effects
 - Reactive UI Screenshot
 - Status Effects Catalog
-- Combos & Balance Probes
 - Hotfix Gameplay Tests
-- Glade Light & Atlas
-- UI Kit & Status Capture
+- Menu Journal UI
 - World Theme
 - Spell Effects Sprite Sheet
-- M5 Acceptance Tests
-- Battle Audio & Tests
-- OpenCode Game Roles
+- Battle Audio Test Tests
 - Colossus Gameplay Screenshot
 - Expedition Bag Tests
+- All Maps Campaign Test Tests
 - Roles & Tower Combat
-- M6 QA Tests
+- M1 1 Integration Test Tests
 - Asset Gallery & Tests
 - Chronicle System
-- Placement Layer UI
-- Onboarding UI & Tests
+- Placement Layer Module
 - M2 Effects Test Harness
+- Status Bar Test Tests
+- Yggdrasil Module
 - Chrono Tower Effects
-- Battle Timeline & Spawn
-- Talents System
-- Talent Traits Tests
 - Expedition Sim Tests
-- Wave Generation & Curve
-- Expedition Supplies Tests
-- Architecture Docs
+- Onboarding UI & Tests
+- M6 QA Tests
 - Reduced Effects Screenshot
 - 150 FPS Optimization Plan
-- Menu Embers & Models
 - Menu Maps UI
-- M3 Save Tests
+- M3 Save Test Tests
 - OpenCode Docs & UI Roles
 - Alchemy Tower Effects
 - Chains Event Gameplay Screenshot
-- Discoveries & Journal
 - Volley Effects
 - Status Icons Module
-- Wave Gen Module
 - Evolution Tests
 - Reactive Tests
 - Combo Energy & Tendril
-- HUD Base & Wave Bar
 - Enemy Materials
 - Settings Store
-- Player Guide & Code Map
+- Talent Traits Tests
+- Bonds Module
 - Expedition Mirror Tests
+- Poison Link Tests
 - Main Menu Screen
-- Enemy Movement
-- Expedition Overlay Base
+- M6 Mode Test Tests
+- Combos & Resale Tests
+- Menu Journal Module
 - Grove UI
 - M6 Menu Tests
 - Expedition Route Tests
+- Role Probe
 - Scenery Fit Tests
 - Epoch Themes Preview
 - Event Page Screenshot
-- Crossing System
-- Fauna Motion & Bestiary
-- Menu Journal UI
+- Discoveries Module
+- Hud Module
+- Sim Module 154
+- Boot & HUD Smoke Tests
+- Fauna Motion Module
 - HUD Widgets
 - Painted UI
 - Projectiles Rendering
 - Shot Layer Rendering
-- M6 Audio Tests
-- OpenCode Architecture Roles
+- M6 Audio Test Tests
 - Glossary Modal Screenshot
 - Turret Pressure & Solo Sim
+- Record Store Module
 - Hold Sources Tests
-- Forest Edges UI
-- L10n & Tests
-- Actor Art Tests
+- Forest Edges Module
+- L10N Module
+- Actor Art Test Tests
 - Expedition Game Tests
 - Curse of Chains Concept
 - Colossus Intro Screenshot
 - Glossary Screen Screenshot
 - Mirror Relic Artwork
-- Tower Bake Optimization
+- Tower Bake Module
+- M6 Vfx Test Tests
 - Tower Energy Shader
+- Expedition Ui Test Tests
 - Spell Sheet Painter
 - Expedition Supplies Icons
-- Board Actors & Laser Art
-- All Maps Campaign Tests
-- Role Probe
-- Talents Tests
+- Actor & Board Art
+- Discoveries & Journal
+- Talents Test Tests
 - APK Build Script
-- Expedition History
-- Expedition Gift Helpers
-- Expedition Start Helpers
-- Combat Atlas Tests
-- Ground Climate Tests
+- Game Module 186
+- Game Module 187
+- Combat Atlas Test Tests
+- Combos Test Tests
+- Ground Climate Test Tests
+- Tower Probe Module
 - Combos-69 Module
 - Reactive Capture
 - Great Shaman Boss Scene
 - Legion Tower Shop UI
-- Spawn Module
-- Supply Layer UI
-- Showcase22 Module
-- Visual 1.1 Check
-- Visual Menu Capture
-- Visual Onboarding Capture
-- Visual Shot Capture
-- Recipe Bonus Helpers
-- Role Probe Harness
+- Visual 1 1 Check Module
+- Visual Menu Module
+- Visual Shot Module
+- Visual Sprites Module
+- Reactive Campaign Module
+- Score State Module
+- Effects Attack Module
 - Headless Test Runner
+- Readme Module
 - Icon Splitter Script
 - Status Onslaught Haste Slow
 - Status Echo Unavailable Void
 - Nature Faction UI
 - Wave Progress Controls
 - Game Run Script
+- Game Module 211
+- Game Module 212
 - Alchemists Faction Reference
 - Chrono Faction Reference
 - Cult Faction Reference
@@ -244,11 +245,11 @@
 - Reward Node
 
 ## God Nodes (most connected - your core abstractions)
-1. `build()` - 116 edges
-2. `new_game()` - 65 edges
-3. `step()` - 61 edges
-4. `start_wave()` - 59 edges
-5. `restore()` - 59 edges
+1. `build()` - 117 edges
+2. `new_game()` - 68 edges
+3. `step()` - 62 edges
+4. `start_wave()` - 61 edges
+5. `restore()` - 60 edges
 6. `Изменить (46)` - 47 edges
 7. `Эпохи Хаоса` - 40 edges
 8. `bind()` - 34 edges
@@ -258,14 +259,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `Autoload (singleton) design` --semantically_similar_to--> `Match persistence and saves (sim/persistence.gd, m2/save_reader.gd, checkpoint_store.gd)`  [INFERRED] [semantically similar]
   .opencode/agents/godot-architect.md → docs/architecture/yggdrasil.md
-- `Yggdrasil player guide (PLAY.txt, v2.2.0)` --semantically_similar_to--> `Controls reference (docs/controls.md)`  [INFERRED] [semantically similar]
-  yggdrasil/PLAY.txt → docs/controls.md
-- `Godot Debugger` --semantically_similar_to--> `Build and test tooling (tools/*.sh)`  [INFERRED] [semantically similar]
-  .opencode/agents/godot-debugger.md → README.md
-- `QA Tester` --semantically_similar_to--> `Build and test tooling (tools/*.sh)`  [INFERRED] [semantically similar]
-  .opencode/agents/qa-tester.md → README.md
 - `Level Designer` --conceptually_related_to--> `Battle controls (W/R/Space/F/Esc, mouse and touch)`  [AMBIGUOUS]
   .opencode/agents/level-designer.md → docs/controls.md
+- `UI/UX Designer` --conceptually_related_to--> `HUD, menus and input (hud.gd, ui/hud_*.gd, menu/expedition overlays)`  [INFERRED]
+  .opencode/agents/ui-designer.md → docs/architecture/yggdrasil.md
+- `Autosave and endless wave-group checkpoints` --conceptually_related_to--> `Match persistence and saves (sim/persistence.gd, m2/save_reader.gd, checkpoint_store.gd)`  [INFERRED]
+  yggdrasil/PLAY.txt → docs/architecture/yggdrasil.md
+- `Enemy Merge ability (×4 marker)` --conceptually_related_to--> `Wave generation and formations (sim/waves.gd, m2/wave_gen.gd, m2/formations.gd)`  [INFERRED]
+  yggdrasil/PLAY.txt → docs/architecture/yggdrasil.md
 
 ## Import Cycles
 - None detected.
@@ -314,431 +315,431 @@
 - **Периодический урон по врагам** — yggdrasil_docs_states_yad, yggdrasil_docs_states_gorenie, yggdrasil_docs_states_proklyatie, yggdrasil_docs_states_yadovitoe_oblako, yggdrasil_docs_states_kolyuchie_zarosli [INFERRED 0.85]
 - **Страж и его приём** — yggdrasil_docs_states_strazh, yggdrasil_docs_states_strazh_gotovit_priem, yggdrasil_docs_states_okovy [INFERRED 0.85]
 
-## Communities (233 total, 30 thin omitted)
+## Communities (234 total, 32 thin omitted)
 
-### Community 0 - "Chaos System & Tests"
+### Community 0 - "Simulation Core & Persistence"
+Cohesion: 0.03
+Nodes (84): _apply_axis_dict(), _apply_poison(), _beam_power(), _cell_valid(), _clear_wave_state(), _damage(), _e_pos(), _emit_shot() (+76 more)
+
+### Community 1 - "Chaos System & Tests"
 Cohesion: 0.07
 Nodes (87): _absorb(), _can_merge(), _conductor_links(), _configure_fn(), _dist(), _has_fn(), _incubator_child(), _inherit_context() (+79 more)
 
-### Community 1 - "HUD Rendering"
+### Community 2 - "HUD Rendering"
 Cohesion: 0.03
-Nodes (39): _active_modal(), _board_backdrop(), _board_backdrop_rect(), _chip(), _draw(), _draw_bars(), _draw_board(), _draw_built_portals() (+31 more)
+Nodes (41): _active_modal(), _board_backdrop(), _board_backdrop_rect(), _chip(), _draw(), _draw_bars(), _draw_board(), _draw_built_portals() (+33 more)
 
-### Community 2 - "Python CLI & Audio Tools"
+### Community 3 - "Board Rules & Portal Tests"
+Cohesion: 0.06
+Nodes (79): _conflicts(), _is_member(), _is_resonance_member(), _member_component(), _orthogonal(), _portal_window(), _resonance_component(), _sort_cells() (+71 more)
+
+### Community 4 - "Python CLI & Audio Tools"
 Cohesion: 0.06
 Nodes (24): build(), _analyze_run(), _fps(), _fraction(), _frame_recipes(), _load(), main(), _max_buf() (+16 more)
 
-### Community 3 - "Weather & Chaos Memory"
+### Community 5 - "Weather & Chaos Memory"
 Cohesion: 0.06
 Nodes (58): forecast(), leading(), prepare(), record(), resolve(), restore(), sample(), snapshot() (+50 more)
 
-### Community 4 - "Tower Build & Combat Stats"
-Cohesion: 0.05
-Nodes (66): _attack_profile(), _cd_mult(), _damage_at(), _damage_row_value(), _dmg_mult(), _expander_bonus(), _fresh_tower_uid(), _interval_at() (+58 more)
+### Community 6 - "Attack FX & Tests"
+Cohesion: 0.09
+Nodes (59): _shot_fx_primitives(), _shot_ttl_max(), _uses_static_line(), _add(), _base_color(), _c(), _dash_trail(), _disc() (+51 more)
 
-### Community 5 - "Upgrade HUD Tests"
+### Community 7 - "Upgrade HUD Tests"
 Cohesion: 0.07
 Nodes (29): _mk_hud(), _push_click(), _push_drag(), _push_press(), _push_release(), _run(), _stat_buttons(), _tmp_settings() (+21 more)
 
-### Community 6 - "HUD Runtime & Styles"
+### Community 8 - "HUD Runtime & Styles"
 Cohesion: 0.04
 Nodes (61): _c(), _cat_const(), _catalog_factions(), _catalog_script(), _chaos_desc(), _chaos_name(), _factions_source(), _flat() (+53 more)
 
-### Community 7 - "Attack FX & Tests"
-Cohesion: 0.10
-Nodes (59): _shot_fx_primitives(), _shot_ttl_max(), _uses_static_line(), _add(), _base_color(), _c(), _dash_trail(), _disc() (+51 more)
-
-### Community 8 - "HUD Upgrade Panel"
+### Community 9 - "HUD Upgrade Panel"
 Cohesion: 0.04
 Nodes (57): _action_panel_band_height(), _bind_stat_rows(), _clamp_panel_pos(), _confirm_attach(), _cycle_priority(), _do_detach(), _do_sell(), _do_toggle_recipe() (+49 more)
 
-### Community 9 - "Benchmark & Persistence Tests"
-Cohesion: 0.07
-Nodes (45): _drop(), _ensure_thread(), _worker(), busy(), discard_temp(), request(), take_result(), temp_path() (+37 more)
+### Community 10 - "Expedition Supply Actions"
+Cohesion: 0.05
+Nodes (35): plan(), rewind(), enemy_progress_share(), giant_ashes_error(), last_argument_error(), last_argument_preview(), plant_second_tree(), portal_gate_map_excluding() (+27 more)
 
-### Community 10 - "HUD Input & Controls"
+### Community 11 - "HUD Input & Controls"
 Cohesion: 0.05
 Nodes (54): _build_message(), _camera_locked(), _clear_selection(), _describe(), _do_build(), _end_palette_drag(), _gui_input(), _handle_tap() (+46 more)
 
-### Community 11 - "HUD Layout"
+### Community 12 - "HUD Layout"
 Cohesion: 0.05
 Nodes (51): _center(), _clamp_view(), _enemy_at(), _find_enemy(), _fit_inspector_view(), _inspect_enemy(), _pan_by(), _place_overlays() (+43 more)
 
-### Community 12 - "Board Rules & Portal Tests"
-Cohesion: 0.12
-Nodes (47): _conflicts(), _is_member(), _is_resonance_member(), _member_component(), _orthogonal(), _portal_window(), _resonance_component(), _sort_cells() (+39 more)
-
-### Community 13 - "Simulation Core & Persistence"
-Cohesion: 0.05
-Nodes (14): _clear_wave_state(), _primary_route(), _refresh_extra_routes(), _reset_portals(), _reset_to(), _snapshot(), early_start_bonus(), _snapshot() (+6 more)
-
-### Community 14 - "Expeditions v3 Design"
+### Community 13 - "Expeditions v3 Design"
 Cohesion: 0.07
 Nodes (38): Режим «Экспедиции», Полный набор из девяти вериг за один поход, Экран подготовки экспедиции, Маршрут из пяти боёв, Развилки маршрута экспедиции, Выдача припасов (пять выдач за поход), Дорожный подарок за победу, Вериги (условия похода) (+30 more)
 
-### Community 15 - "Link HUD Tests"
+### Community 14 - "Waves & Formations"
+Cohesion: 0.08
+Nodes (43): arrange(), phase(), _after_start(), _build_spawn_plan(), _fresh_id(), _launch_wave(), _launchable(), _prep_time() (+35 more)
+
+### Community 15 - "Portal & Mode Tests"
+Cohesion: 0.14
+Nodes (39): _update_enemies(), buildable(), enemy_position(), map_name(), new_game(), portal_endpoints(), portal_preview(), _run() (+31 more)
+
+### Community 16 - "Campaign & Wave Tests"
+Cohesion: 0.18
+Nodes (38): active_count(), active_wave_numbers(), can_start(), checkpoint(), next_wave(), queue_waves(), queued_count(), restore() (+30 more)
+
+### Community 17 - "Link HUD Tests"
 Cohesion: 0.10
 Nodes (24): _assert_caption(), _host_with(), _info_lines(), _link_lines(), _mk_hud(), _on_screen(), _run(), _tmp_settings() (+16 more)
 
-### Community 16 - "M1.1 Upgrade Tests"
-Cohesion: 0.16
-Nodes (40): special_ready(), tower_range(), upgrade_stat(), upgrade_tracks(), _armed(), _run(), approx(), eq() (+32 more)
+### Community 18 - "HUD Events & Settings"
+Cohesion: 0.06
+Nodes (39): _apply_settings_to_audio(), _avoid_notice_overlap(), _begin_event(), _build_palette(), _cancel_supply_mode(), _clear_event_banner(), _detect_battle_events(), _ok() (+31 more)
 
-### Community 17 - "Waves & Formations"
+### Community 19 - "Expedition Overlay UI"
 Cohesion: 0.08
-Nodes (40): arrange(), phase(), _after_start(), _fresh_id(), _launch_wave(), _launchable(), _prep_time(), _tick_prep() (+32 more)
+Nodes (33): _build_mirror(), _build_replace_confirmation(), _build_result(), _build_route(), _build_setup(), _build_supply(), _clear(), _heading() (+25 more)
 
-### Community 18 - "Expedition Overlay UI"
-Cohesion: 0.09
-Nodes (32): _build_mirror(), _build_replace_confirmation(), _build_result(), _build_route(), _build_setup(), _build_supply(), _clear(), _heading() (+24 more)
-
-### Community 19 - "Campaign & Wave Tests"
-Cohesion: 0.20
-Nodes (35): active_count(), active_wave_numbers(), can_start(), checkpoint(), next_wave(), queue_waves(), queued_count(), restore() (+27 more)
-
-### Community 20 - "Portal & Mode Tests"
-Cohesion: 0.16
-Nodes (34): build(), map_name(), new_game(), _run(), ok(), test_best_wave_tracks_on_loss(), test_campaign_wins_after_goal(), test_default_mode_is_endless() (+26 more)
-
-### Community 21 - "Weather Reactions & Adaptations"
+### Community 20 - "Weather Reactions & Adaptations"
 Cohesion: 0.11
 Nodes (38): Лесной пожар, Адаптация врагов к стихиям, Адаптация ко времени, Адаптация к добыче, Адаптация к корням, Адаптация к огню, Адаптация к свету, Адаптация к холоду (+30 more)
 
-### Community 22 - "M6 Combat Tests"
-Cohesion: 0.19
-Nodes (36): configure(), _center(), _ensure_portals(), _targets_in_range(), set_target_priority(), target_priority(), toggle_recipe(), _build_resonance() (+28 more)
+### Community 21 - "M6 Combat Test Tests"
+Cohesion: 0.20
+Nodes (36): configure(), _center(), _ensure_portals(), _targets_in_range(), build(), set_target_priority(), target_priority(), _build_resonance() (+28 more)
 
-### Community 23 - "Actor & Board Art"
+### Community 22 - "Actor Art Module"
 Cohesion: 0.09
 Nodes (29): arc_points(), chaos_marker(), ellipse_points(), enemy_body_rect(), enemy_content(), enemy_eye(), enemy_hp_rect(), enemy_rect() (+21 more)
 
-### Community 24 - "Audio Engine & Bus Mix"
-Cohesion: 0.10
-Nodes (29): _bus_index(), _create_pool(), _enter_tree(), _find_voice(), _initialize(), _load_raw_wav(), _play(), _ready() (+21 more)
+### Community 23 - "Tower Build & Combat Stats"
+Cohesion: 0.09
+Nodes (35): _fresh_tower_uid(), _invest_for(), _preview_row(), _recompute_tracks(), _road_geometry(), _set_track(), _slow_mult(), _stat_cost() (+27 more)
 
-### Community 25 - "Living Combo Engine"
-Cohesion: 0.14
-Nodes (32): capacitor(), distill(), field(), gravity(), sample(), _attached(), _battery(), _break_ice() (+24 more)
+### Community 24 - "Expedition Catalog & Supply"
+Cohesion: 0.12
+Nodes (28): _ensure_loaded(), _fail(), _is_integer(), _require_exact_ids(), _validate_factions(), _validate_legend(), _validate_supplies(), _validate_vows() (+20 more)
 
-### Community 26 - "M2 HUD Tests"
+### Community 25 - "M2 HUD Tests"
 Cohesion: 0.09
 Nodes (10): _mk_hud(), _run(), eq(), MockSim, ok(), test_constants(), test_input_and_legend(), test_m1_fallback() (+2 more)
+
+### Community 26 - "Audio Engine & Bus Mix"
+Cohesion: 0.11
+Nodes (28): _bus_index(), _create_pool(), _enter_tree(), _find_voice(), _initialize(), _load_raw_wav(), _play(), _ready() (+20 more)
 
 ### Community 27 - "Expedition Run State"
 Cohesion: 0.12
 Nodes (30): _canonical_json(), _check_selection(), _decode(), _decode_error(), _fail(), _is_integer(), _json_safe(), _make_offer() (+22 more)
 
-### Community 28 - "HUD Events & Settings"
-Cohesion: 0.08
-Nodes (32): _avoid_notice_overlap(), _begin_event(), _clear_event_banner(), _detect_battle_events(), _ok(), _process(), _refresh_supply_ui(), _setup_nodes() (+24 more)
-
-### Community 29 - "Tower Attack Effects"
+### Community 28 - "Tower Attack Effects"
 Cohesion: 0.11
 Nodes (33): _attack_fire(), _attack_rocket(), _attack_roots(), _attack_seeds(), _cell_info(), _claim(), _dmg_for(), _dmg_mult_for() (+25 more)
+
+### Community 29 - "M2 Integration Tests"
+Cohesion: 0.23
+Nodes (32): recipe_active(), sell(), toggle_recipe(), upgrade(), _armed(), _enemy(), _noid(), _run() (+24 more)
 
 ### Community 30 - "M4 HUD Tests"
 Cohesion: 0.22
 Nodes (32): _backdrop_rect(), _drag_pan(), _fresh(), _mask_for(), _mk_hud_sized(), _mouse_button(), _mouse_motion(), _near_vec() (+24 more)
 
-### Community 31 - "Expedition Catalog & Supply"
-Cohesion: 0.13
-Nodes (26): _ensure_loaded(), _fail(), _is_integer(), _require_exact_ids(), _validate_factions(), _validate_legend(), _validate_supplies(), _validate_vows() (+18 more)
-
-### Community 32 - "Game Expeditions Flow"
-Cohesion: 0.09
-Nodes (32): _begin_expedition_battle(), _expedition_acknowledge_result(), _expedition_axis_changed(), _expedition_axis_cleared(), _expedition_continue(), _expedition_offer_chosen(), _expedition_offer_skipped(), _expedition_to_menu() (+24 more)
-
-### Community 33 - "HUD Mode & Menu Controls"
+### Community 31 - "HUD Mode & Menu Controls"
 Cohesion: 0.07
 Nodes (32): _ask_reset(), _cycle_mode(), _do_reset_confirm(), _hide_confirm(), _input(), _menu_continue(), _menu_exit(), _menu_expedition() (+24 more)
 
-### Community 34 - "Expedition Store"
-Cohesion: 0.16
-Nodes (29): is_known_supply(), is_known_vow(), to_dict(), _backup_path(), _decode_profile(), _decode_shell(), _default_profile(), _drop() (+21 more)
+### Community 32 - "Game Expeditions Flow"
+Cohesion: 0.10
+Nodes (31): _expedition_acknowledge_result(), _expedition_axis_cleared(), _expedition_continue(), _expedition_mirror_acknowledged(), _expedition_offer_skipped(), _expedition_to_menu(), _handle_expedition_terminal(), _open_expedition_menu() (+23 more)
 
-### Community 35 - "M2 Integration Tests"
-Cohesion: 0.25
-Nodes (30): recipe_active(), upgrade(), _armed(), _enemy(), _noid(), _run(), approx(), eq() (+22 more)
+### Community 33 - "Living Combo Engine"
+Cohesion: 0.16
+Nodes (29): capacitor(), distill(), field(), gravity(), sample(), _attached(), _battery(), _break_ice() (+21 more)
+
+### Community 34 - "Benchmark & Persistence Tests"
+Cohesion: 0.15
+Nodes (29): _apply_scenario(), _battle_checksum(), _canon(), _check_frame_load(), _ci(), _clear_hud_transients(), _collect_environment(), _collect_frame_state() (+21 more)
+
+### Community 35 - "Placement & Projections"
+Cohesion: 0.10
+Nodes (16): project_cell(), reflect(), clear_at(), key(), nearest_road(), run(), run(), _initialize() (+8 more)
 
 ### Community 36 - "Weather & Merge Tests"
-Cohesion: 0.17
-Nodes (28): _build_spawn_plan(), _check_wave_end(), _spawn_enemy(), adaptive(), reset(), wave_cfg(), wave_config(), _initialize() (+20 more)
+Cohesion: 0.16
+Nodes (27): _spawn_enemy(), adaptive(), reset(), wave_cfg(), wave_config(), _initialize(), _spawn(), check() (+19 more)
 
-### Community 37 - "World Theme Tests"
+### Community 37 - "M5 Acceptance Tests"
+Cohesion: 0.18
+Nodes (27): attach(), detach(), _advance(), _drop_key(), _fp(), _live_scenario(), _mut(), _run() (+19 more)
+
+### Community 38 - "World Theme Tests"
 Cohesion: 0.20
 Nodes (30): _buttons_in(), _check_layout(), _cleanup(), _click(), _dist(), _find_button(), _find_panel(), _finish() (+22 more)
 
-### Community 38 - "Legion Explosive Towers"
+### Community 39 - "Legion Explosive Towers"
 Cohesion: 0.16
 Nodes (30): Глубинная ловушка, Грозовая ловушка, Громовая ракета, Звёздная россыпь, Звёздный ливень, Изменить (46), Искровой каскад, Каскад (+22 more)
 
-### Community 39 - "M2 Effects Tests"
+### Community 40 - "M2 Effects Tests"
 Cohesion: 0.28
 Nodes (28): attack(), on_hit(), tick(), _new_harness(), _run(), approx(), eq(), ok() (+20 more)
 
-### Community 40 - "Painted FX & Tests"
+### Community 41 - "Painted FX & Tests"
 Cohesion: 0.21
 Nodes (28): advance(), draw_list(), is_painted(), observe(), _capture(), _digest(), _first(), _hud() (+20 more)
 
-### Community 41 - "Hotfix HUD Tests"
+### Community 42 - "Hotfix HUD Tests"
 Cohesion: 0.29
 Nodes (28): _fresh(), _mk_hud(), _pal_button(), _push_click(), _push_drag(), _push_press(), _push_release(), _run() (+20 more)
 
-### Community 42 - "Combos & Resale Tests"
-Cohesion: 0.12
-Nodes (21): combos_test.gd, _update_spawns(), try_combo(), sell(), sell_value(), try_combo(), check(), run() (+13 more)
-
-### Community 43 - "Living World Visuals"
-Cohesion: 0.13
-Nodes (23): _sync(), draw_cast(), draw_preparation(), fired(), tick(), draw(), entry(), gesture() (+15 more)
-
-### Community 44 - "Sim Core Tests"
+### Community 43 - "Sim Core Tests"
 Cohesion: 0.27
 Nodes (27): _new(), _run(), approx(), eq(), fill_defense(), ok(), test_all_types(), test_area_range_combo() (+19 more)
 
-### Community 45 - "Game Controller Core"
-Cohesion: 0.13
-Nodes (26): start_score(), _attach_expedition_sim(), _commit_new_match(), _connect_expedition_ui(), _exit_tree(), _expedition_choose_route(), _expedition_mirror_acknowledged(), _expedition_physics() (+18 more)
-
-### Community 46 - "Map Branching & Continuity"
-Cohesion: 0.19
-Nodes (23): find(), fork_rule_text(), has(), is_fork(), resolve(), route_for(), routes(), stats() (+15 more)
-
-### Community 47 - "Mirror Supply System"
-Cohesion: 0.08
-Nodes (27): _apply_axis_dict(), _link_adjacent(), attach_allowed(), clear_mirror_axis(), integrity_cap(), mirror_axis_data(), mirror_axis_reflect(), mirror_axis_segment() (+19 more)
-
-### Community 48 - "Routes & Portals"
-Cohesion: 0.09
-Nodes (27): _cell_valid(), _e_pos(), _in_bounds(), _is_num(), _portal_candidate_for(), _portal_routes(), _pos_on_route(), _rebuild_portals() (+19 more)
-
-### Community 49 - "Placement & Projections"
-Cohesion: 0.12
-Nodes (14): project_cell(), reflect(), clear_at(), key(), nearest_road(), tick_aim(), run(), run() (+6 more)
-
-### Community 50 - "Expedition Model Tests"
+### Community 44 - "Expedition Model Tests"
 Cohesion: 0.26
 Nodes (25): offer_active(), is_blocked(), _advance_to_final_loss(), _choose(), _cleanup(), _cleanup_all(), _equal(), _exercise_full_run() (+17 more)
 
-### Community 51 - "Battle Routes Tests"
+### Community 45 - "Battle Routes Tests"
 Cohesion: 0.22
 Nodes (24): ids(), _edge_key(), _straight(), _turn(), build(), kind_for(), neighbors(), strokes() (+16 more)
 
-### Community 52 - "Tower Linking"
+### Community 46 - "Wave Gen Module"
+Cohesion: 0.20
+Nodes (25): _available_kinds(), _blend(), _specials_for(), campaign_breather(), campaign_health(), campaign_load(), campaign_test(), health() (+17 more)
+
+### Community 47 - "Linking Module"
 Cohesion: 0.10
 Nodes (26): _auto_connect(), _gate_view(), _is_better_candidate(), _locked_members(), _nearest_auto_host(), _recipe_valid_for(), attach_error(), _auto_connect() (+18 more)
 
-### Community 53 - "Painted FX & Actors"
+### Community 48 - "M1.1 Upgrade Tests"
+Cohesion: 0.27
+Nodes (25): upgrade_tracks(), _beam_damage(), _link_transfer_loss(), _new_built(), _run(), approx(), eq(), ok() (+17 more)
+
+### Community 49 - "Painted FX & Actors"
 Cohesion: 0.14
 Nodes (25): draw_satellite(), _emit_comet(), _emit_lash(), _emit_rocket(), _emit_stream(), _key(), _lash_col(), _lash_reach() (+17 more)
 
-### Community 54 - "Shop Icons Tests"
+### Community 50 - "Shop Icons Tests"
 Cohesion: 0.21
 Nodes (25): _abs(), _all_ids(), _capture_dir(), _capture_frames(), _cfg(), _check_card(), _check_click(), _check_drag() (+17 more)
 
-### Community 55 - "Poison Link Tests"
-Cohesion: 0.15
-Nodes (13): attach(), detach(), _probe(), _probe_at_dt(), _run(), _run_wave(), _test_dt(), _test_limits_isolated() (+5 more)
+### Community 51 - "Maps Module"
+Cohesion: 0.21
+Nodes (21): find(), fork_rule_text(), has(), is_fork(), resolve(), route_for(), routes(), stats() (+13 more)
 
-### Community 56 - "Status Bar Tests"
-Cohesion: 0.16
-Nodes (23): _build_styles(), _build_theme(), _load_settings(), _on_vp_resized(), _ready(), _relayout(), _build_styles(), _build_theme() (+15 more)
+### Community 52 - "Menu Embers & Models"
+Cohesion: 0.09
+Nodes (16): signal continue_requested, signal gift_chosen, signal gift_skipped, signal menu_requested, signal mirror_acknowledged, signal offer_chosen, signal offer_skipped, signal result_acknowledged (+8 more)
 
-### Community 57 - "Combo & Invocation Art"
+### Community 53 - "Combo & Invocation Art"
 Cohesion: 0.23
 Nodes (21): _point(), ink(), thread(), draw(), _body(), _crystal(), _jaws(), draw() (+13 more)
 
-### Community 58 - "Map Preview UI"
+### Community 54 - "Map Preview UI"
 Cohesion: 0.14
 Nodes (15): _cell_rect(), _cell_size(), _center_text(), _draw(), _draw_legend(), _legend_item_width(), _origin(), _recompute_bounds() (+7 more)
 
-### Community 59 - "Road Texture Tests"
+### Community 55 - "Road Texture Tests"
 Cohesion: 0.20
 Nodes (22): _scenery_draw(), enemy_death_frame(), enemy_walk_frame(), environment_draw(), rift_draw(), road_draw(), road_key(), road_kind() (+14 more)
 
-### Community 60 - "Map Picker Tests"
+### Community 56 - "Map Picker Test Tests"
 Cohesion: 0.26
 Nodes (23): _capture_arg(), _capture_map(), _capture_size(), _check_mode_visual(), _cleanup(), _cleanup_overlay(), _count_pressed(), _inside() (+15 more)
 
-### Community 61 - "Campaign & Capture Tests"
-Cohesion: 0.13
-Nodes (18): campaign_run_test.gd, reactive_campaign.gd, upgrade_pressure.gd, _cheapest_damage_upgrade(), _do_action(), _initialize(), _plan_text(), _purchase_phase() (+10 more)
-
-### Community 62 - "Reactive Waves Design"
+### Community 57 - "Reactive Waves Design"
 Cohesion: 0.11
 Nodes (24): Великий шаман, Проклятие оков, effects_attack.gd, Волны и реакции мира, Выводок, Глоссарий событий и комбо, Засада, Караван (+16 more)
 
-### Community 63 - "Boot & HUD Smoke Tests"
-Cohesion: 0.10
-Nodes (8): _initialize(), run(), shot(), run(), snap(), _run(), _settle(), _shot()
+### Community 58 - "Meadow & Epoch Sky"
+Cohesion: 0.15
+Nodes (15): _ensure_flake_lut(), _frost_batch(), environment(), setup(), weather(), setup(), update(), _clump() (+7 more)
 
-### Community 64 - "Menu Overlay UI"
+### Community 59 - "Game Module"
+Cohesion: 0.17
+Nodes (22): _begin_expedition_battle(), _commit_new_match(), _connect_expedition_ui(), _exit_tree(), _expedition_axis_changed(), _expedition_choose_route(), _expedition_offer_chosen(), _expedition_physics() (+14 more)
+
+### Community 60 - "Menu Overlay UI"
 Cohesion: 0.17
 Nodes (20): _after_apply(), _apply_bool(), _apply_cover(), _apply_num(), _branches(), _build_maps(), _build_menu(), _build_settings() (+12 more)
 
-### Community 65 - "M3 Stress Tests"
+### Community 61 - "M3 Stress Tests"
 Cohesion: 0.19
 Nodes (22): _context_line(), _hash(), _measure(), _percentile(), _print_report(), _roster_summary(), _run(), _scenario() (+14 more)
 
-### Community 66 - "Upgrade Preview HUD Tests"
+### Community 62 - "Upgrade Preview HUD Tests"
 Cohesion: 0.33
 Nodes (22): _btn(), _expected(), _fresh_with(), _mk_hud(), _num(), _on_screen(), _run(), _text() (+14 more)
 
-### Community 67 - "Upgrade Preview Tests"
+### Community 63 - "Upgrade Preview Tests"
 Cohesion: 0.31
 Nodes (22): _arm_fracas(), _fresh_with(), _hit_gap(), _new_built(), _run(), _tick_damage(), approx(), eq() (+14 more)
 
-### Community 68 - "Visual Routes Tests"
+### Community 64 - "Visual Routes Module"
 Cohesion: 0.22
 Nodes (22): _boot_checks(), _capture(), _check_on_own_route(), _check_road_coverage(), _colours_in_board(), _done(), _fork_pair(), _grab() (+14 more)
 
-### Community 69 - "Link Value Tests"
+### Community 65 - "Living Combos System"
+Cohesion: 0.20
+Nodes (21): combos_test.gd, compact_test.gd, crossing_test.gd, living_combo_test.gd, Взаимодействия без отдельного рецепта, Два берега, Журнал комбо, Правила запуска комбо (+13 more)
+
+### Community 66 - "Expedition Store"
+Cohesion: 0.24
+Nodes (22): is_known_supply(), to_dict(), _backup_path(), _decode_profile(), _decode_shell(), _default_profile(), _drop(), _fail() (+14 more)
+
+### Community 67 - "Link Value Test Tests"
 Cohesion: 0.25
 Nodes (21): build_error(), _center(), _diff_table(), _dist_to_route(), _find_row(), _link_proof(), _near_turn(), _print_report() (+13 more)
 
-### Community 70 - "Tower Parts & Assembly"
+### Community 68 - "Tower Parts & Assembly"
 Cohesion: 0.19
 Nodes (20): _draw(), _aperture(), _assembly(), _brew(), _carriage(), _contact(), _dial(), _distill() (+12 more)
 
-### Community 71 - "Elementalist Lightning Towers"
+### Community 69 - "Elementalist Lightning Towers"
 Cohesion: 0.16
 Nodes (22): Второе пламя, Грозовой фронт, Иней, Ледяная гроза, Перегрузка, Полярный разряд, Северное сияние, Сердце бури (+14 more)
 
-### Community 72 - "Living Combos System"
-Cohesion: 0.21
-Nodes (20): compact_test.gd, crossing_test.gd, living_combo_test.gd, Взаимодействия без отдельного рецепта, Два берега, Журнал комбо, Правила запуска комбо, Комбо Иггдрасиля (текущий справочник) (+12 more)
-
-### Community 73 - "Reactive Mode README"
-Cohesion: 0.12
-Nodes (22): bench.json, reactions.gd, reactive_test.gd, Десятина, Доход и лимит материи, Колосс, Контроль, Мытник (+14 more)
-
-### Community 74 - "Ritual Gameplay Screenshot"
+### Community 70 - "Ritual Gameplay Screenshot"
 Cohesion: 0.17
 Nodes (22): Переключатель «Авто: выкл» (автоприменение способностей), Баннер-объявление «Из разлома выходит Великий шаман», Линия марша врагов от разлома к корневому барьеру справа, Вкладка фракции «Алхимики», Вкладка фракции «Хроно», Вкладка фракции «Элементалисты», Вкладка фракции «Культ», Вкладка фракции «Легион» (выбрана) (+14 more)
 
-### Community 75 - "M1.1 Auto Link Tests"
+### Community 71 - "Sim Module"
+Cohesion: 0.11
+Nodes (22): _cd_mult(), _expander_bonus(), _interval_at(), _interval_for(), _range_at(), _range_mult(), _stat_value(), _tower_cooldown() (+14 more)
+
+### Community 72 - "M1 1 Auto Link Test Tests"
 Cohesion: 0.35
 Nodes (20): _new(), _run(), approx(), eq(), ok(), test_auto_connect_does_not_change_existing_link(), test_auto_connect_nearest_and_tie_break(), test_auto_connect_on_build_host() (+12 more)
 
-### Community 76 - "M3 HUD Tests"
+### Community 73 - "M3 HUD Tests"
 Cohesion: 0.32
 Nodes (20): _fresh(), _h_gap(), _mk_hud(), _mk_hud_sized(), _run(), _tmp_settings(), _within(), eq() (+12 more)
 
-### Community 77 - "Settings Screen UI"
+### Community 74 - "Campaign & Capture Tests"
+Cohesion: 0.18
+Nodes (16): campaign_run_test.gd, upgrade_pressure.gd, _cheapest_damage_upgrade(), _do_action(), _initialize(), _plan_text(), _purchase_phase(), _run() (+8 more)
+
+### Community 75 - "Settings Screen UI"
 Cohesion: 0.11
 Nodes (21): Settings Screen (Настройки), Aim Hover Radius Toggle (Радиус при наведении, On), Back Button (Назад), Camera Controls Section (УПРАВЛЕНИЕ КАМЕРОЙ), Cell Grid Toggle (Сетка клеток, Off), Effects Display Section (ОТОБРАЖЕНИЕ ЭФФЕКТОВ), FPS Counter Toggle (Счётчик кадров, Off), Graphics Section (ГРАФИКА) (+13 more)
 
-### Community 78 - "Expedition Rules"
+### Community 76 - "M1.1 Auto Link Tests"
+Cohesion: 0.11
+Nodes (6): _initialize(), run(), shot(), _run(), _settle(), _shot()
+
+### Community 77 - "Expedition Rules"
 Cohesion: 0.24
-Nodes (20): error(), _is_integer(), _json_safe(), _valid_id_array(), _valid_string_array(), allows_attach(), allows_combos(), allows_sell() (+12 more)
+Nodes (19): _is_integer(), _json_safe(), _valid_id_array(), _valid_string_array(), allows_attach(), allows_combos(), allows_sell(), allows_tower() (+11 more)
 
-### Community 79 - "Laser Chain & Tests"
-Cohesion: 0.19
-Nodes (17): _emitter(), _route(), charge(), collect(), gain(), layout(), line(), prepare() (+9 more)
-
-### Community 80 - "Weather Art & Event Banner"
-Cohesion: 0.17
-Nodes (17): _diamond(), _fit_size(), _parts(), draw(), _draw(), book(), count(), currents() (+9 more)
-
-### Community 81 - "Road Vines & Route Motion"
+### Community 78 - "Road Vines & Route Motion"
 Cohesion: 0.19
 Nodes (17): bolt_point(), aim_lashes(), _sheet(), catch_at(), draw_bank(), grow(), has_growth(), prepare() (+9 more)
 
-### Community 82 - "Cult Curse Towers"
+### Community 79 - "Cult Curse Towers"
 Cohesion: 0.15
 Nodes (20): Алая чума, Воронка, Голод стаи, Жатва бездны, Кровная связь, Лес рук, Луч забвения, Обет молнии (+12 more)
 
-### Community 83 - "Meadow & Epoch Sky"
-Cohesion: 0.18
-Nodes (15): _ensure_flake_lut(), _frost_batch(), environment(), setup(), weather(), setup(), update(), _clump() (+7 more)
-
-### Community 84 - "Release & Benchmark Scripts"
+### Community 80 - "Release & Benchmark Scripts"
 Cohesion: 0.12
 Nodes (14): expect_invalid(), run_bench_once(), bench-battle.sh script, usage(), check-release.sh script, XDG_DATA_HOME, YGG_TEST_PROFILE, godot.sh script (+6 more)
 
-### Community 85 - "Effects Runtime"
+### Community 81 - "Effects Runtime"
 Cohesion: 0.16
 Nodes (18): _near_electric(), _add_zone(), _tick_mines(), _tick_status(), _tick_transmute(), _tick_zones(), harvest_remaining(), reset() (+10 more)
 
-### Community 86 - "Map Flow Tests"
+### Community 82 - "Weather Art & Event Banner"
+Cohesion: 0.18
+Nodes (16): _diamond(), _fit_size(), _parts(), draw(), _draw(), count(), currents(), field() (+8 more)
+
+### Community 83 - "Map Flow Tests"
 Cohesion: 0.36
 Nodes (18): _count_pressed(), _find_button(), _first_buildable(), _fresh(), _open_picker(), _overlay(), _pick_map(), _pick_mode() (+10 more)
 
-### Community 87 - "Visual Motion Tests"
+### Community 84 - "Visual Motion Tests"
 Cohesion: 0.24
 Nodes (18): _alive(), _boot_checks(), _diff_pixels(), _done(), _enemy_snapshot(), _grab(), _modal_clear(), _moved_enemies() (+10 more)
 
-### Community 88 - "Expeditions Catalog Build Tools"
+### Community 85 - "Player Guide & Code Map"
+Cohesion: 0.19
+Nodes (18): Technical Writer, Combat flow, targeting and damage (sim/combat_flow.gd, m2/tower_combat.gd), Combos (24 normal and 6 great recipes), Tower building, upgrades and linking (sim/tower_build.gd, sim/linking.gd), Controls reference (docs/controls.md), Yggdrasil documentation index, Godot 4.8 engine, Yggdrasil (Иггдрасиль) tower defense game (+10 more)
+
+### Community 86 - "Reactive Mode README"
+Cohesion: 0.14
+Nodes (19): bench.json, reactions.gd, reactive_test.gd, Десятина, Доход и лимит материи, Колосс, Контроль, Мытник (+11 more)
+
+### Community 87 - "Expeditions Catalog Build Tools"
 Cohesion: 0.11
 Nodes (9): catalog, factions, supplies, vows, assert, {chromium}, c, list (+1 more)
 
-### Community 89 - "Expedition Supply Actions"
-Cohesion: 0.19
-Nodes (17): enemy_progress_share(), giant_ashes_error(), last_argument_error(), last_argument_preview(), plant_second_tree(), portal_gate_map_excluding(), second_tree_error(), second_tree_preview() (+9 more)
+### Community 88 - "Checkpoint Store Module"
+Cohesion: 0.17
+Nodes (13): _drop(), _ensure_thread(), _worker(), busy(), discard_temp(), request(), take_result(), temp_path() (+5 more)
 
-### Community 90 - "Combat Flow & Damage"
-Cohesion: 0.12
-Nodes (18): _apply_poison(), _beam_power(), _damage(), _emit_shot(), _fire_group(), _has_mod(), _priority_better(), _update_shots() (+10 more)
+### Community 89 - "Combos & Balance Probes"
+Cohesion: 0.24
+Nodes (16): _pool_entries(), _relay(), _try_formation(), available(), canonical(), fire(), formation(), preview() (+8 more)
 
-### Community 91 - "Portal Restore Tests"
-Cohesion: 0.29
-Nodes (15): _update_enemies(), enemy_position(), portal_endpoints(), portal_preview(), _fail(), _run(), _enemy(), _roundtrip() (+7 more)
-
-### Community 92 - "Reaction & Epoch Art"
+### Community 90 - "Reaction & Epoch Art"
 Cohesion: 0.22
 Nodes (16): draw_enemies(), light(), echo(), surface(), tint(), burrow(), currents(), field() (+8 more)
 
-### Community 93 - "Terrain Layer UI"
+### Community 91 - "Terrain Layer UI"
 Cohesion: 0.19
 Nodes (16): _mote_dot(), _mote_table(), _prepare_tile_cmds(), _terrain_data(), append_route(), draw_board(), draw_grid(), draw_marker_end() (+8 more)
 
-### Community 94 - "Tower Growth & Energy"
+### Community 92 - "Tower Growth Module"
 Cohesion: 0.21
 Nodes (16): _arm(), _brace(), _growth(), _prism(), backdrop(), carriage(), gem(), laser() (+8 more)
 
-### Community 95 - "M6 Vfx Test Tests"
-Cohesion: 0.16
-Nodes (14): _apply_settings_to_audio(), _build_palette(), _cancel_supply_mode(), _shot_visual(), _sync_board_size(), bind(), _apply_settings_to_audio(), _run() (+6 more)
-
-### Community 96 - "Palette Touch Tests"
+### Community 93 - "Palette Touch Tests"
 Cohesion: 0.31
 Nodes (16): _board_viewport(), _cell_center(), _reset_view(), _zoom_at(), _cell_center(), _run(), check(), check_idle() (+8 more)
 
-### Community 98 - "Impact Layer UI"
+### Community 94 - "Talents System"
+Cohesion: 0.21
+Nodes (15): electric(), spread(), _echo_target(), _infect(), _mirror(), activate(), orbit(), pulse() (+7 more)
+
+### Community 96 - "HUD Base & Wave Bar"
+Cohesion: 0.14
+Nodes (13): signal axis_changed, signal axis_cleared, signal expedition_requested, signal match_started, signal normal_game_requested, signal reset_requested, signal supply_use_requested, draw_expedition_world() (+5 more)
+
+### Community 97 - "Impact Layer UI"
 Cohesion: 0.18
 Nodes (14): _add_disc_batch(), _add_line_quad(), _add_ring_batch(), draw_arrow_head(), draw_bolt(), draw_fx_primitives(), draw_painted_zones(), draw_shot_marker() (+6 more)
 
-### Community 99 - "Grove UI Tests"
+### Community 98 - "Living World Visuals"
+Cohesion: 0.18
+Nodes (14): _gust(), _mark(), _observe(), ground(), prepare(), rift(), stamp(), tick() (+6 more)
+
+### Community 99 - "UI Kit & Status Capture"
+Cohesion: 0.22
+Nodes (12): _build(), _font(), button(), font_body(), font_head(), font_mono(), label(), panel_style() (+4 more)
+
+### Community 100 - "Grove UI Tests"
 Cohesion: 0.26
 Nodes (17): _cleanup(), _find_texture_rect(), _finish(), _frames(), _initialize(), _inside(), _is_painted(), _mk_hud() (+9 more)
 
-### Community 100 - "Nature Tower Effects"
+### Community 101 - "OpenCode Architecture Roles"
+Cohesion: 0.15
+Nodes (10): Core loop: action → feedback → reward → motivation, Game Designer (гейм-дизайнер), Gameplay Programmer (GDScript), GDScript Reviewer, Autoload (singleton) design, Godot Architect, Level Designer, TileMapLayer / NavigationRegion and modular level design (+2 more)
+
+### Community 102 - "Nature Tower Effects"
 Cohesion: 0.18
 Nodes (17): Дикий рост, Золотая роща, Лоза-удавка, Огнецвет, Плодородие, Подлесок, Терновая стена, Угольные корни (+9 more)
 
-### Community 101 - "Reactive UI Screenshot"
+### Community 103 - "Reactive UI Screenshot"
 Cohesion: 0.21
 Nodes (15): Faction Tab Bar, Golden Life Tree Base, Integrity Health Indicator, Laser Card, Materia Resource Counter, Purple Portal Spawn Point, Rocket Launcher Card, Menu, x2 Speed, and Wave Launch Controls (+7 more)
 
-### Community 102 - "Status Effects Catalog"
+### Community 104 - "Status Effects Catalog"
 Cohesion: 0.12
 Nodes (17): Горение, Иней, Исцеление, Колючие заросли, Оглушение, Оковы, Проклятие, Резонанс (+9 more)
 
-### Community 103 - "Combos & Balance Probes"
-Cohesion: 0.24
-Nodes (15): _pool_entries(), _relay(), _try_formation(), available(), canonical(), fire(), formation(), full_price() (+7 more)
-
-### Community 104 - "Hotfix Gameplay Tests"
+### Community 105 - "Hotfix Gameplay Tests"
 Cohesion: 0.27
 Nodes (13): waves_in_flight(), _play_wave(), _run(), _run_match_for_attacker(), eq(), ok(), test_attacker_event_and_damage_coverage(), test_events_bounded_and_contract() (+5 more)
 
-### Community 105 - "Glade Light & Atlas"
+### Community 106 - "Menu Journal UI"
 Cohesion: 0.17
 Nodes (9): _finish(), prepare(), beam(), begin(), point(), _cel(), _glint(), draw() (+1 more)
-
-### Community 106 - "UI Kit & Status Capture"
-Cohesion: 0.21
-Nodes (11): _font(), button(), font_body(), font_head(), font_mono(), label(), panel_style(), style_text() (+3 more)
 
 ### Community 107 - "World Theme"
 Cohesion: 0.24
@@ -748,285 +749,281 @@ Nodes (12): _sb(), button_styles(), call_styles(), card_style(), grabber_style()
 Cohesion: 0.12
 Nodes (17): Spell Effects Sprite Sheet (4x4 Grid), Acid Bubbles — Green Poison Slime Icon, Cherry Blossom — Pink Sakura Branch Ring Icon, Earth Spikes — Brown Rock Shard Burst Icon, Eldritch Eye — Purple Arcane Eye Sigil Icon, Fire Burst — Fiery Orange Explosion Icon, Ice Nova — Blue Crystal Snowflake Icon, Lightning Burst — Golden Electric Radiance Icon (+9 more)
 
-### Community 109 - "M5 Acceptance Tests"
-Cohesion: 0.34
-Nodes (15): _advance(), _drop_key(), _fp(), _live_scenario(), _mut(), _run(), _test_malformed_restore_leaves_state_unchanged(), _test_old_save_compat() (+7 more)
-
-### Community 110 - "Battle Audio & Tests"
+### Community 109 - "Battle Audio Test Tests"
 Cohesion: 0.27
 Nodes (13): Audio buses Master → Music/SFX/UI/Ambience, Audio Director (аудио-разработчик Godot 4.x), Battle audio (audio/audio_engine.gd, audio/battle_mix.gd), _first_new(), _ready(), _voices(), collect(), check() (+5 more)
 
-### Community 111 - "OpenCode Game Roles"
-Cohesion: 0.15
-Nodes (12): Core loop: action → feedback → reward → motivation, Game Designer (гейм-дизайнер), Godot Debugger, Level Designer, TileMapLayer / NavigationRegion and modular level design, Performance Optimizer, Producer, GUT / gdUnit4 deterministic tests (+4 more)
-
-### Community 112 - "Colossus Gameplay Screenshot"
+### Community 110 - "Colossus Gameplay Screenshot"
 Cohesion: 0.16
 Nodes (16): Horizontal Bridge Lane, Colossus Enemy (Mammoth on Bridge), Legion Faction Tab (Легион), Game Controls (Меню, Пауза, x1, Авто. выкл, Оковы R), Golden Tree (Defended Objective), Top HUD Bar, Integrity Resource (Целостность 20/20), Matter Resource (Материя 110) (+8 more)
 
-### Community 113 - "Expedition Bag Tests"
+### Community 111 - "Expedition Bag Tests"
 Cohesion: 0.35
 Nodes (14): offer_ids(), restore(), _cleanup_all(), _new(), _path(), _resolve_skip(), _round_trip_run(), _run() (+6 more)
 
-### Community 114 - "Roles & Tower Combat"
-Cohesion: 0.23
-Nodes (10): armour(), cash_out(), laser(), poison(), repeated(), turret(), do_beam(), update_m1_tower() (+2 more)
+### Community 112 - "All Maps Campaign Test Tests"
+Cohesion: 0.19
+Nodes (12): full_price(), training(), _counts(), _initialize(), _upgrade_one(), buy(), play(), spot() (+4 more)
 
-### Community 115 - "M6 QA Tests"
-Cohesion: 0.40
-Nodes (15): step(), _build_basic_defense(), _fingerprint(), _run(), _run_waves(), ok(), test_100_waves_bounded(), test_200_waves_no_blowup() (+7 more)
+### Community 113 - "Roles & Tower Combat"
+Cohesion: 0.25
+Nodes (13): armour(), cash_out(), frost(), kindle(), laser(), poison(), repeated(), shatter() (+5 more)
 
-### Community 116 - "Asset Gallery & Tests"
+### Community 114 - "M1 1 Integration Test Tests"
+Cohesion: 0.37
+Nodes (14): special_ready(), upgrade_stat(), _armed(), _run(), approx(), eq(), ok(), test_live_cold_modifier_frost_only() (+6 more)
+
+### Community 115 - "Asset Gallery & Tests"
 Cohesion: 0.21
 Nodes (11): _build(), _ready(), load_count(), missing_ids(), _run(), ok(), test_gallery_builds(), test_manifest_complete() (+3 more)
 
-### Community 117 - "Chronicle System"
+### Community 116 - "Chronicle System"
 Cohesion: 0.23
 Nodes (12): campaign(), combo(), faction(), foe(), story(), tower(), check(), run() (+4 more)
 
-### Community 118 - "Placement Layer UI"
+### Community 117 - "Placement Layer Module"
 Cohesion: 0.24
 Nodes (14): draw(), draw_built_portals(), draw_drag_ghost(), draw_gate(), draw_placement(), draw_portal_guidance(), draw_portal_preview(), draw_preview() (+6 more)
 
-### Community 119 - "Onboarding UI & Tests"
-Cohesion: 0.25
-Nodes (13): _build(), _show_step(), current_index(), finish(), is_open(), next(), signal finished, start() (+5 more)
+### Community 119 - "Status Bar Test Tests"
+Cohesion: 0.31
+Nodes (14): _btn_left(), _check_button_strip_intact(), _check_narrow_degrade(), _check_size(), _chip_rect(), _lines(), _mk_hud(), _needed() (+6 more)
+
+### Community 120 - "Yggdrasil Module"
+Cohesion: 0.29
+Nodes (15): Chaos Epochs (эпохи Хаоса), Chaos Memory (m2/chaos_memory.gd), Yggdrasil code map (docs/architecture/yggdrasil.md), Epoch rendering (epoch_sky.gd, epoch_ground.gd, epoch_creatures.gd), Expeditions system (expedition/run.gd, rules.gd, store.gd), Game controller and simulation (game.gd, sim.gd, game_base.gd), HUD, menus and input (hud.gd, ui/hud_*.gd, menu/expedition overlays), Match persistence and saves (sim/persistence.gd, m2/save_reader.gd, checkpoint_store.gd) (+7 more)
 
 ### Community 121 - "Chrono Tower Effects"
 Cohesion: 0.14
 Nodes (15): Иггдрасиль · 69 комбинаций (архив), Долг времени, Дуговая печь, Блок «Как сейчас в игре», Лазерная ракета, Ловушка, Обратный луч, Оставить (23) (+7 more)
 
-### Community 122 - "Battle Timeline & Spawn"
-Cohesion: 0.13
-Nodes (4): signal combined, signal encountered, signal formation_fired, signal wave_launched
-
-### Community 123 - "Talents System"
-Cohesion: 0.23
-Nodes (12): electric(), spread(), _echo_target(), _infect(), _mirror(), orbit(), repeat_shot(), stock() (+4 more)
-
-### Community 124 - "Talent Traits Tests"
-Cohesion: 0.45
-Nodes (14): activate(), pulse(), same_route(), support(), _initialize(), board(), check(), foe() (+6 more)
-
-### Community 125 - "Expedition Sim Tests"
+### Community 122 - "Expedition Sim Tests"
 Cohesion: 0.37
 Nodes (13): expedition_active(), _context(), _final_context(), _run(), _start(), _test_base_and_limits(), _test_faction_filter_and_free_placement(), _test_fragility_and_haste() (+5 more)
 
-### Community 126 - "Wave Generation & Curve"
-Cohesion: 0.39
-Nodes (14): wave_preview(), _capacity(), _cfg(), _check_campaign_is_smooth(), _check_composition_unchanged(), _check_endless_untouched(), _check_hud_matches_battle(), _check_join_has_no_step() (+6 more)
+### Community 123 - "Onboarding UI & Tests"
+Cohesion: 0.26
+Nodes (12): _show_step(), current_index(), finish(), is_open(), next(), signal finished, start(), _run() (+4 more)
 
-### Community 127 - "Expedition Supplies Tests"
-Cohesion: 0.43
-Nodes (13): _add_route(), _context(), _enemy(), _run(), _set_wave(), _sim(), _test_giant_ashes(), _test_history_neutrality_and_release() (+5 more)
+### Community 124 - "M6 QA Tests"
+Cohesion: 0.40
+Nodes (14): _build_basic_defense(), _fingerprint(), _run(), _run_waves(), ok(), test_100_waves_bounded(), test_200_waves_no_blowup(), test_300_waves_reaches_and_stable() (+6 more)
 
-### Community 128 - "Architecture Docs"
-Cohesion: 0.31
-Nodes (14): Chaos Epochs (эпохи Хаоса), Chaos Memory (m2/chaos_memory.gd), Yggdrasil code map (docs/architecture/yggdrasil.md), Epoch rendering (epoch_sky.gd, epoch_ground.gd, epoch_creatures.gd), Expeditions system (expedition/run.gd, rules.gd, store.gd), Game controller and simulation (game.gd, sim.gd, game_base.gd), HUD, menus and input (hud.gd, ui/hud_*.gd, menu/expedition overlays), Match persistence and saves (sim/persistence.gd, m2/save_reader.gd, checkpoint_store.gd) (+6 more)
-
-### Community 129 - "Reduced Effects Screenshot"
+### Community 125 - "Reduced Effects Screenshot"
 Cohesion: 0.19
 Nodes (14): Battle Lane Path, Chaos Rift Portal (Purple Spawn Portal), Faction Tabs Row (Легион, Культ, Элементалисты, Хроно, Природа, Алхимики), Golden Tree Goal Landmark, Laser Build Card (Лазер, 30 материи), Legion Faction Tab (Легион, Selected), Mammoth Enemy with Health Bar, Rift Instability Notification (Нестабильность разлома · Они услышали зов.) (+6 more)
 
-### Community 130 - "150 FPS Optimization Plan"
+### Community 126 - "150 FPS Optimization Plan"
 Cohesion: 0.21
 Nodes (12): Критерий приёмки 150 FPS, Стенд замера производительности боя, Сценарий «Пять залпов» (five_combos), План оптимизации «Иггдрасиль» до 150 FPS, Этапы оптимизации A–D, Результат 126,84 FPS (7,88 мс) после оптимизаций, Реализованные файлы стенда производительности, Проверка корректности и качества после оптимизаций (+4 more)
 
-### Community 131 - "Menu Embers & Models"
-Cohesion: 0.16
-Nodes (6): signal closed, signal continue_requested, signal exit_requested, signal expedition_requested, signal new_game_requested, signal onboarding_requested
-
-### Community 132 - "Menu Maps UI"
+### Community 127 - "Menu Maps UI"
 Cohesion: 0.20
 Nodes (13): _apply_cover(), _build_maps(), _maps_module(), _maps_panel_size(), _set_mode(), _start(), _update_preview_text(), select_map() (+5 more)
 
-### Community 133 - "M3 Save Tests"
+### Community 128 - "M3 Save Test Tests"
 Cohesion: 0.42
 Nodes (12): _cleanup(), _drop(), _expect(), _fail(), _first_buildable(), _new_game(), _run(), _test_background_notification() (+4 more)
 
-### Community 134 - "OpenCode Docs & UI Roles"
-Cohesion: 0.19
-Nodes (11): Technical Writer, UI/UX Designer, Battle controls (W/R/Space/F/Esc, mouse and touch), Controls reference (docs/controls.md), Mobile version controls (landscape, touch, canvas_items scaling), Yggdrasil documentation index, Android build (minSdk 24, org.towerd.yggdrasil), Godot 4.8 engine (+3 more)
+### Community 129 - "OpenCode Docs & UI Roles"
+Cohesion: 0.17
+Nodes (10): Godot Debugger, Performance Optimizer, GUT / gdUnit4 deterministic tests, QA Tester, UI/UX Designer, Battle controls (W/R/Space/F/Esc, mouse and touch), Mobile version controls (landscape, touch, canvas_items scaling), Android build (minSdk 24, org.towerd.yggdrasil) (+2 more)
 
-### Community 135 - "Alchemy Tower Effects"
+### Community 130 - "Alchemy Tower Effects"
 Cohesion: 0.22
 Nodes (13): Горючая смесь, Густой туман, Золотой осадок, Кристаллизация, Моровое поветрие, Философский камень, Холодный яд, Горючая смесь (+5 more)
 
-### Community 136 - "Chains Event Gameplay Screenshot"
+### Community 131 - "Chains Event Gameplay Screenshot"
 Cohesion: 0.22
 Nodes (13): Chains Ability (Оковы · R), Chaos (Хаос), Curse of Chains (Проклятие оков), Legion Faction (Легион), Reactive Chains Gameplay Screenshot, HUD Controls (Menu, Pause, Speed, Auto, Next Wave), Integrity Health (Целостность 20/20), Enemy Lane and Spawn Portal (+5 more)
 
-### Community 137 - "Discoveries & Journal"
-Cohesion: 0.26
-Nodes (9): _save(), discover_event(), meet(), unlock(), watch(), texture(), capture(), check() (+1 more)
-
-### Community 138 - "Volley Effects"
+### Community 132 - "Volley Effects"
 Cohesion: 0.24
 Nodes (10): contact(), start(), together(), _frozen(), _orbit(), _shell(), _track(), begin() (+2 more)
 
-### Community 139 - "Status Icons Module"
+### Community 133 - "Status Icons Module"
 Cohesion: 0.31
 Nodes (10): advance_holds(), _draw_crowded_simple(), _init_maps(), _quad(), _quad_uv(), active(), draw(), source() (+2 more)
 
-### Community 140 - "Wave Gen Module"
-Cohesion: 0.32
-Nodes (12): _available_kinds(), _blend(), _specials_for(), campaign_breather(), campaign_health(), campaign_load(), campaign_test(), health() (+4 more)
-
-### Community 141 - "Evolution Tests"
+### Community 134 - "Evolution Tests"
 Cohesion: 0.28
 Nodes (9): _make_tower(), label(), paint(), run(), compare(), record(), render(), run() (+1 more)
 
-### Community 142 - "Reactive Tests"
+### Community 135 - "Reactive Tests"
 Cohesion: 0.47
 Nodes (12): _settle_kill(), connected_tower(), _initialize(), advance(), board(), check(), control(), dense() (+4 more)
 
-### Community 143 - "Combo Energy & Tendril"
+### Community 136 - "Combo Energy & Tendril"
 Cohesion: 0.32
 Nodes (10): _action(), _flow(), _growth(), _material(), begin(), draw(), _add_disc(), draw() (+2 more)
 
-### Community 144 - "HUD Base & Wave Bar"
-Cohesion: 0.17
-Nodes (9): signal axis_changed, signal axis_cleared, signal expedition_requested, signal match_started, signal normal_game_requested, signal reset_requested, signal supply_use_requested, forecast() (+1 more)
-
-### Community 145 - "Enemy Materials"
+### Community 137 - "Enemy Materials"
 Cohesion: 0.22
 Nodes (7): _target(), channels(), select_actor(), setup(), render(), run(), verify()
 
-### Community 146 - "Settings Store"
-Cohesion: 0.27
-Nodes (9): _clamp(), _dir(), apply(), flush(), get_float(), get_int(), rows(), save_file() (+1 more)
+### Community 138 - "Settings Store"
+Cohesion: 0.28
+Nodes (10): _clamp(), _dir(), apply(), flush(), get_bool(), get_float(), get_int(), load_file() (+2 more)
 
-### Community 147 - "Player Guide & Code Map"
-Cohesion: 0.29
-Nodes (12): Combat flow, targeting and damage (sim/combat_flow.gd, m2/tower_combat.gd), Combos (24 normal and 6 great recipes), Tower building, upgrades and linking (sim/tower_build.gd, sim/linking.gd), Autosave and endless wave-group checkpoints, Combo journal: 24 normal and 6 great combos, Elemental interactions (Cold, Electricity, Poison, Fire, Curse), Laser chain (Laser links up to 2.65 cells, shared power), Enemy Merge ability (×4 marker) (+4 more)
+### Community 139 - "Talent Traits Tests"
+Cohesion: 0.59
+Nodes (11): support(), _initialize(), board(), check(), foe(), test_chrono(), test_grove(), test_ice_and_spores() (+3 more)
 
-### Community 148 - "Expedition Mirror Tests"
+### Community 140 - "Bonds Module"
+Cohesion: 0.33
+Nodes (10): _refresh(), _sync(), draw_cast(), draw_preparation(), fired(), tick(), draw(), entry() (+2 more)
+
+### Community 141 - "Expedition Mirror Tests"
 Cohesion: 0.41
 Nodes (10): _context(), _enemy(), _field(), _ready_tower(), _run(), _test_axis_and_reflection(), _test_no_duplicates_and_no_phantom_economy(), _test_projection_combos_and_links() (+2 more)
 
-### Community 149 - "Main Menu Screen"
+### Community 143 - "Main Menu Screen"
 Cohesion: 0.25
 Nodes (11): Aurora Sky, Snowy Mountains, Waterfalls and River Landscape, Yggdrasil World Tree Background Artwork (glowing golden tree on cliff), Dark-Fantasy Gold-and-Teal Visual Style (ornate gold accents, luminous teal/blue palette), «Выход» (Exit) Menu Button, «Экспедиции» (Expeditions) Menu Button, «Глоссарий» (Glossary) Menu Button, Main Menu Screen — «ИГГДРАСИЛЬ» Title Screen, Ornamental Dark/Gold Menu Panel (left-side UI frame) (+3 more)
 
-### Community 150 - "Enemy Movement"
-Cohesion: 0.36
-Nodes (9): cleanup_second_tree_holds(), drop_second_tree_hold(), holding_tree(), release_chains(), release_route(), route_len(), settle_kill(), update_enemies() (+1 more)
+### Community 144 - "M6 Mode Test Tests"
+Cohesion: 0.45
+Nodes (10): _check_wave_end(), _run(), ok(), test_best_wave_tracks_on_loss(), test_campaign_wins_after_goal(), test_default_mode_is_endless(), test_endless_never_wins(), test_legacy_save_defaults_endless() (+2 more)
 
-### Community 151 - "Expedition Overlay Base"
-Cohesion: 0.18
-Nodes (10): signal continue_requested, signal gift_chosen, signal gift_skipped, signal menu_requested, signal mirror_acknowledged, signal offer_chosen, signal offer_skipped, signal result_acknowledged (+2 more)
+### Community 145 - "Combos & Resale Tests"
+Cohesion: 0.24
+Nodes (7): _update_spawns(), try_combo(), try_combo(), check(), run(), check(), run()
 
-### Community 152 - "Grove UI"
+### Community 146 - "Menu Journal Module"
+Cohesion: 0.20
+Nodes (9): _branches(), _journal_page(), _page_icon(), _portrait_mark(), _turn_page(), book(), _page_icon(), _portrait_mark() (+1 more)
+
+### Community 147 - "Grove UI"
 Cohesion: 0.33
 Nodes (10): _fit(), abs_path(), box(), crest(), exists(), field(), image(), prepared() (+2 more)
 
-### Community 153 - "M6 Menu Tests"
+### Community 148 - "M6 Menu Tests"
 Cohesion: 0.27
-Nodes (9): bind(), close(), is_open(), get_bool(), _cleanup(), _run(), ok(), test_overlay_builds_screens() (+1 more)
+Nodes (9): bind(), close(), is_open(), rows(), _cleanup(), _run(), ok(), test_overlay_builds_screens() (+1 more)
 
-### Community 154 - "Expedition Route Tests"
+### Community 149 - "Expedition Route Tests"
 Cohesion: 0.36
 Nodes (9): _best_cell(), _buy(), _cleanup(), _cleanup_all(), _play_route(), _run(), _score_cell(), _temp() (+1 more)
 
-### Community 155 - "Scenery Fit Tests"
+### Community 150 - "Role Probe"
+Cohesion: 0.27
+Nodes (7): _initialize(), buy(), make_plan(), play(), Probe, report(), train()
+
+### Community 151 - "Scenery Fit Tests"
 Cohesion: 0.40
 Nodes (9): _capture(), _check_map(), _check_scenery(), _content_bbox(), _done(), _inward(), _run(), _settle() (+1 more)
 
-### Community 156 - "Epoch Themes Preview"
+### Community 152 - "Epoch Themes Preview"
 Cohesion: 0.42
 Nodes (10): Epochs Preview (2x4 epoch theme grid), Autumn Epoch Theme, Purple Dusk Epoch Theme, Forest/Moss Epoch Theme, Golden Epoch Theme, Shared Tower Defense Map Layout, Night Rain Epoch Theme, Spring Epoch Theme (+2 more)
 
-### Community 157 - "Event Page Screenshot"
+### Community 153 - "Event Page Screenshot"
 Cohesion: 0.24
 Nodes (9): К оглавлению (Back to Index) Button, Chain Icon for Curse of Shackles, Проклятие оков (Curse of Shackles), Встречено (Encountered) Status Label, События (Events) Screen, Великий шаман (Great Shaman), Event Narrative Description Text, Event Page Navigation (Пред. / 1 / 14 / След.) (+1 more)
 
-### Community 158 - "Crossing System"
-Cohesion: 0.42
-Nodes (8): between(), cut(), preview(), point(), _initialize(), check(), exercise(), foe()
+### Community 154 - "Discoveries Module"
+Cohesion: 0.33
+Nodes (7): _save(), discover_event(), meet(), unlock(), watch(), run(), snap()
 
-### Community 159 - "Fauna Motion & Bestiary"
+### Community 155 - "Hud Module"
+Cohesion: 0.22
+Nodes (10): _build_styles(), _build_theme(), _load_settings(), _on_vp_resized(), _ready(), _relayout(), _setup_nodes(), _build_styles() (+2 more)
+
+### Community 156 - "Sim Module 154"
+Cohesion: 0.24
+Nodes (10): _attack_profile(), _damage_at(), _damage_row_value(), _dmg_mult(), _tower_damage(), _attack_profile(), _damage_at(), _damage_row_value() (+2 more)
+
+### Community 157 - "Boot & HUD Smoke Tests"
+Cohesion: 0.44
+Nodes (8): sell_value(), _check_attached_pair_resale(), _check_type(), _find_cell(), _refund(), _run(), eq(), ok()
+
+### Community 158 - "Fauna Motion Module"
 Cohesion: 0.38
 Nodes (8): _stamp(), draw(), portrait(), _dust(), gesture(), pose(), regalia(), traces()
 
-### Community 160 - "Menu Journal UI"
-Cohesion: 0.20
-Nodes (8): _branches(), _journal_page(), _page_icon(), _portrait_mark(), _turn_page(), _page_icon(), _portrait_mark(), _turn_page()
-
-### Community 161 - "HUD Widgets"
+### Community 159 - "HUD Widgets"
 Cohesion: 0.38
 Nodes (9): controls(), info_panels(), inspector(), menus(), modals(), notices(), readouts(), setup_nodes() (+1 more)
 
-### Community 162 - "Painted UI"
+### Community 160 - "Painted UI"
 Cohesion: 0.38
 Nodes (9): _blit(), abs_path(), box(), exists(), grove(), image(), margins(), prepared() (+1 more)
 
-### Community 163 - "Projectiles Rendering"
+### Community 161 - "Projectiles Rendering"
 Cohesion: 0.49
 Nodes (9): _brass(), _ember(), _exhaust(), _icicle(), _quill(), _stamp(), _tracer(), _venom() (+1 more)
 
-### Community 164 - "Shot Layer Rendering"
+### Community 162 - "Shot Layer Rendering"
 Cohesion: 0.29
 Nodes (5): _flush_sprite_batch(), draw_painted_fx(), draw_shots(), painted_kind(), should_draw_legacy_marker()
 
-### Community 165 - "M6 Audio Tests"
+### Community 163 - "M6 Audio Test Tests"
 Cohesion: 0.62
 Nodes (9): _assert(), _bad(), _init_engine(), _ok(), test_cooldown_throttle(), test_engine_init(), test_play_no_crash(), test_polyphony_and_priority() (+1 more)
 
-### Community 166 - "OpenCode Architecture Roles"
-Cohesion: 0.28
-Nodes (4): Gameplay Programmer (GDScript), GDScript Reviewer, Autoload (singleton) design, Godot Architect
-
-### Community 167 - "Glossary Modal Screenshot"
+### Community 164 - "Glossary Modal Screenshot"
 Cohesion: 0.25
 Nodes (8): Назад (Back), Dwarf Blacksmith Illustration Panel, Комбо (Combo), События (Events), Противники (Opponents), Glossary Screen (Глоссарий), Башни и фракции (Towers and Factions), Вериги (Verigi)
 
-### Community 168 - "Turret Pressure & Solo Sim"
+### Community 165 - "Turret Pressure & Solo Sim"
 Cohesion: 0.28
 Nodes (5): turret_pressure.gd, turret_pressure.gd, _initialize(), Baseline, buy()
 
-### Community 169 - "Hold Sources Tests"
+### Community 166 - "Record Store Module"
+Cohesion: 0.39
+Nodes (6): best_wave(), record(), save_file(), _clean(), _run(), ok()
+
+### Community 167 - "Hold Sources Tests"
 Cohesion: 0.56
 Nodes (8): learn_talent(), _initialize(), check(), foe(), skill(), test_healing(), test_overlap(), test_sources()
 
-### Community 170 - "Forest Edges UI"
+### Community 168 - "Forest Edges Module"
 Cohesion: 0.36
 Nodes (8): _build_foliage(), _build_ground(), _glow(), _near_path(), _sheet(), foliage(), ground(), prepare()
 
-### Community 171 - "L10n & Tests"
+### Community 169 - "L10N Module"
 Cohesion: 0.47
 Nodes (7): coverage(), ensure_loaded(), has(), locales(), t(), _ok(), _run_tests()
 
-### Community 172 - "Actor Art Tests"
+### Community 170 - "Actor Art Test Tests"
 Cohesion: 0.44
 Nodes (7): _art_content(), _func_body(), _measure_row(), _read(), _run(), near(), ok()
 
-### Community 173 - "Expedition Game Tests"
+### Community 171 - "Expedition Game Tests"
 Cohesion: 0.42
 Nodes (7): _cleanup(), _cleanup_all(), _drop(), _new_game(), _run(), _temp(), ok()
 
-### Community 174 - "Curse of Chains Concept"
+### Community 172 - "Curse of Chains Concept"
 Cohesion: 0.43
 Nodes (8): Скованные башни (Chained Towers), Проклятие оков (Curse of Chains), Великий шаман (Great Shaman), Лазер (Laser), Материя (Materia resource), Ракетница (Rocket Launcher), Легион (Legion tribe), Турель (Turret)
 
-### Community 175 - "Colossus Intro Screenshot"
+### Community 173 - "Colossus Intro Screenshot"
 Cohesion: 0.32
 Nodes (8): Forest Battlefield, Colossus (Колосс), Colossus Intro Overlay, Faction Tabs and Building Cards Panel, Top HUD Status Bar, Overlapping Summon, Rift Instability (Нестабильность разлома), TD Colossus Intro Screenshot
 
-### Community 176 - "Glossary Screen Screenshot"
+### Community 174 - "Glossary Screen Screenshot"
 Cohesion: 0.25
 Nodes (8): Назад (Back Navigation Button), Комбо (Combo), Противники (Enemies), События (Events), Глоссарий — Glossary Screen, Башни и фракции (Towers and Factions), Вериги (Chains), Glowing World Tree Illustration
 
-### Community 177 - "Mirror Relic Artwork"
+### Community 175 - "Mirror Relic Artwork"
 Cohesion: 0.43
 Nodes (8): Warm bronze gradient backdrop, Gold-wreathed eye mirror (mirror-master), Golden branch and leaf wreath, Golden eye / sunburst motif, Pair of golden wings, Ornate handle with leaf emblem, Purple crystal mirror surface, Purple water reflection beneath the eye
 
-### Community 178 - "Tower Bake Optimization"
+### Community 176 - "Tower Bake Module"
 Cohesion: 0.43
 Nodes (6): _draw(), _key(), _px_scale(), _track_sig(), ensure_bakes(), get_baked()
 
-### Community 179 - "Tower Energy Shader"
+### Community 177 - "M6 Vfx Test Tests"
+Cohesion: 0.46
+Nodes (6): _shot_visual(), _run(), ok(), test_fn2_visual_marker(), test_resonance_shot_emitted(), test_resonance_shot_visual()
+
+### Community 178 - "Tower Energy Shader"
 Cohesion: 0.36
 Nodes (4): _partner(), draw(), hue(), sample()
+
+### Community 179 - "Expedition Ui Test Tests"
+Cohesion: 0.43
+Nodes (6): _cleanup_all(), _find_button(), _path(), _run(), ok(), seed_uid_text()
 
 ### Community 180 - "Spell Sheet Painter"
 Cohesion: 0.39
@@ -1036,35 +1033,35 @@ Nodes (5): stamp(), texture(), render(), run(), slot()
 Cohesion: 0.33
 Nodes (7): Blue Potion Bottle, Double-Headed Eagle Medallion, Drawstring Supply Pouch, Drinking Horn, Lidded Cracked Clay Pot, Sprouting Acorn, Expedition Supplies Icon Sheet
 
-### Community 182 - "Board Actors & Laser Art"
+### Community 182 - "Actor & Board Art"
 Cohesion: 0.52
 Nodes (6): draw_talent(), hint(), ink(), links(), point(), stream()
 
-### Community 183 - "All Maps Campaign Tests"
-Cohesion: 0.52
-Nodes (6): _counts(), _initialize(), _upgrade_one(), buy(), play(), spot()
+### Community 183 - "Discoveries & Journal"
+Cohesion: 0.43
+Nodes (4): texture(), capture(), check(), run()
 
-### Community 184 - "Role Probe"
-Cohesion: 0.52
-Nodes (6): _initialize(), buy(), make_plan(), play(), report(), train()
-
-### Community 185 - "Talents Tests"
+### Community 184 - "Talents Test Tests"
 Cohesion: 0.57
 Nodes (5): add(), capture(), check(), run(), train()
 
-### Community 186 - "APK Build Script"
+### Community 185 - "APK Build Script"
 Cohesion: 0.33
 Nodes (5): JAVA_HOME, apk.sh script, XDG_CACHE_HOME, XDG_CONFIG_HOME, XDG_DATA_HOME
 
-### Community 188 - "Expedition Gift Helpers"
+### Community 186 - "Game Module 186"
 Cohesion: 0.33
 Nodes (6): _expedition_gift_chosen(), _expedition_gift_skipped(), _rebuild_expedition_overlay(), _expedition_gift_chosen(), _expedition_gift_skipped(), _rebuild_expedition_overlay()
 
-### Community 189 - "Expedition Start Helpers"
+### Community 187 - "Game Module 187"
 Cohesion: 0.33
 Nodes (6): _expedition_seed(), _expedition_start(), _next_expedition_id(), _expedition_seed(), _expedition_start(), _next_expedition_id()
 
-### Community 191 - "Ground Climate Tests"
+### Community 189 - "Combos Test Tests"
+Cohesion: 0.60
+Nodes (4): capture(), check(), run(), setup()
+
+### Community 190 - "Ground Climate Test Tests"
 Cohesion: 0.53
 Nodes (4): _run(), check(), frame(), state()
 
@@ -1084,47 +1081,47 @@ Nodes (5): Великий шаман (Great Shaman boss), Defense lane (central 
 Cohesion: 0.60
 Nodes (5): Лазер (Laser, 30 материи), Легион (Legion faction tab, selected), Материя (Matter resource, 2381), Ракетница (Rocket launcher, 35 материи), Турель (Turret, 20 материи)
 
-### Community 196 - "Spawn Module"
-Cohesion: 0.60
-Nodes (3): apply_fork(), spawn_enemy(), update_spawns()
-
-### Community 197 - "Supply Layer UI"
-Cohesion: 0.80
-Nodes (4): draw_expedition_world(), draw_supply_preview_world(), exp_texture(), route_screen_point()
-
-### Community 198 - "Showcase22 Module"
-Cohesion: 0.60
-Nodes (3): capture(), duet(), run()
-
-### Community 199 - "Visual 1.1 Check"
+### Community 196 - "Visual 1 1 Check Module"
 Cohesion: 0.60
 Nodes (3): _run(), _settle(), _shot()
 
-### Community 200 - "Visual Menu Capture"
+### Community 197 - "Visual Menu Module"
 Cohesion: 0.60
 Nodes (3): _run(), _settle(), _shot()
 
-### Community 201 - "Visual Onboarding Capture"
+### Community 198 - "Visual Shot Module"
 Cohesion: 0.60
 Nodes (3): _run(), _settle(), _shot()
 
-### Community 202 - "Visual Shot Capture"
+### Community 199 - "Visual Sprites Module"
 Cohesion: 0.60
 Nodes (3): _run(), _settle(), _shot()
 
-### Community 203 - "Recipe Bonus Helpers"
+### Community 200 - "Reactive Campaign Module"
+Cohesion: 0.67
+Nodes (3): reactive_campaign.gd, _initialize(), play()
+
+### Community 201 - "Score State Module"
+Cohesion: 0.50
+Nodes (3): mix_battle(), select(), _process()
+
+### Community 202 - "Effects Attack Module"
 Cohesion: 0.50
 Nodes (4): _recipe_active_cell(), bonus_reward(), _recipe_active_cell(), bonus_reward()
 
-### Community 205 - "Headless Test Runner"
+### Community 203 - "Headless Test Runner"
 Cohesion: 0.67
 Nodes (3): run_once(), run_headless.sh script, XDG_DATA_HOME
 
-### Community 207 - "Status Onslaught Haste Slow"
+### Community 204 - "Readme Module"
+Cohesion: 0.67
+Nodes (3): Сохранения и контрольные точки, Контрольная точка и зерно, Сохранение состояния эпох
+
+### Community 206 - "Status Onslaught Haste Slow"
 Cohesion: 0.67
 Nodes (3): Натиск, Ускорение, Замедление
 
-### Community 208 - "Status Echo Unavailable Void"
+### Community 207 - "Status Echo Unavailable Void"
 Cohesion: 0.67
 Nodes (3): Отголосок, Петля недоступна, Пустота
 
@@ -1134,22 +1131,22 @@ Nodes (3): Отголосок, Петля недоступна, Пустота
 
 ## Knowledge Gaps
 - **166 isolated node(s):** `JAVA_HOME`, `XDG_CACHE_HOME`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_DATA_HOME` (+161 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 626 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **30 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 634 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **32 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Комбо Иггдрасиля (текущий справочник)` connect `Living Combos System` to `Chrono Tower Effects`, `Combos & Resale Tests`?**
-  _High betweenness centrality (0.036) - this node is a cross-community bridge._
+- **Why does `Комбо Иггдрасиля (текущий справочник)` connect `Living Combos System` to `Chrono Tower Effects`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
 - **What connects `JAVA_HOME`, `XDG_CACHE_HOME`, `XDG_CONFIG_HOME` to the rest of the system?**
   _166 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Chaos System & Tests` be split into smaller, more focused modules?**
-  _Cohesion score 0.07280701754385965 - nodes in this community are weakly interconnected._
+- **Should `Simulation Core & Persistence` be split into smaller, more focused modules?**
+  _Cohesion score 0.025206431986093004 - nodes in this community are weakly interconnected._
 - **Why does `Иггдрасиль · 69 комбинаций (архив)` connect `Chrono Tower Effects` to `Living Combos System`?**
   _High betweenness centrality (0.035) - this node is a cross-community bridge._
-- **Should `HUD Rendering` be split into smaller, more focused modules?**
-  _Cohesion score 0.03127506014434643 - nodes in this community are weakly interconnected._
+- **Should `Chaos System & Tests` be split into smaller, more focused modules?**
+  _Cohesion score 0.07280701754385965 - nodes in this community are weakly interconnected._
 - **Why does `Иггдрасиль · 69 комбинаций (HTML-страница)` connect `Chrono Tower Effects` to `Legion Explosive Towers`?**
   _High betweenness centrality (0.035) - this node is a cross-community bridge._
 

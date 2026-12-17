@@ -61,7 +61,11 @@ const SPEC: Dictionary = {
 		"master": {"default": 0.8, "type": "float", "min": 0.0, "max": 1.0, "step": 0.05,
 			"label": "Общая громкость", "help": "Применяется сразу"},
 		"sfx": {"default": 0.9, "type": "float", "min": 0.0, "max": 1.0, "step": 0.05,
-			"label": "Эффекты", "help": "Звуки боя и интерфейса"},
+			"label": "Эффекты", "help": "Звуки боя"},
+		"ambience": {"default": 0.55, "type": "float", "min": 0.0, "max": 1.0, "step": 0.05,
+			"label": "Окружение", "help": "Шелест леса и гул Древа"},
+		"interface": {"default": 0.9, "type": "float", "min": 0.0, "max": 1.0, "step": 0.05,
+			"label": "Интерфейс", "help": "Громкость кнопок и панелей"},
 		"ui_sounds": {"default": true, "type": "bool", "label": "Звуки интерфейса",
 			"help": "Щелчки кнопок и панелей"},
 		"music": {"default": 0.5, "type": "float", "min": 0.0, "max": 1.0, "step": 0.05,
@@ -91,6 +95,10 @@ func load_file() -> void:
 	var cf := ConfigFile.new()
 	if cf.load(path) == OK:
 		_cfg = cf
+		if not cf.has_section_key("audio","interface"):
+			cf.set_value("audio","interface",get_float("audio","sfx"))
+		if not cf.has_section_key("audio","ambience") and get_float("audio","sfx") == 0:
+			cf.set_value("audio","ambience",0.0)
 
 func save_file() -> bool:
 	_dir()

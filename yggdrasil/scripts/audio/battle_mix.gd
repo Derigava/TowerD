@@ -15,6 +15,7 @@ const CALLS := {
 }
 const SPECIALS := ["world_roots", "warden", "silence", "beast", "howl", "mend", "hatch"]
 
+var strike_column := 7.0
 var choir := {}
 var stage := 1
 var _clock := 0.0
@@ -133,6 +134,7 @@ func collect(shots: Array, enemies: Array, dt: float) -> Array:
 					# Prefer the least recently heard participant in a crowd.
 					if attack == "" or _next.get(key,0.0) < _next.get(attack,0.0):
 						attack = key
+						strike_column = shot.get("from",Vector2(7,0)).x
 
 	# A combo already contains the lead's talent and its partners. Leave
 	# headroom for the impact ~320 ms later, even at a low frame rate.

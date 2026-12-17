@@ -93,17 +93,17 @@ func test_engine_init() -> void:
 		_bad("AudioEngine instance missing")
 		return
 
-	# Engine has 4 bus names in its internal registry
+	# Engine has 5 bus names in its internal registry
 	var names: PackedStringArray = _audio_engine.bus_names()
-	_assert(names.size() == 4, "bus_names() returns 4 (got %d)" % names.size())
+	_assert(names.size() == 5 and "Ambience" in names, "bus_names() returns 5 (got %d)" % names.size())
 
 	# Master bus must exist in AudioServer
 	var master_name: String = AudioServer.get_bus_name(0)
 	_assert(master_name == "Master", "AudioServer bus[0] == \"Master\" (got \"%s\")" % master_name)
 
-	# Engine created 8 pool voices (children are AudioStreamPlayer)
+	# Engine created 16 pool voices (children are AudioStreamPlayer)
 	var ps: int = _audio_engine.get_pool_size()
-	_assert(ps == 8, "pool size == 8 (got %d)" % ps)
+	_assert(ps == 16, "pool size == 16 (got %d)" % ps)
 
 	# All 25 sounds registered
 	for name in EXPECTED_SOUNDS:
@@ -195,7 +195,7 @@ func test_polyphony_and_priority() -> void:
 
 	_audio_engine.reset_cooldowns()
 
-	# Fill all 8 pool slots with low-priority ui_click using different sounds
+	# Exercise 8 pool slots with low-priority ui_click using different sounds
 	# to bypass cooldown.  We call 8 different low-priority sounds.
 	var low_sounds := ["ui_click", "ui_hover", "ui_error",
 		"tower_select", "tower_sell",
@@ -214,7 +214,7 @@ func test_polyphony_and_priority() -> void:
 
 	# Pool integrity
 	var ps: int = _audio_engine.get_pool_size()
-	_assert(ps == 8, "pool size == 8 (got %d)" % ps)
+	_assert(ps == 16, "pool size == 16 (got %d)" % ps)
 
 
 # ─── helpers ────────────────────────────────────────────────────────────────

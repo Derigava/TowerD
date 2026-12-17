@@ -11,8 +11,8 @@ extends Node
 ##   AudioEngine.apply_settings(settings_store)
 ##   AudioEngine.bus_names() -> PackedStringArray
 ##
-## Buses: Master (0), Music (1), SFX (2), UI (3)
-## Pool: 8 AudioStreamPlayer voices with priority-based stealing.
+## Buses: Master (0), Music (1), SFX (2), UI (3), Ambience (4)
+## Pool: 16 AudioStreamPlayer voices with priority-based stealing.
 ## Cooldown: per-sound minimum interval prevents spam.
 ## Critical sounds (enemy_death, wave_clear, victory, defeat, danger)
 ## steal voices from lower-priority sounds when the pool is full.
@@ -27,7 +27,9 @@ const PRIORITY_HIGH := 3
 const PRIORITY_NORMAL := 2
 const PRIORITY_LOW := 1
 
-const DEFAULT_POOL_SIZE := 8
+const DEFAULT_POOL_SIZE := 16
+const BUS_AMBIENCE := "Ambience"
+const ScoreState = preload("res://scripts/audio/score_state.gd")
 const SOUND_DIR := "res://assets/audio"
 const BattleMix := preload("res://scripts/audio/battle_mix.gd")
 
@@ -77,20 +79,19 @@ func _setup_buses() -> void:
 	# Master bus always exists at index 0
 	_bus_indices[BUS_MASTER] = 0
 
-	# Ensure at least 4 buses exist
-	while AudioServer.bus_count < 4:
-		AudioServer.add_bus(AudioServer.bus_count)
-
-	AudioServer.set_bus_name(1, BUS_MUSIC)
-	AudioServer.set_bus_name(2, BUS_SFX)
-	AudioServer.set_bus_name(3, BUS_UI)
-	_bus_indices[BUS_MUSIC] = 1
-	_bus_indices[BUS_SFX] = 2
-	_bus_indices[BUS_UI] = 3
-
-	# Route non-Master buses → Master
-	for i in range(1, 4):
-		AudioServer.set_bus_send(i, BUS_MASTER)
+	for bus in [BUS_MUSIC,BUS_SFX,BUS_UI,BUS_AMBIENCE,"FieldLeft","FieldRight"]:
+		var index := AudioServer.get_bus_index(bus)
+		if index == -1:
+			index = AudioServer.bus_count
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(index,bus)
+		_bus_indices[bus] = index
+		var spatial: bool = bus in ["FieldLeft","FieldRight"]
+		AudioServer.set_bus_send(index,BUS_SFX if spatial else BUS_MASTER)
+		if spatial and AudioServer.get_bus_effect_count(index) == 0:
+			var pan := AudioEffectPanner.new()
+			pan.pan = -0.42 if bus == "FieldLeft" else 0.42
+			AudioServer.add_bus_effect(index,pan)
 
 
 func _create_pool() -> void:
@@ -277,6 +278,11 @@ func _play(sound_name: String, tempo: float) -> void:
 		player.pitch_scale = [1.0, 0.89, 0.75][clampi(_combat.stage-1, 0, 2)]
 	player.set_meta("battle", battle)
 	player.bus = bus
+	if strike and bus == BUS_SFX:
+		if _combat.strike_column < 5:
+			player.bus = "FieldLeft"
+		elif _combat.strike_column > 9:
+			player.bus = "FieldRight"
 	player.set_meta("priority", priority)
 	player.set_meta("sound_name", sound_name)
 	# A player outside the scene tree (headless -s runs, CI) cannot start playback
@@ -308,7 +314,7 @@ func _stop_muted(bus: String) -> void:
 	if bus == BUS_MASTER or bus == BUS_SFX:
 		_duck = 0.0
 	for player in _pool:
-		if bus == BUS_MASTER or player.bus == bus:
+		if bus == BUS_MASTER or player.bus == bus or (bus == BUS_SFX and player.bus in ["FieldLeft","FieldRight"]):
 			player.stop()
 			player.stream_paused = false
 
@@ -359,7 +365,7 @@ func is_bus_mute(bus_name: String) -> bool:
 
 
 func bus_names() -> PackedStringArray:
-	return PackedStringArray([BUS_MASTER, BUS_MUSIC, BUS_SFX, BUS_UI])
+	return PackedStringArray([BUS_MASTER, BUS_MUSIC, BUS_SFX, BUS_UI, BUS_AMBIENCE])
 
 
 func has_sound(sound_name: String) -> bool:
@@ -375,7 +381,8 @@ func apply_settings(store) -> void:
 		set_bus_volume_linear(BUS_MASTER, store.get_float("audio", "master"))
 		set_bus_volume_linear(BUS_SFX,    store.get_float("audio", "sfx"))
 		set_bus_volume_linear(BUS_MUSIC,  store.get_float("audio", "music"))
-		set_bus_volume_linear(BUS_UI,     store.get_float("audio", "sfx"))
+		set_bus_volume_linear(BUS_UI, store.get_float("audio","interface"))
+		set_bus_volume_linear(BUS_AMBIENCE,store.get_float("audio","ambience"))
 	if store.has_method("get_bool"):
 		set_bus_mute(BUS_UI, not store.get_bool("audio", "ui_sounds"))
 
@@ -409,19 +416,29 @@ func _bus_index(bus_name: String) -> int:
 	return AudioServer.get_bus_index(bus_name)
 var _score: AudioStreamSynchronized
 var _music_player: AudioStreamPlayer
-var _intensity := 0.0
+var _forest: AudioStreamPlayer
+var _levels := Vector4(.52,0,0,0)
 
 func start_score() -> void:
 	if _score != null or DisplayServer.get_name() == "headless":
 		return
 	_score = AudioStreamSynchronized.new()
-	_score.stream_count = 2
-	var layers := [preload("res://assets/audio/aurora.ogg"), preload("res://assets/audio/march.ogg")]
+	_score.stream_count = 3
+	var layers := [preload("res://assets/audio/aurora.ogg"), preload("res://assets/audio/march.ogg"), preload("res://assets/audio/warden.ogg")]
 	for i in layers.size():
 		layers[i].loop = true
 		_score.set_sync_stream(i, layers[i])
 	_score.set_sync_stream_volume(0, -5.0)
 	_score.set_sync_stream_volume(1, -80.0)
+	_score.set_sync_stream_volume(2, -80.0)
+	_forest = AudioStreamPlayer.new()
+	_forest.bus = BUS_AMBIENCE
+	var wind := preload("res://assets/audio/canopy.ogg")
+	wind.loop = true
+	_forest.stream = wind
+	_forest.volume_db = -80
+	add_child(_forest)
+	_forest.play()
 	var player := AudioStreamPlayer.new()
 	_music_player = player
 	player.bus = BUS_MUSIC
@@ -429,15 +446,20 @@ func start_score() -> void:
 	add_child(player)
 	player.play()
 
-func mix_battle(active: bool, delta: float) -> void:
+func mix_battle(sim, menu: bool, delta: float) -> void:
 	if _score == null:
 		return
-	var target_db := -3.0 if _duck > 0.0 and not _frozen else 0.0
-	_music_player.volume_db = move_toward(_music_player.volume_db, target_db, delta * (28.0 if target_db < 0 else 7.0))
-	var level := move_toward(_intensity, 0.65 if active else 0.0, delta * 0.42)
-	if level != _intensity:
-		_intensity = level
-		_score.set_sync_stream_volume(1, linear_to_db(maxf(level, 0.0001)))
+	var scene := ScoreState.select(sim,menu,not _combat._wardens.is_empty())
+	var goal: Vector4 = ScoreState.MIX[scene]
+	var blend := 1.0 - exp(-delta*1.7)
+	_levels = _levels.lerp(goal,blend)
+	for i in 3:
+		_score.set_sync_stream_volume(i,linear_to_db(maxf(.0001,_levels[i])))
+	_forest.volume_db = linear_to_db(maxf(.0001,_levels.w))
+	var pitch: float = ScoreState.WIND.get(sim.memory.active,1.0) if not menu else 1.0
+	_forest.pitch_scale = lerpf(_forest.pitch_scale,pitch,blend)
+	var target_db := -4.0 if _duck > 0.0 and not _frozen else 0.0
+	_music_player.volume_db = move_toward(_music_player.volume_db,target_db,delta*(28.0 if target_db < 0 else 7.0))
 
 func stop_score() -> void:
 	_reset_battle()
@@ -446,7 +468,10 @@ func stop_score() -> void:
 		_music_player.stream = null
 		_music_player.queue_free()
 		_music_player = null
-		_intensity = 0.0
+		_forest.stop()
+		_forest.queue_free()
+		_forest = null
+		_levels = Vector4(.52,0,0,0)
 		# Allow the audio mixer to release its synchronized playback before shutdown.
 		OS.delay_msec(75)
 		_score = null

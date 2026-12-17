@@ -436,23 +436,11 @@ func test_hud_wiring() -> void:
 		"HUD сохраняет особый эффект резонансного лазера")
 	ok(hud.has_method("_draw_painted_fx"), "HUD объявляет слой рисованных анимаций")
 	ok(hud.has_method("_draw_painted_zones"), "HUD объявляет рисованные зоны")
-	# Порядок слоёв: эффекты поверх врагов, HP поверх эффектов, полосы сверху.
-	var f := FileAccess.open("res://scripts/hud.gd", FileAccess.READ)
-	ok(f != null, "hud.gd читается")
-	if f != null:
-		var src := f.get_as_text()
-		f.close()
-		var i_enemy := src.find("\n\t\t_draw_enemies()")
-		var i_shots := src.find("\n\t\t_draw_shots()")
-		var i_hp := src.find("\n\t\t_draw_enemy_hp_over_fx()")
-		var i_bars := src.find("\n\t\t_draw_bars(")
-		if i_bars < 0:
-			i_bars = src.find("\n\t_draw_bars(")
-		ok(i_enemy > 0 and i_shots > i_enemy, "эффекты атак остаются поверх врагов")
-		ok(i_hp > i_shots, "HP врагов перерисовывается поверх эффектов")
-		ok(i_bars > i_hp, "полосы HUD остаются самым верхним слоем")
-		ok(src.find("_draw_shot_marker(s)") < 0 or src.find("_draw_legacy_shot(s)") >= 0,
-			"старый маркер вызывается только для неперекрашенных видов")
+	# The shared layer probe in attack_fx_test covers the draw order.
+	if hud._light.surface:
+		ok(hud._light.surface.get_index() < hud._light.bars.get_index(), "HP above postprocessing")
+		ok(hud._light.bars.draw.is_connected(hud._draw_enemy_hp_over_fx), "lit HP draw callback")
+	ok(hud._board_viewport().position.y >= hud.TOPBAR_H, "battle area below command bar")
 	hud.queue_free()
 
 

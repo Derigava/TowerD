@@ -115,7 +115,7 @@ func _physics_process(delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	if get_tree().current_scene == self:
-		get_node("/root/AudioEngine").mix_battle(sim.phase == "active" and not sim.paused and sim.waves_in_flight(), _delta)
+		get_node("/root/AudioEngine").mix_battle(sim,hud._menu_overlay.visible,_delta)
 	if hud != null and hud.has_method("refresh"):
 		# Текст и доступность меняются только с новым состоянием симуляции;
 		# непрерывная анимация идёт в HUD._process и не требует refresh каждый кадр.

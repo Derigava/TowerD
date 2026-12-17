@@ -20,6 +20,18 @@ func run() -> void:
 	var audio := EngineScript.new()
 	root.add_child(audio)
 	var mix := Mix.new()
+	var sim := Sim.new()
+	sim.new_game("fork","campaign")
+	var score = EngineScript.ScoreState
+	check(score.select(sim,true,false) == "menu","menu")
+	check(score.select(sim,false,false) == "prepare","preparation")
+	sim.start_wave()
+	check(score.select(sim,false,false) == "battle","battle")
+	check(score.select(sim,false,true) == "boss","boss")
+	sim.wave = 51
+	check(score.select(sim,false,true) == "finale","final wave")
+	sim.integrity = 3
+	check(score.select(sim,false,true) == "critical","danger overrides drums")
 	var cues := Mix.SPECIALS.duplicate()
 	for id in Mix.REPEAT:
 		cues.append("strike_"+id)

@@ -316,7 +316,7 @@ func _build_settings(vb: VBoxContainer) -> void:
 	columns.add_theme_constant_override("separation", 30)
 	vb.add_child(columns)
 	var sections := [
-		{"audio": ["master", "music", "sfx", "ui_sounds"], "controls": ["zoom_step", "invert_pan"]},
+		{"audio": ["master", "music", "sfx", "ambience", "interface", "ui_sounds"], "controls": ["zoom_step", "invert_pan"]},
 		{"graphics": ["show_grid", "show_fps"], "effects": ["shot_effects", "range_hint"], "interface": ["notices"]},
 	]
 	for groups in sections:

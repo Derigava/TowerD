@@ -38,7 +38,7 @@ static func _build_maps(menu, vb: VBoxContainer) -> void:
 	left.custom_minimum_size = Vector2(250, 0)
 	left.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(left)
-	left.add_child(menu.Kit.label("Карты (%d)" % ids.size(), menu.Kit.font_body(), 13, menu.Kit.C_MUTED, false))
+	left.add_child(menu.Kit.label(menu.tr("Карты (%d)") % ids.size(), menu.Kit.font_body(), 13, menu.Kit.C_MUTED, false))
 	menu._map_list = ScrollContainer.new()
 	menu._map_list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	menu._map_list.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
@@ -56,7 +56,7 @@ static func _build_maps(menu, vb: VBoxContainer) -> void:
 		# Fork maps are an isolated experimental possibility (sprint §2.1): clearly
 		# labelled, never the default, so a branching route cannot leak into main play.
 		var experimental: bool = String(m.get("kind", "linear")) == "fork"
-		var btn = menu.Kit.button(map_name + (" · развилка" if experimental else ""), Vector2(0, 36))
+		var btn = menu.Kit.button(map_name + (menu.tr(" · развилка") if experimental else ""), Vector2(0, 36))
 		btn.toggle_mode = true
 		btn.button_group = group
 		btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -182,14 +182,14 @@ static func _update_preview_text(menu) -> void:
 	var meta: Array = []
 	var diff = String(st.get("difficulty", ""))
 	if diff != "":
-		meta.append(diff)
+		meta.append(menu.tr(diff))
 	if menu._preview.is_fork():
-		meta.append("развилка, %d рукава" % menu._preview.arm_count())
+		meta.append(menu.tr("развилка, %d рукава") % menu._preview.arm_count())
 	else:
-		meta.append("один маршрут")
+		meta.append(menu.tr("один маршрут"))
 	var cells = int(st.get("cells", 0))
 	if cells > 0:
-		meta.append("%d клеток" % cells)
+		meta.append(menu.tr("%d клеток") % cells)
 	menu._preview_meta.text = " · ".join(PackedStringArray(meta))
 	menu._preview_hint.text = menu._l10n("map.preview." + id, menu._preview.hint())
 	var entry: Vector2i = menu._preview.start_cell()
@@ -199,12 +199,12 @@ static func _update_preview_text(menu) -> void:
 		var lengths: Array = menu._preview.arm_lengths()
 		for i in range(lengths.size()):
 			var arm_name = String(Maps.branch_name(i)) if Maps != null else "рукав %d" % (i + 1)
-			parts.append("%s %d кл." % [arm_name, int(lengths[i])])
-		menu._preview_route.text = "вход (%d,%d) → выход (%d,%d)\n%s · общий хвост %d кл." % [
+			parts.append(menu.tr("%s %d кл.") % [menu.tr(arm_name), int(lengths[i])])
+		menu._preview_route.text = ("entrance (%d,%d) → exit (%d,%d)\n%s · shared stretch %d tiles" if TranslationServer.get_locale().begins_with("en") else "вход (%d,%d) → выход (%d,%d)\n%s · общий хвост %d кл.") % [
 			entry.x, entry.y, exit.x, exit.y,
 			", ".join(PackedStringArray(parts)), menu._preview.merge_cells().size()]
 	else:
-		menu._preview_route.text = "вход (%d,%d) → выход (%d,%d) · %d клеток" % [
+		menu._preview_route.text = menu.tr("вход (%d,%d) → выход (%d,%d) · %d клеток") % [
 			entry.x, entry.y, exit.x, exit.y, int(st.get("cells", 0))]
 
 static func _maps_module(menu):

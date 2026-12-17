@@ -153,9 +153,9 @@ func legend_entries() -> Array:
 	if not is_loaded():
 		return []
 	if is_fork():
-		return [["рукав 1", COL_ARMS[0]], ["рукав 2", COL_ARMS[1]], ["слияние", COL_MERGE],
-			["вход", Kit.C_ACCENT], ["выход", Kit.C_ENEMY]]
-	return [["вход", Kit.C_ACCENT], ["выход", Kit.C_ENEMY]]
+		return [[tr("рукав 1"), COL_ARMS[0]], [tr("рукав 2"), COL_ARMS[1]], [tr("слияние"), COL_MERGE],
+			[tr("вход"), Kit.C_ACCENT], [tr("выход"), Kit.C_ENEMY]]
+	return [[tr("вход"), Kit.C_ACCENT], [tr("выход"), Kit.C_ENEMY]]
 
 
 ## Lay the legend out for `width` px of usable row width. Items WRAP into extra

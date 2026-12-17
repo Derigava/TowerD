@@ -109,7 +109,7 @@ static func _rebuild_tower_buttons(hud) -> void:
 		nl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		b.add_child(nl)
 		var cl = Label.new()
-		cl.text = "%d материи" % int(info.get("cost", 0))
+		cl.text = hud.tr("%d материи") % int(info.get("cost", 0))
 		hud._ovf(cl, hud._font_mono, 13, hud.C_MATTER)
 		# a dark contour keeps the gold price readable on the carved tile
 		cl.add_theme_color_override("font_outline_color", Color(0.02, 0.04, 0.07, 0.95))

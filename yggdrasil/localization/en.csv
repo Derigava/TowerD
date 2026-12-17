@@ -276,3 +276,45 @@ menu.fps,Frame rate,Счётчик кадров
 menu.shots,Attack effects,Эффекты выстрелов
 menu.range,Range on hover,Радиус при наведении
 menu.notices,Show hints,Подсказки-уведомления
+guide.title0,Placement,Размещение
+guide.body0,Pick a tower and place it near the road. A green circle means the base fits.,"Выберите башню и укажите место рядом с дорогой. Зелёный круг означает, что основание помещается."
+guide.title1,Economy,Экономика
+guide.body1,"Kills earn material, shown at the top. Spend it on new towers and upgrades. Sell towers to recover part of their cost.","За убийства вы получаете материю (верхняя панель). Стройте, улучшайте и продавайте за неё."
+guide.title2,Upgrades,Улучшения
+guide.body2,Unlock tower abilities. The Turret learns Rapid Fire at level 4 in both Power and Rate.,"Откройте способность башни. Например, турель получает «Беглый огонь» на 4-м уровне силы и темпа."
+guide.title3,Neighbors,Соседство
+guide.body3,Place a modifier next to an attacking tower. A thread shows which tower receives its effect.,"Поставьте модификатор рядом с атакующей башней. По нити видно, кому он передаёт свой эффект."
+guide.title4,Recipes,Рецепты
+guide.body4,Unlock abilities on neighboring towers. Threads lead to the main tower and the combo fires automatically. Its recipe stays in the menu.,"Откройте способности соседей. Нити потянутся к ведущей башне, и комбо сработает само. Его рецепт останется в меню."
+guide.title5,Targeting,Приоритеты
+guide.body5,"Use Target to choose the first, weakest, strongest or closest enemy to the root.","Нажмите «Цель» на панели башни, чтобы выбрать первого, слабейшего, сильнейшего или ближайшего к корню врага."
+guide.title6,Waves,Волны
+guide.body6,Press W for the next wave. Calling early earns material. F switches speed. Press Space or hold the speed button to pause and build.,W вызывает волну. За досрочный вызов дают материю. F переключает ×1 и ×2. Пробел или удержание скорости включает ×0. Строить можно и при ×0.
+guide.title7,Events,События
+guide.body7,Chaos watches your defense. New events briefly pause the battle. Tap the glyph at the top to see what changed.,"Хаос наблюдает за обороной. Новое событие ненадолго остановит бой. Нажмите на глиф вверху, чтобы узнать, что изменилось."
+guide.touch0,Drag a tower toward the road or tap its card and choose a spot. Spread two fingers to zoom in.,"Перетащите башню к тропе или коснитесь её карточки и укажите место. Разведите два пальца, чтобы приблизить поле."
+guide.touch1,Tap Wave to start. Early waves earn material. Tap speed for ×1 or ×2. Hold to pause and build. Tap again to resume.,Коснитесь «Волна». За досрочный вызов дают материю. Нажатие на скорость меняет ×1 и ×2. Удерживайте для ×0. Можно строить. Нажмите снова для продолжения.
+menu.tagline,GUARDIAN OF THE WORLD TREE,ХРАНИТЕЛЬ МИРОВОГО ДРЕВА
+guide.header,Tutorial %d/%d — %s,Обучение %d/%d — %s
+guide.next,Next,Далее
+guide.skip,Skip,Пропустить
+guide.done,Done,Готово
+map.list,Maps (%d),Карты (%d)
+map.split, · fork, · развилка
+map.arms,fork with %d arms,"развилка, %d рукава"
+map.single,single route,один маршрут
+map.cells,%d tiles,%d клеток
+map.fork_length,%s %d tiles,%s %d кл.
+map.begin,entrance,вход
+map.end,exit,выход
+map.merge,merge,слияние
+map.arm1,arm 1,рукав 1
+map.arm2,arm 2,рукав 2
+map.straight,"entrance (%d,%d) → exit (%d,%d) · %d tiles","вход (%d,%d) → выход (%d,%d) · %d клеток"
+hud.arrival,%s emerges from the rift,Из разлома выходит %s
+warden.10,Mist Hound,Гончая мглы
+warden.20,Mist Singer,Певец тумана
+warden.30,Pack Leader,Вожак стаи
+warden.40,Light Eater,Пожиратель света
+warden.50,Heart of Chaos,Сердце Хаоса
+warden.shaman,High Shaman,Великий шаман

@@ -32,7 +32,7 @@ static func _track_enemy_deaths(hud) -> void:
 				hud._enemy_id = id
 		var rec: Dictionary = prev_map.get(id, {})
 		if rec.is_empty():
-			if e.has("warden"): hud.set_notice("Из разлома выходит " + String(e.warden))
+			if e.has("warden"): hud.set_notice(hud.tr("Из разлома выходит %s") % hud.tr(String(e.warden)))
 			elif e.has("colossus"): hud.set_notice("Волны сомкнулись · Колосс Хаоса")
 			var form: String = hud._enemy_form(e)
 			var stride: float = {"small": 0.44, "medium": 0.53, "large": 0.66}[form]

@@ -65,14 +65,14 @@ static func update_topbar(h) -> void:
 	# Two lines per block: the numbers stay whole at 960×540, where one line of
 	# «МАТЕРИЯ · ЦЕЛОСТНОСТЬ · ВОЛНА · фаза» cannot fit inside the topbar.
 	var integrity_cap = int(h.sim.integrity_cap()) if h.sim.has_method("integrity_cap") else int(h.sim.MAX_INTEGRITY)
-	h._lbl_mat.text = "МАТЕРИЯ %d\nЦЕЛОСТНОСТЬ %d/%d" % [int(h.sim.material), int(h.sim.integrity), integrity_cap]
+	h._lbl_mat.text = "%s %d\n%s %d/%d" % [h.tr("МАТЕРИЯ"),int(h.sim.material), h.tr("ЦЕЛОСТНОСТЬ"), int(h.sim.integrity), integrity_cap]
 	var phase = String(h.sim.phase)
 	var flying: bool = h.sim.has_method("waves_in_flight") and h.sim.waves_in_flight()
 	var shown = int(h.sim.wave) - (1 if flying or phase == "win" or phase == "loss" else 0)
 	var goal = "/%d" % int(h._sim_const("CAMPAIGN_WAVES", 50)) if h._sim_mode() == "campaign" else ""
 	if h.expedition_session:
 		goal = "/8"
-	h._lbl_mat.text += "\nВОЛНА %d%s" % [maxi(1,shown),goal]
+	h._lbl_mat.text += "\n%s %d%s" % [h.tr("ВОЛНА"),maxi(1,shown),goal]
 	if h._epoch_slots!=h.WeatherArt.count(h): h._place_wave_strip(h._W)
 	if not h._mobile and h.sim.has_method("wave_config") and not h.expedition_session:
 		forecast(h,flying)
@@ -82,7 +82,7 @@ static func update_topbar(h) -> void:
 	h._btn_speed.text = "×0" if h.sim.paused else "×%d" % h.sim.speed
 	var bonus = int(h.sim.early_start_bonus()) if h.sim.has_method("early_start_bonus") else 0
 	var ready: bool = h.sim.can_start() if h.sim.has_method("can_start") else phase == "prep"
-	h._btn_wave.text = "Волна %d · +%d" % [h.sim.next_wave(),bonus] if ready and bonus > 0 else "Волна"
+	h._btn_wave.text = "%s %d · +%d" % [h.tr("Волна"),h.sim.next_wave(),bonus] if ready and bonus > 0 else "Волна"
 	h._btn_wave.disabled = not ready or bool(h.sim.paused)
 	h._btn_speed.disabled = phase == "win" or phase == "loss"
 	h._btn_reset.disabled = h.expedition_session

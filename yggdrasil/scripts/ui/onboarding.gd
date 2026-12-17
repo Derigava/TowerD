@@ -100,7 +100,7 @@ func _build() -> void:
 
 func _show_step() -> void:
 	var step: Dictionary = STEPS[_index]
-	_lbl_title.text = "Обучение %d/%d — %s" % [_index + 1, STEPS.size(), String(step["title"])]
+	_lbl_title.text = tr("Обучение %d/%d — %s") % [_index + 1, STEPS.size(), tr(step.title)]
 	_lbl_text.text = String(step["text"])
 	if OS.has_feature("mobile"):
 		match step.title:

@@ -44,7 +44,11 @@ static func draw_chorus_names(h) -> void:
 			continue
 		labels.append(rect)
 		var fade := smoothstep(0.1,0.28,event.age)*(1-smoothstep(0.58 if orbiting else 0.92,0.92 if orbiting else 1.36,event.age))
-		h._text_c(h._font_head,mid,title,14,Color(h.BondArt.PALE,fade))
+		var great: bool = event.code in h.Combos.GREAT
+		var ink: Color = h.C_GOLD if great else h.BondArt.PALE
+		h.draw_rect(rect,Color(0.04,0.075,0.09,0.76*fade))
+		h.draw_line(Vector2(rect.position.x,rect.end.y),rect.end,Color(ink,fade*0.75),2 if great else 1)
+		h._text_c(h._font_head,mid,title,14,Color(ink,fade))
 
 static func draw_shots(h) -> void:
 	if not h._settings_store.get_bool("effects", "shot_effects"):
@@ -52,7 +56,8 @@ static func draw_shots(h) -> void:
 	# Bounded: only the newest MAX_SHOT_VFX events are drawn so a crowded wave
 	# can never flood the board (1.0.1 "заведомо ограничить визуальные события").
 	var n: int = h.sim.shots.size()
-	var start: int = maxi(0, n - h.MAX_SHOT_VFX)
+	var limit: int = mini(8,h.MAX_SHOT_VFX) if h._reduced_effects else h.MAX_SHOT_VFX
+	var start: int = maxi(0,n-limit)
 	h._routes.draw(h,h._reduced_effects)
 	var legacy: Array = []
 	for i in range(start, n):

@@ -69,7 +69,7 @@ void fragment() {
 	float dist = length(fract(air)-center);
 	float dust = (1.-smoothstep(.004,.046,dist))+.19*(1.-smoothstep(.01,.15,dist));
 	lit += dust*(light+vec3(1.,.86,.46)*(.16+shafts))*(.5+.5*sin(103.*seed+clock*1.72));
-	lit += diffuse + light*far_glow*.24;
+	lit += (diffuse + light*far_glow*.24) / (1. + .32*dot(light,vec3(.3,.6,.1)));
 	lit += max(soft-.57,vec3(0.))*.29+max(far_glow-.43,vec3(0.))*.23;
 	lit += (paint-soft)*.13;
 	vec3 excess = max(lit-.78,vec3(0.));

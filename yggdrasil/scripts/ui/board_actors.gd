@@ -265,6 +265,12 @@ static func draw_towers(h) -> void:
 				h.draw_polyline(ring,Color("472c19"),4,true)
 				h.draw_polyline(ring,h.C_GOLD,2,true)
 			h._draw_assembly(cell,t,ctr)
+			if cell == h._selected:
+				var rank := clampi(int(t.get("level",1)),1,5)
+				for pip in rank:
+					var point: Vector2 = ctr + Vector2((pip-(rank-1)*0.5)*6,unit*0.38)
+					h.draw_circle(point,3.1,Color("241c26"))
+					h.draw_circle(point,1.9,h.C_GOLD)
 			if cell == h._attach_src:
 				h.draw_rect(rect.grow(3), h.C_OK, false, 2.0)
 		else:
@@ -496,6 +502,7 @@ static func draw_enemies(h) -> void:
 		if e.get("beats",0)>=3:
 			h.draw_arc(p-Vector2(0,cell*0.28),cell*0.37,PI*0.92,TAU*0.96,18,Color("86dcff"),2.0,true)
 		var bar: Rect2 = g["hp_bar"]
+		bar.size.y = maxf(3.0,bar.size.y)
 		if not e.has("warden"):
 			bar = Rect2(p.x - bar.size.x * 0.5, p.y + float(g["hp_y"]), bar.size.x, bar.size.y)
 		else:

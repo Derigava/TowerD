@@ -32,6 +32,7 @@ static func _build_setup(overlay, parent: VBoxContainer) -> void:
 		var tower_id = String(entry[2])
 		var tower_name = String((overlay.Sim.TYPES.get(tower_id, {}) as Dictionary).get("name", tower_id))
 		var button = overlay.Kit.button("%s · %s" % [String(entry[1]), tower_name], Vector2(0, 42))
+		preload("res://scripts/ui/faction_badges.gd").apply(button,tower_id,30)
 		button.toggle_mode = true
 		button.button_pressed = overlay._selected_factions.has(id)
 		button.pressed.connect(overlay._toggle_faction.bind(id))

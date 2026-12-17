@@ -14,8 +14,7 @@ static func _build_palette(hud) -> void:
 		tb.mouse_filter = Control.MOUSE_FILTER_STOP
 		var ids: Array = hud._factions[i].ids
 		if not ids.is_empty():
-			tb.icon = hud._shop_icon(hud.SHOP_ICONS.get(ids[0],""))
-			tb.add_theme_constant_override("icon_max_width",23)
+			preload("res://scripts/ui/faction_badges.gd").apply(tb,ids[0],26)
 		tb.add_theme_stylebox_override("normal", hud.WorldTheme.tab_style(false, false))
 		tb.add_theme_stylebox_override("hover", hud.WorldTheme.tab_style(false, true))
 		tb.add_theme_stylebox_override("pressed", hud.WorldTheme.tab_style(true, false))

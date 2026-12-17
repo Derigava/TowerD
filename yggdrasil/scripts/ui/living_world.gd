@@ -19,6 +19,7 @@ var _last := []
 var _board := {}
 var feet := {}
 var health := 1.0
+var recovery := 0.0
 var wound := 0.0
 var age := 0.0
 var stage := 0
@@ -126,6 +127,7 @@ func tick(s,dt: float,animated: bool,fx: bool) -> void:
 		feet.clear()
 		health = hp
 		wound = 0
+		recovery = 0
 		age = 0
 		pressure = tier/5.0
 	stage = tier
@@ -135,6 +137,7 @@ func tick(s,dt: float,animated: bool,fx: bool) -> void:
 	for i in range(gusts.size()-1,-1,-1):
 		if age-gusts[i].z>1.45:
 			gusts.remove_at(i)
+	recovery = 1.0 if hp>health else maxf(0,recovery-dt*0.69)
 	wound = 1.0 if hp<health else maxf(0,wound-dt*0.87)
 	health = hp
 	pressure = move_toward(pressure,stage/5.0,dt*0.24)
@@ -203,6 +206,13 @@ func tree(c: CanvasItem,rect: Rect2,tex: Texture2D,unit: float,reduced: bool) ->
 	rect.position.x += sin(shock*24)*shock*shock*unit*0.036
 	c.draw_texture_rect(tex,rect,false,color.lerp(Color("f89d64"),shock*0.61))
 	Art.light(c,crown,unit*0.68,Color("ffe194"),health*(0.28+0.047*sin(t*2)))
+	if recovery > 0 and not reduced:
+		Art.light(c,crown,unit*0.92,Color("98ffd2"),recovery*0.64)
+		for i in 5:
+			var bud := crown + Vector2((i-2)*0.14, recovery*0.8-0.46+0.1*sin(t*4+i))*unit
+			Magic.paint(c,Magic.LEAF,bud,unit*0.18,recovery,t+i,i%2==0,Color("b6ff89"))
+	if health <= 0.25:
+		Art.light(c,crown+Vector2.DOWN*unit*0.33,unit*0.7,Color("ff5736"),0.42+0.16*sin(t*4))
 	if health<0.99:
 		for i in ceili((1.0-health)*7):
 			var k := fposmod(i*0.618+t*0.36,1.0)

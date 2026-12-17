@@ -173,6 +173,9 @@ static func update_enemies(s, dt: float) -> void:
 				s.shaman_due = s._last_started+1
 				if s.mode==s.MODE_CAMPAIGN and s.shaman_due>s.CAMPAIGN_WAVES:
 					release_chains(s)
+			if s.integrity > 0:
+				s.leaks += 1
+				s.last_breach = "colossus" if e.has("colossus") else ("warden" if e.has("warden") else str(e.get("kind","normal")))
 			s.integrity -= 10 if e.has("colossus") else s.LEAK_DAMAGE * (2 if e.has("warden") else 1)
 			release_route(s, e)
 			drop_second_tree_hold(s, eid)

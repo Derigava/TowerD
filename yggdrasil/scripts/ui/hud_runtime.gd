@@ -209,6 +209,11 @@ static func _sync_modals(hud) -> void:
 					hud._lbl_end_record.text = "Режим: %s" % mode_label
 			if hud.sim.has_method("integrity_cap"):
 				hud._lbl_end_record.text += "\n%s  ·  Башен: %d  ·  Целостность: %d/%d" % [hud.sim.Maps.resolve(hud.sim.map_id).name, hud.sim.towers.size(), hud.sim.integrity, _integrity_cap(hud)]
+			if not won and hud.sim.get("last_breach") and hud._lbl_end_record:
+				var cause: String = hud.sim.last_breach
+				var named := {"colossus":"Колосс","warden":"Страж","normal":"Обычный"}
+				var enemy: String = named.get(cause,hud.sim.Chaos.NAMES.get(cause,"Хаос"))
+				hud._lbl_end_record.text += "\nПрорывов за бой — %d · Последний удар — %s" % [hud.sim.leaks,enemy]
 			hud._center(hud._end_panel, hud._W, hud._H)
 	if m == hud.MODAL_CONFIRM and hud._confirm_panel:
 		hud._center(hud._confirm_panel, hud._W, hud._H)

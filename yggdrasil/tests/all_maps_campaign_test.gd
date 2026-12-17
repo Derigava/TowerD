@@ -77,6 +77,20 @@ func buy(s, road: Array) -> void:
 		if s.towers.size() < target:
 			var roster: Array = ROSTERS.get(strategy,TYPES)
 			var kind: String = roster[s.towers.size() % roster.size()]
+			if strategy == "combo" and s.towers.size() in [1,2]:
+				var lead: Vector2i = s.towers.keys()[0]
+				for offset in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+					if s.buildable(lead+offset) and s.build(lead+offset,kind):
+						bought = true
+						break
+				if bought:
+					continue
+			if strategy == "combo" and s.towers.size() >= 6:
+				for cell in s.towers.keys().slice(0,3):
+					var req = preload("res://scripts/m2/combos.gd").training(s,s.towers[cell].id)
+					for stat in req:
+						while s._track_level(cell,stat) < req[stat] and s.upgrade_stat(cell,stat):
+							pass
 			var counts := _counts(s)
 			var next_attackers: int = int(counts[0]) + (1 if s.ATTACKERS.has(kind) else 0)
 			var safe: bool = next_attackers < 12 or int(counts[1]) * 3 >= next_attackers
@@ -88,7 +102,10 @@ func buy(s, road: Array) -> void:
 			return
 
 func play(id: String) -> bool:
+	seed(80371)
 	var s := Sim.new()
+	var casts := {}
+	s.formation_fired.connect(func(shot): casts[shot.code] = casts.get(shot.code,0)+1)
 	s.new_game(id,"campaign")
 	var road := []
 	for arm in Sim.Maps.routes(id):
@@ -109,7 +126,7 @@ func play(id: String) -> bool:
 		if s.waves_in_flight() or s.phase == "loss":
 			print(id, " stopped on wave ", n, " integrity ", s.integrity)
 			return false
-	print(id, " cleared 50, HP ", s.integrity, " towers ", s.towers.size())
+	print(id, " cleared 50, HP ", s.integrity, " towers ", s.towers.size(), " combos ",casts," remaining ",s.material)
 	return s.phase == "win"
 
 func _initialize() -> void:

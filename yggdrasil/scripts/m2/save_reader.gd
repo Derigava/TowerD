@@ -246,6 +246,10 @@ static func restore(s, data: Dictionary) -> bool:
 	s.prep_running = saved_battle.is_empty() or expedition_started
 	s.prep_timer = saved_prep
 	s.auto_waves = expedition_started and s.ExpeditionRules.forced_auto_waves(saved_battle)
+	if s._is_num(data.get("leaks")):
+		s.leaks = maxi(0,int(data.leaks))
+	if data.get("last_breach") is String:
+		s.last_breach = data.last_breach
 	s.material = max(0, int(data["material"]))
 	s.integrity = clampi(int(data["integrity"]), 0, s.ExpeditionRules.integrity_cap(saved_battle))
 	var spd: int = int(data.get("speed", 1))

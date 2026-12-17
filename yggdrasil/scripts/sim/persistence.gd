@@ -48,6 +48,8 @@ static func _snapshot(sim) -> Dictionary:
 		"wave_seed": sim.wave_seed,
 		"material": sim.material,
 		"integrity": sim.integrity,
+		"leaks": sim.leaks,
+		"last_breach": sim.last_breach,
 		"speed": sim.speed,
 		"towers": list,
 		"recipes": recipes,

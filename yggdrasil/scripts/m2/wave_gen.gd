@@ -168,6 +168,11 @@ static func wave_config(n: int, map: Dictionary = {}, mode: String = "") -> Dict
 		hp *= SPIKE_MULT
 	if campaign and w <= JOIN_WAVE:
 		hp *= EARLY_LOAD[w - 1]
+	# Longer routes let the same tower hit several bends. Ramp after the
+	# opening so the extra exposure matters most during late challenges.
+	if campaign and map.get("id","origin") != "origin":
+		var peak := 0.32 if map.id == "fork" else 0.48
+		hp *= 1.0 + peak*smoothstep(5.0,50.0,float(w))
 	var count: int = int(opener.get("count", mini(COUNT_CAP, COUNT_BASE + int(floor(float(w - 1) * COUNT_GROWTH)))))
 	if w > JOIN_WAVE:
 		count = mini(COUNT_CAP, COUNT_BASE + int(floor(float(w - 1) * COUNT_GROWTH)))

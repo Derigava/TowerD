@@ -260,20 +260,7 @@ func _draw() -> void:
 			_bonds.draw_preparation(self,_reduced_effects)
 			for event in _bonds.casts:
 				_bonds.draw_cast(self,event,_reduced_effects)
-		_draw_enemies()
-		_vines.draw_bank(self,_origin,_cell,true)
-		# S6: эффекты атак рисуются ПОВЕРХ тел (брызги попадания не должны прятаться
-		# за силуэтом монстра) и всегда, но сокращённый режим обходится без частиц
-		# (см. _shot_fx_primitives -> attack_fx.build(reduced=true)).
-		_draw_shots()
-		if _settings_store.get_bool("effects","shot_effects"):
-			for event in _bonds.casts:
-				_draw_combo(event)
-			_draw_chorus_names()
-		# HP — поверх эффектов: полоска здоровья всегда читается в бою.
-		_light.finish()
-		if not _light.active:
-			_draw_enemy_hp_over_fx()
+		_draw_combat_layers()
 		_draw_preview()
 		if sim.has_method("try_combo"):
 			var dragging_laser := _drag_on and _drag_type=="laser"
@@ -564,3 +551,23 @@ func _portal_reason(cell: Vector2i) -> String: return Ghost.portal_reason(self, 
 func _portal_endpoints(cell: Vector2i) -> Dictionary: return Ghost.portal_endpoints(self, cell)
 func _normalise_portal_anchor(pv: Dictionary) -> Dictionary: return Ghost.normalise_portal_anchor(self, pv)
 func _portal_cell(v) -> Vector2i: return Ghost.portal_cell(self, v)
+
+
+func _draw_combat_layers() -> void:
+	_draw_enemies()
+	_draw_front_vines()
+	# S6: эффекты атак рисуются ПОВЕРХ тел (брызги попадания не должны прятаться
+	# за силуэтом монстра) и всегда, но сокращённый режим обходится без частиц
+	# (см. _shot_fx_primitives -> attack_fx.build(reduced=true)).
+	_draw_shots()
+	if _settings_store.get_bool("effects","shot_effects"):
+		for event in _bonds.casts:
+			_draw_combo(event)
+		_draw_chorus_names()
+	# HP — поверх эффектов: полоска здоровья всегда читается в бою.
+	_light.finish()
+	if not _light.active:
+		_draw_enemy_hp_over_fx()
+
+func _draw_front_vines() -> void:
+	_vines.draw_bank(self,_origin,_cell,true)

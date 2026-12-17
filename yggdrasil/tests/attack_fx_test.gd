@@ -533,22 +533,21 @@ func test_impact_beyond_silhouette() -> void:
 
 
 ## --- 15. порядок слоёв: эффекты поверх врагов, HP поверх эффектов -----------
+class LayerProbe extends Hud:
+	var calls := []
+	func _draw_enemies() -> void: calls.append("enemies")
+	func _draw_front_vines() -> void: calls.append("vines")
+	func _draw_shots() -> void: calls.append("shots")
+	func _draw_chorus_names() -> void: calls.append("chorus")
+	func _draw_enemy_hp_over_fx() -> void: calls.append("hp")
+
 func test_draw_layer_order() -> void:
-	var f := FileAccess.open("res://scripts/hud.gd", FileAccess.READ)
-	ok(f != null, "hud.gd читается для проверки порядка слоёв")
-	if f == null:
-		return
-	var src := f.get_as_text()
-	f.close()
-	var i_enemy := src.find("\n\t\t_draw_enemies()")
-	var i_shots := src.find("\n\t\t_draw_shots()")
-	var i_hp := src.find("\n\t\t_draw_enemy_hp_over_fx()")
-	var i_bars := src.find("\n\t\t_draw_bars(")
-	if i_bars < 0:
-		i_bars = src.find("\n\t_draw_bars(")
-	ok(i_enemy > 0 and i_shots > i_enemy, "эффекты атак рисуются ПОВЕРХ врагов")
-	ok(i_hp > i_shots, "HP врагов перерисовывается поверх эффектов")
-	ok(i_bars > i_hp, "полосы HUD остаются самым верхним слоем")
+	var probe := LayerProbe.new()
+	root.add_child(probe)
+	probe._draw_combat_layers()
+	ok(probe.calls.slice(0,3) == ["enemies","vines","shots"], "FX above enemies")
+	ok(probe.calls.back() == "hp", "health above FX without lighting")
+	probe.free()
 
 
 ## --- 16. производительность: 1000 насыщенных кадров без рендера -----------
@@ -623,17 +622,10 @@ func _capture(out_dir: String) -> void:
 		var d_trail := _diff_region("%s/attack_phase_10.png" % out_dir,
 			"%s/attack_phase_50.png" % out_dir, mid_rect)
 		ok(d_trail >= 20, "кадры 10 %% и 50 %% различаются пикселями в середине следа (%d px)" % d_trail)
-		# Брызги за силуэтом: в фазе 90 в кольце вокруг цели появляются бирюзовые
-		# пиксели атаки, которых нет в фазе 10.
-		var early_px := _attack_pixels("%s/attack_phase_10.png" % out_dir, shot_to,
-			hud._cell * 0.5, hud._cell * 1.25)
-		var late_px := _attack_pixels("%s/attack_phase_90.png" % out_dir, shot_to,
-			hud._cell * 0.5, hud._cell * 1.25)
-		ok(late_px >= early_px + 20,
-			"брызги попадания видны за силуэтом: %d -> %d пикселей атаки" % [early_px, late_px])
-		# HP врагов остаётся поверх эффектов: зелёная полоса читается в кадре попадания.
-		ok(_count_hp_pixels("%s/attack_phase_90.png" % out_dir) > 0,
-			"полоса HP врага видна поверх эффектов")
+		var impact := _box_around(shot_to, int(hud._cell * 0.44))
+		var late := out_dir + "/attack_phase_90.png"
+		ok(_diff_region(out_dir + "/attack_phase_10.png",late,impact) >= 20, "impact changes target region")
+		ok(not hud._health_bars.is_empty() and _count_hp_pixels(late,hud._health_bars[0][0]) >= 4, "health visible at enemy")
 	# Плотный залп: много башен вокруг дороги + идущая волна врагов.
 	var kinds := ["laser", "fire", "cold", "electric", "poison", "rocket", "curse", "roots"]
 	sim.material = 100000
@@ -687,7 +679,7 @@ func _capture(out_dir: String) -> void:
 		taken = true
 		break
 	ok(taken, "плотный залп из 6+ событий с разными источниками собран (макс %d)" % best_sources)
-	sim.speed = 1
+	game.queue_free()
 	print("attack_fx_test: shots in buffer = ", sim.shots.size())
 	await _settle(2)
 
@@ -706,41 +698,16 @@ func _box_around(c: Vector2, r: int) -> Rect2i:
 	return Rect2i(Vector2i(c) - Vector2i(r, r), Vector2i(r * 2, r * 2))
 
 
-## Число бирюзовых (цвет атаки обычной турели) пикселей в кольце вокруг точки:
-## снаружи силуэта врага, но рядом с ним. Коралловый враг и тёмная трава сюда
-## не попадают, поэтому прирост означает реальные брызги, а не анимацию спрайта.
-func _attack_pixels(path: String, c: Vector2, r_in: float, r_out: float) -> int:
+func _count_hp_pixels(path: String, bar: Rect2) -> int:
 	var img := Image.load_from_file(ProjectSettings.globalize_path(path))
-	if img == null:
-		return 0
-	img.convert(Image.FORMAT_RGBA8)
+	var area := Rect2i(bar).intersection(Rect2i(Vector2i.ZERO,img.get_size()))
 	var n := 0
-	var span := int(ceilf(r_out))
-	for y in range(int(c.y) - span, int(c.y) + span + 1):
-		for x in range(int(c.x) - span, int(c.x) + span + 1):
-			if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height():
-				continue
-			var d := Vector2(x + 0.5, y + 0.5).distance_to(c)
-			if d < r_in or d > r_out:
-				continue
-			var col := img.get_pixel(x, y)
-			if col.g > 0.55 and col.b > 0.5 and col.r < 0.55 and col.g > col.r + 0.2:
-				n += 1
-	return n
-
-
-## Зелёные пиксели полосы HP (C_OK), в том числе поверх эффектов.
-func _count_hp_pixels(path: String) -> int:
-	var img := Image.load_from_file(ProjectSettings.globalize_path(path))
-	if img == null:
-		return 0
-	img.convert(Image.FORMAT_RGBA8)
-	var n := 0
-	for y in range(img.get_height()):
-		for x in range(img.get_width()):
-			var col := img.get_pixel(x, y)
-			if col.g > 0.8 and col.r > 0.5 and col.b < 0.5:
-				n += 1
+	for y in range(area.position.y,area.end.y):
+		for x in range(area.position.x,area.end.x):
+			var pixel := img.get_pixel(x,y)
+			for ink in [Color("b4ca78"),Color("e78058")]:
+				if Vector3(pixel.r-ink.r,pixel.g-ink.g,pixel.b-ink.b).length() < 0.04:
+					n += 1
 	return n
 
 

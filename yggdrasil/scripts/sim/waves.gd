@@ -30,7 +30,9 @@ static func _reset_portals(sim) -> void:
 ## the battle and the forecast, so the HUD can never show a different wave.
 static func wave_config(sim, n: int) -> Dictionary:
 	var cfg: Dictionary = sim.WaveGen.wave_config(n, sim.Maps.resolve(sim.map_id), sim.mode)
-	if not sim.expedition_active():
+	if sim.expedition_active():
+		cfg.hp *= sim.ExpeditionRules.stage_load(sim.battle_context)
+	else:
 		preload("res://scripts/m2/formations.gd").arrange(cfg,n,sim.wave_seed)
 	return cfg
 
@@ -351,7 +353,7 @@ static func _check_wave_end(sim) -> void:
 			cleared.append(n)
 			if not sim.expedition_active(): sim.memory.reactions.finish(sim,entry)
 			if int(entry["total"]) > 0:
-				sim.material += sim.WAVE_STIPEND
+				sim.material += completion_income(sim,n)
 	if finished == 0:
 		return
 
@@ -379,3 +381,13 @@ static func _check_wave_end(sim) -> void:
 	elif sim.expedition_active() and sim.integrity > 0 and sim._last_started >= sim.ExpeditionRules.wave_limit(sim.battle_context) and sim.active_waves.is_empty():
 		sim.phase = "win"
 		sim.revision += 1
+
+
+## Route campaigns reward clearing a challenge more than a routine wave.
+## Legacy straight-map runs and separate modes keep their existing budgets.
+static func completion_income(sim, n: int) -> int:
+	if sim.mode != sim.MODE_CAMPAIGN or sim.map_id == "origin":
+		return sim.WAVE_STIPEND
+	if n % 5 == 0:
+		return sim.WAVE_STIPEND
+	return 10 if n <= 10 else 6

@@ -241,6 +241,8 @@ func links():
 func dense():
 	var s=Sim.new()
 	s.new_game("labyrinth","endless")
+	# Keep the formation fixed so other Chaos events do not take the lock.
+	s.wave_seed = 80371
 	s.material=8000
 	s.wave=21
 	for y in [0.65,2.14,2.86,4.14,4.86,6.25]:

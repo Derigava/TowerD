@@ -29,6 +29,11 @@ static func wave_limit(context: Dictionary) -> int:
 	return WAVES_PER_BATTLE if is_expedition(context) else NORMAL_WAVE_LIMIT
 
 
+static func stage_load(context: Dictionary) -> float:
+	const LOAD := [1.0,1.04,1.09,1.15,1.22]
+	return LOAD[clampi(int(context.get("stage",0)),0,LOAD.size()-1)]
+
+
 static func start_material(context: Dictionary) -> int:
 	if has_vow(context, "scarcity"):
 		return int(floor(float(BASE_MATERIAL * SCARCITY_NUMERATOR) / float(SCARCITY_DENOMINATOR)))

@@ -74,6 +74,9 @@ func _final_context(vows: Array, factions: Array, integrity: int = -1) -> Dictio
 	return _context(vows, factions, 4, integrity)
 
 func _test_base_and_limits() -> void:
+	var final := _start([],["legion"],"root_bend")
+	var base: Dictionary = Sim.WaveGen.wave_config(8,Sim.Maps.resolve(final.map_id),Sim.MODE_ENDLESS)
+	ok(is_equal_approx(final.wave_config(8).hp,base.hp*1.22),"final expedition pressure")
 	var normal := Sim.new()
 	ok(not normal.expedition_active(), "empty context stays ordinary")
 	ok(normal.build(Vector2i(0, 2), "turret"), "ordinary build unchanged")

@@ -1,12 +1,8 @@
 extends RefCounted
 ## Wave generator: an ENDLESS, deterministic difficulty progression.
 ##
-## Working balance hypothesis — NOT final:
-##   * health   H(n)  = 20 * 1.11^(n-1) **bounded by** a log-domain ramp:
-##                      20 * BASE^(n-1) * (p / BASE)  where p = 1 + LN(n) * (BASE-1) * SLOW
-##     The pure exponential would make wave 300 ~1e13 hp; the log ramp keeps the
-##     health curve smooth (no jump at the cap by construction) while still rising
-##     strictly every wave, so late waves are hard but reachable.
+## Health grows exponentially through 50, then follows a quadratic tail.
+## The join preserves the approximate growth rate without overflowing at high n.
 ##   * count    grows ~0.55 per wave, capped (a screen can only hold so many).
 ##   * interval between spawns shrinks slowly (floored).
 ##   * speed    grows log-linearly, capped (a hard wall on walking speed).
@@ -23,7 +19,7 @@ const BASE_HP: float = 20.0
 const HP_GROWTH: float = 1.11
 ## Log-domain ramp: p(n) = 1 + ln(n) * (HP_GROWTH - 1) * SLOW_RAMP
 const SLOW_RAMP: float = 6.0
-const HP_PER_WAVE_FLOOR: float = 0.10   ## health must strictly grow (min +10%/wave)
+const HP_PER_WAVE_FLOOR: float = 0.10   ## floor through wave 50
 const HP_MAX: float = 1.0e11            ## absolute sanity bound for the float pool
 
 const COUNT_BASE: int = 6
@@ -101,6 +97,9 @@ const HEALER_CAP: int = 4
 ## Pure health curve for wave `n` (1-based).
 static func health(n: int) -> float:
 	var w: int = maxi(1, n)
+	if w > 50:
+		var depth := float(w-50)
+		return minf(HP_MAX,health(50)*(1.0+0.11*depth+0.0018*depth*depth))
 	var x: float = float(w - 1)
 	var p: float = 1.0 + log(float(w) + 1.0) * (HP_GROWTH - 1.0) * SLOW_RAMP
 	var h: float = BASE_HP * pow(HP_GROWTH, x) * (p / HP_GROWTH)
@@ -171,8 +170,8 @@ static func wave_config(n: int, map: Dictionary = {}, mode: String = "") -> Dict
 	# Longer routes let the same tower hit several bends. Ramp after the
 	# opening so the extra exposure matters most during late challenges.
 	if campaign and map.get("id","origin") != "origin":
-		var peak := 0.32 if map.id == "fork" else 0.48
-		hp *= 1.0 + peak*smoothstep(5.0,50.0,float(w))
+		var peak := 0.60 if map.id == "fork" else 0.95
+		hp *= 1.0 + peak*smoothstep(3.0,50.0,float(w))
 	var count: int = int(opener.get("count", mini(COUNT_CAP, COUNT_BASE + int(floor(float(w - 1) * COUNT_GROWTH)))))
 	if w > JOIN_WAVE:
 		count = mini(COUNT_CAP, COUNT_BASE + int(floor(float(w - 1) * COUNT_GROWTH)))

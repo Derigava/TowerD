@@ -105,7 +105,7 @@ static func _menu_new_game(hud, map_id: String, game_mode: String) -> void:
 	if hud._menu_overlay:
 		hud._menu_overlay.close()
 	hud._sfx("wave_start")
-	hud.set_notice("%s · %s" % [String(hud.sim.Maps.resolve(map_id).get("name", map_id)), "кампания" if game_mode == "campaign" else "бесконечный"])
+	hud.set_notice("%s · %s" % [hud.tr(String(hud.sim.Maps.resolve(map_id).get("name", map_id))), hud.tr("Кампания" if game_mode == "campaign" else "Бесконечный")])
 	hud._clear_selection()
 	# Show onboarding once (persisted "seen" flag), only on a fresh first game.
 	if hud._settings_store != null and not hud._settings_store.get_bool("interface", "onboarding_seen"):

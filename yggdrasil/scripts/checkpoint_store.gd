@@ -1,7 +1,7 @@
 extends RefCounted
 ## Crash-safe checkpoint writer for M3.
 ##
-## The on-disk shell is unchanged: JSON.stringify({"format":1,"state":<snapshot>})
+## The versioned payload from checkpoint_schema.gd is
 ## written to <save>.tmp and then atomically renamed over <save>. Two properties
 ## matter:
 ##   * An unfinished *.tmp file is never a checkpoint. It is only ever used as

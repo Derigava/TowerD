@@ -6,7 +6,8 @@ const RecordStore = preload("res://scripts/record_store.gd")
 const ExpeditionStore = preload("res://scripts/expedition/store.gd")
 const ExpeditionCatalog = preload("res://scripts/expedition/catalog.gd")
 
-const SAVE_FORMAT := 1
+const Schema = preload("res://scripts/persistence/checkpoint_schema.gd")
+const SAVE_FORMAT := Schema.CURRENT
 
 var sim = Sim.new()
 var save_path := "user://checkpoint-v1.json"

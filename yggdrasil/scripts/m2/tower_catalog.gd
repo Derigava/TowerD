@@ -1,34 +1,19 @@
 extends RefCounted
-## M2 tower catalog (GDD §5). Constants only — data for the 12 NEW tower ids.
-## Access via preload (no class_name). The six M1 ids live in scripts/sim.gd.
-## Numbers are working balance hypotheses, not final balance.
-
-# 12 new towers: id -> {name (ru), cost, range, description (ru)}.
+## Subset used by the second generation attack handlers.
+const Roster = preload("res://scripts/content/towers.gd")
 const TYPES: Dictionary = {
-	"rocket": {"name": "Ракетница", "cost": 35, "range": 3.2,
-		"description": "Бьёт по площади. После обучения накапливает ракеты на орбите"},
-	"link": {"name": "Связь", "cost": 30, "range": 0.0,
-		"description": "Переносит долю урона носителя на связанные цели"},
-	"curse": {"name": "Проклятие", "cost": 28, "range": 2.2,
-		"description": "Печать копит часть полученного урона и добивает ослабленных"},
-	"fire": {"name": "Огонь", "cost": 32, "range": 3.0,
-		"description": "Поджигает тропу. Враги продолжают гореть за пределами огня"},
-	"cold": {"name": "Холод", "cost": 30, "range": 2.6,
-		"description": "Второе попадание замораживает цель и ранит соседей осколками"},
-	"electric": {"name": "Электричество", "cost": 33, "range": 2.8,
-		"description": "Цепь из трёх скачков тянется к заряженным врагам"},
-	"portal": {"name": "Временная петля", "cost": 40, "range": 0.0,
-		"description": "Возвращает врага назад вдоль дороги, в том числе за поворот"},
-	"haste": {"name": "Ускоритель", "cost": 30, "range": 2.0,
-		"description": "Аура: повышает частоту атак соседних башен с ограничением"},
-	"roots": {"name": "Корни", "cost": 16, "range": 1.8,
-		"description": "Создаёт участок периодического урона вокруг клетки"},
-	"seeds": {"name": "Семена", "cost": 14, "range": 0.0,
-		"description": "Ставит мины на клетках пути; срабатывают при проходе врага"},
-	"collector": {"name": "Сборщик", "cost": 18, "range": 2.4,
-		"description": "Аура: усиливает добычу материала от поражённых в зоне врагов"},
-	"transmute": {"name": "Трансмутация", "cost": 36, "range": 0.0,
-		"description": "Производит материал с ограниченной фиксированной частотой"},
+	"rocket": Roster.TYPES["rocket"],
+	"link": Roster.TYPES["link"],
+	"curse": Roster.TYPES["curse"],
+	"fire": Roster.TYPES["fire"],
+	"cold": Roster.TYPES["cold"],
+	"electric": Roster.TYPES["electric"],
+	"portal": Roster.TYPES["portal"],
+	"haste": Roster.TYPES["haste"],
+	"roots": Roster.TYPES["roots"],
+	"seeds": Roster.TYPES["seeds"],
+	"collector": Roster.TYPES["collector"],
+	"transmute": Roster.TYPES["transmute"],
 }
 
 # Role lists for the 12 new ids (M1 ids remain in sim.gd).

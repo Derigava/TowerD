@@ -155,7 +155,7 @@ func _payload() -> String:
 	var data: Dictionary = sim.checkpoint()
 	if data.is_empty():
 		return ""
-	return JSON.stringify({"format": SAVE_FORMAT, "state": data})
+	return Schema.encode(data)
 
 func _request_background_save() -> void:
 	var payload := _payload()
@@ -204,17 +204,8 @@ func load_checkpoint() -> bool:
 	var text := FileAccess.get_file_as_string(save_path)
 	if text.is_empty():
 		return false
-	var parsed: Variant = JSON.parse_string(text)
-	if not parsed is Dictionary:
-		return false
-	var shell: Dictionary = parsed
-	if not shell.has("state") or not (shell["state"] is Dictionary):
-		return false
-	if not shell.has("format") or not (shell["format"] is int or shell["format"] is float):
-		return false
-	if int(shell["format"]) != SAVE_FORMAT:
-		return false
-	if not sim.restore(shell["state"]):
+	var state := Schema.decode(save_path,text)
+	if state.is_empty() or not sim.restore(state):
 		return false
 	saved_revision = sim.revision
 	_writing_revision = saved_revision

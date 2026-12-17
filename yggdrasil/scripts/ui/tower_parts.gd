@@ -3,61 +3,14 @@ extends RefCounted
 # Each moving part is isolated, so mip levels never sample adjacent pieces.
 const Growth := preload("res://scripts/ui/tower_growth.gd")
 const Fx := preload("res://scripts/ui/painted_fx.gd")
-const SHEET := preload("res://assets/sprites/assemblies.png")
-const SUPPORT := preload("res://assets/sprites/artifacts.png")
-const FOUNDATIONS := preload("res://assets/sprites/foundations.png")
-# Transparent gutters measured on the painted sheet. The two stems at either
-# edge of a foundation must not bleed into its neighbour when zoomed out.
-const PLINTH := {
-	"turret":Rect2i(12,35,317,218), "laser":Rect2i(333,40,318,215), "rocket":Rect2i(654,40,317,211),
-	"tentacles":Rect2i(976,40,312,211), "curse":Rect2i(1293,40,326,215), "link":Rect2i(1621,40,318,212),
-	"fire":Rect2i(7,295,323,215), "cold":Rect2i(333,295,318,219), "electric":Rect2i(652,295,322,215),
-	"slow":Rect2i(975,295,316,214), "haste":Rect2i(1295,295,319,214), "portal":Rect2i(1618,295,322,216),
-	"roots":Rect2i(8,556,323,215), "seeds":Rect2i(332,557,321,213), "collector":Rect2i(654,557,319,216),
-	"poison":Rect2i(974,557,315,215), "transmute":Rect2i(1293,557,324,215), "expander":Rect2i(1620,557,317,220)
-}
-const FOOT := ["_brass","_veil","_ice","_leaf"]
-const PARTS := {
-	"_brass":Rect2i(12,48,302,231), "_veil":Rect2i(322,25,298,256),
-	"_ice":Rect2i(633,34,302,250), "_leaf":Rect2i(948,33,302,245),
-	"turret":Rect2i(1,328,311,258), "rocket":Rect2i(316,327,297,260),
-	"laser":Rect2i(627,310,308,290), "electric":Rect2i(938,296,316,306),
-	"fire":Rect2i(5,609,306,318), "cold":Rect2i(313,608,299,312),
-	"curse":Rect2i(615,645,337,250), "tentacles":Rect2i(954,605,298,304),
-	"roots":Rect2i(2,930,300,318), "seeds":Rect2i(313,926,296,315),
-	"poison":Rect2i(643,918,283,320), "slow":Rect2i(964,913,270,318)
-}
-const AUX := ["portal","haste","link","collector","transmute","expander"]
-static var _cache := {}
+const Atlas := preload("res://scripts/content/tower_atlas.gd")
+const PLINTH := Atlas.PLINTH
 
 static func part(id: String) -> Texture2D:
-	if _cache.has(id):
-		return _cache[id]
-	var image: Image
-	if PARTS.has(id):
-		image = SHEET.get_image().get_region(PARTS[id])
-	else:
-		var i := AUX.find(id)
-		if i < 0:
-			return null
-		image = SUPPORT.get_image().get_region(Rect2i(i%3*512, floori(i/3.0)*512,512,512))
-	image.generate_mipmaps()
-	_cache[id] = ImageTexture.create_from_image(image)
-	return _cache[id]
+	return Atlas.part(id)
 
-static func base(id: String, learned: bool = false) -> Texture2D:
-	if learned and PLINTH.has(id):
-		var key := "foundation/"+id
-		if not _cache.has(key):
-			var image := FOUNDATIONS.get_image().get_region(PLINTH[id])
-			image.generate_mipmaps()
-			_cache[key] = ImageTexture.create_from_image(image)
-		return _cache[key]
-	match id:
-		"tentacles","curse","link","portal": return part(FOOT[1])
-		"cold","electric","laser","slow","haste": return part(FOOT[2])
-		"roots","seeds","collector","poison","expander": return part(FOOT[3])
-		_: return part(FOOT[0])
+static func base(id: String, learned := false) -> Texture2D:
+	return Atlas.base(id, learned)
 
 static func _draw_base(c: CanvasItem, id: String, center: Vector2, cell: float,
 		tint: Color, learned: bool) -> void:

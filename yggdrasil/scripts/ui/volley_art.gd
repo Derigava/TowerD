@@ -7,6 +7,7 @@ const Magic := preload("res://scripts/ui/invocation.gd")
 const Art := preload("res://scripts/ui/bond_art.gd")
 const Fx := preload("res://scripts/ui/painted_fx.gd")
 const Tendril := preload("res://scripts/ui/tendril.gd")
+const Impacts := preload("res://scripts/ui/impacts.gd")
 const JADE := Color("9edab6")
 const AMBER := Color("f5a751")
 
@@ -112,6 +113,12 @@ static func draw(c,v,reduced: bool) -> void:
 				Tendril.draw(c,{"start":c._w2s(f.from+Fx.pivot("tentacles")),"goal":q,"phase":progress},u,reduced)
 			"flare":
 				Magic.paint(c,Magic.EMBER,q,u*0.37,alpha,0.3)
+			"rocket_boom":
+				if not reduced:
+					Art.light(c,q,u*(0.58+0.22*(1.0-progress)),Color("ff8829"),0.5*alpha)
+					if c._light.active:
+						c._light.ripple(q,u*1.05,progress)
+				Impacts.draw_blast(c,q,u,progress,reduced)
 			"nova":
 				Art.light(c,q,u*1.25,AMBER,0.68*alpha)
 				Magic.paint(c,Magic.SMOKE,q-Vector2(0,u*progress*0.35),u*(0.65+progress*0.95),alpha*0.82)

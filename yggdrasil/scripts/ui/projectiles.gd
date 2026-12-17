@@ -138,6 +138,9 @@ static func _ember(c: CanvasItem,d: Dictionary,s: float,reduced: bool) -> void:
 				continue
 			var ash := p-dir*gap+side*sin(i*5.2+u*3.0)*u*s*0.21+Vector2.UP*s*0.4*u*u
 			c.draw_line(ash,ash+dir*s*0.16,Color(1.0,0.63,0.19,0.88*(1.0-u)),1.5,true)
+	if not reduced and c._combat_atlas.baked:
+		c._combat_atlas.stamp(c,c._combat_atlas.FLAME,p-dir*s*.31,s*1.45,d.phase,1.0,d.rot)
+		return
 	var wave := 0.0 if reduced else sin(d.phase*15.0)
 	_stamp(c,ART,FLAME,p,d.rot-PI/2+wave*0.13,Vector2(0.61,1.05+0.12*wave)*s,Vector2(0.36,0.85))
 	c.draw_circle(p,s*0.115,Color("ffe791"),true,-1,true)

@@ -38,6 +38,7 @@ func tick(s,dt: float) -> void:
 			continue
 		if action.mode=="shell" and not stasis.is_empty() and _frozen(action.p): continue
 		action.age += dt
+		var previous_flash = flashes.back() if not flashes.is_empty() else null
 		if action.mode=="shell":
 			_shell(s,action)
 		elif action.mode=="orbit":
@@ -53,6 +54,10 @@ func tick(s,dt: float) -> void:
 		else:
 			running.remove_at(i)
 			continue
+		# Preserve the recipe on each impact, even after its caster expires.
+		for j in range(flashes.size()-1,-1,-1):
+			if is_same(flashes[j],previous_flash): break
+			flashes[j].combo_art = action.get("code",action.get("recipe",""))
 		if action.age>=action.life:
 			running.remove_at(i)
 
@@ -95,6 +100,7 @@ func _shell(s,a: Dictionary) -> void:
 	if u>=1.0:
 		for e in s._targets_in_range(a.p,0.95,"area"):
 			s._damage(e,a.power)
+		flash("rocket_boom",a.p,a.p,0.32)
 		flash("flare",a.p,a.p,0.24)
 
 # A different part of the attack is carried by each kind of initiator.
@@ -181,6 +187,7 @@ func _orbit(s,a: Dictionary) -> void:
 		var list: Array = s._targets_in_range(a.origin,maxf(3.25,a.origin.distance_to(a.aim)+0.3),"single",s.TARGET_PRIORITY_MAX_HP)
 		if not list.is_empty():
 			var e: Dictionary = list[0]
+			s.memory.world.break_guard(s,e,a.code)
 			var q: Vector2 = s._e_pos(e)
 			if a.prism:
 				flash("ray",a.p,q,0.26)
@@ -199,8 +206,10 @@ func _orbit(s,a: Dictionary) -> void:
 				s._damage(e,a.power*0.14)
 	if t<a.life:
 		return
+	flash("rocket_boom",a.p,a.p,0.36)
 	flash("nova",a.p,a.p,0.49)
 	for e in s._targets_in_range(a.p,a.r,"area"):
+		s.memory.world.break_guard(s,e,a.code)
 		s._damage(e,a.power*(1.32 if a.prism else 1.06))
 		if a.effect=="stun":
 			Talents.hold(e,"shock",0.9)

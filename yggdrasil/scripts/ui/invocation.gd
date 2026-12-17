@@ -19,12 +19,15 @@ static func paint(c: CanvasItem, tile: int, p: Vector2, height: float, alpha: fl
 	c.draw_texture_rect(image,Rect2(-size*0.5,size),false,Color(color,clampf(alpha,0,1)))
 	c.draw_set_transform(Vector2.ZERO)
 
+static func bolt_point(a: Vector2,b: Vector2,k: int,t: float) -> Vector2:
+	var side := a.direction_to(b).orthogonal()*minf(a.distance_to(b)*0.1,12)
+	var x := k/9.0
+	return a.lerp(b,x)+side*sin(PI*x)*sin(k*2.45+t*13)
+
 static func _bolt(c: CanvasItem,a: Vector2,b: Vector2,ink: Color,t: float,alpha: float) -> void:
 	var points := PackedVector2Array()
-	var side := a.direction_to(b).orthogonal()*minf(a.distance_to(b)*0.1,12)
 	for k in 10:
-		var x := k/9.0
-		points.append(a.lerp(b,x)+side*sin(PI*x)*sin(k*2.45+t*13))
+		points.append(bolt_point(a,b,k,t))
 	c.draw_polyline(points,Color(ink,alpha*0.32),5,true)
 	c.draw_polyline(points,Color(Art.PALE,alpha),1.5,true)
 

@@ -245,7 +245,7 @@ static func fire(s, cell: Vector2i, target: Dictionary) -> bool:
 			d = p.distance_to(Geometry2D.get_closest_point_to_segment(p,origin,end))
 		if d > radius:
 			continue
-		s.memory.world.break_guard(s,e,group.code)
+		if group.code[0]!="R": s.memory.world.break_guard(s,e,group.code)
 		hits.append(p)
 		targets.append(e.id)
 		victims.append(e)

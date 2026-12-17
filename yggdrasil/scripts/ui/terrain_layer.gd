@@ -87,6 +87,8 @@ static func draw_path(h) -> void:
 	var data: Dictionary = _terrain_data(h)
 	var layout: Dictionary = data["layout"]
 	h._forest.prepare(layout,Vector2(h._bw,h._bh))
+	h._sky.meadow.update(h,h._forest,grid_building(h))
+	h._sky.environment(h)
 	h._forest.ground(h,h._origin,h._cell)
 	var cmd_key: Array = [data["key"], h._origin, h._cell]
 	if data.get("cmd_key") != cmd_key:
@@ -122,6 +124,11 @@ static func draw_path(h) -> void:
 			preload("res://scripts/ui/reaction_art.gd").rift(h,p0,h._cell,h.sim.memory.reactions.rift_age)
 		var r: Rect2 = rf.rect
 		r = Rect2(p0+(r.position-p0)*(1+h._world.pressure*0.16),r.size*(1+h._world.pressure*0.16))
+		if h._light.active:
+			# Dark opening in the 1536 × 1024 artwork, including pressure scaling.
+			var core := r.position+r.size*Vector2(0.49,0.59)
+			h._light.ripple(core,r.size.x*.136,-1.0)
+			h._light.point(core,r.size.x*.27,Color("c12394"),.23)
 		h.draw_texture_rect(rf.texture,r,false,Color.WHITE.lerp(Color("e698ba"),h._world.pressure*0.66))
 		draw_motes(h, r.get_center(), Color("df9eb5"), true)
 	else:

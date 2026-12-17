@@ -1,5 +1,5 @@
 extends SceneTree
-## -- serpentine campaign old|41 all|visible|turret|ice. No upgrades, overlap or spells.
+## -- serpentine campaign old|41 all|visible|turret|ice. Optional upgrades for the isolated ice50 benchmark.
 const Sim = preload("res://scripts/sim.gd")
 
 class Baseline extends "res://scripts/sim.gd":
@@ -8,11 +8,12 @@ class Baseline extends "res://scripts/sim.gd":
 
 func _initialize():
 	var args = OS.get_cmdline_user_args()
-	if args.size() not in [4,5] or args[3] not in ["all","visible","turret","ice","ice50"]:
-		printerr("Usage: -- MAP MODE old|SEED all|visible|turret|ice|ice50 [random|combo]")
+	if (args.size()==5 and (args[3]!="ice50" or args[4] not in ["random","combo","solo"])) or args.size() not in [4,5] or args[3] not in ["all","visible","turret","ice","ice50"]:
+		printerr("Usage: -- MAP MODE old|SEED all|visible|turret|ice|ice50 [random|combo|solo]")
 		quit(1)
 		return
 	var s = Baseline.new() if "old" in args else Sim.new()
+	if "solo" in args: s=preload("res://tests/solo_sim.gd").new()
 	s.new_game(args[0],args[1])
 	if args[2]!="old": s.wave_seed=int(args[2])
 	var opening = []

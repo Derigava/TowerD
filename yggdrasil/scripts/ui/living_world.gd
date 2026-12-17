@@ -7,6 +7,14 @@ const Art := preload("res://scripts/ui/bond_art.gd")
 const MAX_PATCHES := 28
 static var tiles: Array[Texture2D] = []
 var patches := []
+# Unlike scorch decals, successive impacts at one position must not merge.
+var gusts := PackedVector4Array()
+
+func _gust(p: Vector2,delay: float,force: float) -> void:
+	if gusts.size()>=24:
+		gusts.remove_at(0)
+	gusts.append(Vector4(p.x,p.y,age+delay,force))
+
 var _last := []
 var _board := {}
 var feet := {}
@@ -52,17 +60,22 @@ static func stamp(c: CanvasItem,idx: int,p: Vector2,w: float,tilt: float,alpha: 
 	c.draw_set_transform(Vector2.ZERO)
 
 func _mark(p: Vector2,ice: bool,delay: float,strong: bool) -> void:
+	_gust(p,delay,(-1.0 if ice else 1.0)*(1.32 if strong else .24))
 	var seed := int(p.x*419+p.y*37)
 	var life := (6.0 if ice else 9.0)+(2.0 if strong else 0.0)
 	for mark in patches:
-		if p.distance_squared_to(mark.p)<0.18 and mark.ice==ice:
-			mark.until = maxf(mark.until,age+delay+life)
-			mark.big = strong or mark.big
+		# Ordinary fire must never refresh a combo-sized scar.
+		if mark.big==strong and mark.ice==ice and p.distance_squared_to(mark.p)<0.18:
+			# The old mark remains unchanged until the projectile arrives.
+			var hits: Array = mark.pending
+			if hits.size()>=12:
+				hits.pop_front()
+			hits.append([age+delay,life])
 			return
 	if patches.size()>=MAX_PATCHES:
 		patches.pop_front()
 	patches.append({"p":p,"ice":ice,"big":strong,"idx":posmod(seed,3)+(3 if ice else 0),
-		"tilt":0.24*sin(seed),"start":age+delay,"until":age+delay+life})
+		"tilt":0.24*sin(seed),"start":age+delay,"last_hit":age+delay,"pending":[],"until":age+delay+life})
 
 func _observe(shots: Array) -> void:
 	# Shots are appended in order. A long combo can outlast fast projectiles
@@ -81,12 +94,14 @@ func _observe(shots: Array) -> void:
 	for i in range(first,shots.size()):
 		var shot: Dictionary = shots[i]
 		var kind: String = shot.get("kind","")
-		if kind not in ["fire","cold","rocket","combo","nova"] or not shot.has("to"):
+		if kind not in ["fire","cold","rocket","combo","nova","electric","resonance"] or not shot.has("to"):
 			continue
 		var source: Vector2 = shot.from
 		var dst: Vector2 = shot.to
 		var dist := source.distance_to(dst)
-		if kind=="combo":
+		if kind in ["electric","resonance"]:
+			_gust(dst,0,.17)
+		elif kind=="combo":
 			var code: String = shot.get("code","")
 			if code.contains("I"):
 				_mark(dst+Vector2(0.18,0.06),true,Chorus.IMPACT,true)
@@ -95,7 +110,7 @@ func _observe(shots: Array) -> void:
 		elif kind=="nova":
 			_mark(dst,false,0,true)
 		elif kind=="rocket":
-			_mark(dst,false,clampf(dist*0.08,0.20,0.30),false)
+			_mark(dst,false,clampf(.25*clampf(dist/3.,.78,1.15),.20,.30),false)
 		else:
 			_mark(dst,kind=="cold",clampf(dist*0.055,0.065,0.19),false)
 
@@ -106,6 +121,7 @@ func tick(s,dt: float,animated: bool,fx: bool) -> void:
 	if not is_same(_board,s.towers):
 		_board = s.towers
 		patches.clear()
+		gusts.clear()
 		_last.clear()
 		feet.clear()
 		health = hp
@@ -116,6 +132,9 @@ func tick(s,dt: float,animated: bool,fx: bool) -> void:
 	if dt<=0:
 		return
 	age += dt
+	for i in range(gusts.size()-1,-1,-1):
+		if age-gusts[i].z>1.45:
+			gusts.remove_at(i)
 	wound = 1.0 if hp<health else maxf(0,wound-dt*0.87)
 	health = hp
 	pressure = move_toward(pressure,stage/5.0,dt*0.24)
@@ -134,11 +153,21 @@ func tick(s,dt: float,animated: bool,fx: bool) -> void:
 					var amount := 1-smoothstep(0.27,1.17,(Vector2(cell)+Vector2.ONE*0.5).distance_to(pos))
 					if amount>0:
 						feet[cell] = maxf(feet.get(cell,0.0),amount)
-	for i in range(patches.size()-1,-1,-1):
-		if patches[i].until<=age:
-			patches.remove_at(i)
 	if fx:
 		_observe(s.shots)
+	for i in range(patches.size()-1,-1,-1):
+		var mark: Dictionary = patches[i]
+		var hits: Array = mark.pending
+		for j in range(hits.size()-1,-1,-1):
+			var hit: Array = hits[j]
+			if hit[0]>age:
+				continue
+			mark.last_hit = maxf(mark.last_hit,hit[0])
+			mark.start = minf(mark.start,hit[0])
+			mark.until = maxf(mark.until,hit[0]+hit[1])
+			hits.remove_at(j)
+		if mark.until<=age and hits.is_empty():
+			patches.remove_at(i)
 
 func ground(c: CanvasItem,origin: Vector2,u: float,reduced: bool) -> void:
 	for mark in patches:
@@ -146,10 +175,10 @@ func ground(c: CanvasItem,origin: Vector2,u: float,reduced: bool) -> void:
 		if elapsed<=0:
 			continue
 		var alpha := smoothstep(0,0.19,elapsed)*smoothstep(0,2.9,mark.until-age)
-		var size := u*(1.35 if mark.big else 0.89)*(0.68+0.32*smoothstep(0,0.44,elapsed))
+		var size := u*(1.35 if mark.big else 0.53)*(0.68+0.32*smoothstep(0,0.44,elapsed))
 		var p: Vector2 = origin+mark.p*u
-		stamp(c,mark.idx,p,size,mark.tilt,alpha*(0.49 if reduced else 0.79))
-		if not reduced and elapsed<1.85:
+		stamp(c,mark.idx,p,size,mark.tilt,alpha*(1.0 if mark.big else .54)*(0.49 if reduced else 0.79))
+		if mark.big and not reduced and elapsed<1.85:
 			var strength := (1-smoothstep(0.08,1.85,elapsed))*alpha
 			if mark.ice:
 				Magic.paint(c,Magic.ICE,p-Vector2(0,u*0.07),size*0.21,strength*0.63)

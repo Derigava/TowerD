@@ -24,11 +24,20 @@ static func stream(h,a: Vector2,b: Vector2,dps: float,alpha: float,relay := fals
 		return
 	var hot := clampf(log(1.0+dps/15.0)/4.3,0,1)
 	var col := ink(dps)
+	if h._light.active:
+		h._light.beam(a,b,h._cell*(.46+.34*hot),col,alpha*(.42+.32*hot))
+		h._light.point(b,h._cell*1.06,col,alpha*.55)
 	var w := maxf(1.1,h._cell*(0.019+0.033*hot)*(0.72 if relay else 1.0))
 	if not h._reduced_effects:
 		h.draw_line(a,b,Color(col,alpha*0.17),w*5.3,true)
 	h.draw_line(a,b,Color(col,alpha*0.87),w*2.4,true)
 	h.draw_line(a,b,Color("ffffed",alpha),w*0.78,true)
+	if not h._reduced_effects:
+		var phase := fposmod(h._painted_fx.clock*2.6,1.0)
+		var pulse := a.lerp(b,phase)
+		var fade := sin(phase*PI)*alpha
+		h.draw_line(a.lerp(b,maxf(0,phase-.18)),pulse,Color(col,fade*.52),w*3.4,true)
+		h.draw_circle(pulse,w*1.28,Color("fffbdc",fade),true,-1,true)
 	Art.light(h,b,h._cell*(0.12+0.14*hot),col,0.71*alpha)
 
 static func links(h,lasers) -> void:

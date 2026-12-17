@@ -79,6 +79,7 @@ static func draw_shots(h) -> void:
 	if h.sim.has_method("try_combo"):
 		h.LaserArt.links(h,h.sim.lasers)
 		h.VolleyArt.draw(h,h.sim.volley,h._reduced_effects)
+		h._combo_energy.draw(h,h.sim.volley)
 
 static func _flush_sprite_batch(h, batch: Dictionary) -> void:
 	var idx: PackedInt32Array = batch["idx"]
@@ -161,6 +162,15 @@ static func draw_painted_fx(h) -> void:
 			_flush_sprite_batch(h, batch)
 			h.BondArt.light(h,d.center,h._cell*0.24,h.BondArt.ink("laser"),d.alpha)
 			continue
+		if h._light.active and d.kind in ["rocket","fire","cold","poison","curse"]:
+			if d.tag=="boom":
+				h._light.ripple(d.center,h._cell*1.02,clampf((1.0-d.alpha)/.85,0,1))
+			var contact: bool = d.tag in ["boom","impact"]
+			var radius := 1.25 if d.tag=="boom" else (1.52 if contact else 1.05)
+			var ink: Color = h.PaintedFx.tint_for(d.kind)
+			if d.kind in ["rocket","fire"]:
+				ink = Color("ff6319") if contact else Color("ff8829")
+			h._light.point(d.center,h._cell*radius,ink,d.alpha if contact else .67)
 		if h.Projectiles.draw(h,d,h._cell,h._reduced_effects) or h.Impacts.draw(h,d,h._cell,h._reduced_effects):
 			_flush_sprite_batch(h, batch)
 			continue

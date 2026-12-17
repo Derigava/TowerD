@@ -64,11 +64,14 @@ func _initialize() -> void:
 	for j in 30:
 		s.volley.tick(s,1.0/60)
 	check(clone.hp<hp and s.volley.running.is_empty() and s.shots.back().kind=="nova","detonation once")
+	check(s.volley.flashes.any(func(f): return f.kind=="rocket_boom"),"orbital rocket carries blast")
+	s.volley.flashes.clear()
 	hp = clone.hp
 	Talents.repeat_shot(s,Launcher,rack)
 	check(rack.satellites==4 and clone.hp==hp,"solo shot in flight")
 	s.volley.tick(s,0.25)
 	check(clone.hp<hp,"solo shot lands")
+	check(s.volley.flashes.any(func(f): return f.kind=="rocket_boom"),"salvo rocket shows blast")
 	clone.curse = 3.0
 	clone.doom = 0.45
 	clone.debt = 0.0

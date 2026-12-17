@@ -193,6 +193,7 @@ func refract(s,road,c: Vector2i,e: Dictionary,heat: float) -> float:
 		e.mirrored=true
 		e.rush=0.85
 		s._ramp.erase(c)
+		if s.lasers.active.has(c): s.lasers.active[c].age=0.0
 		var site: Dictionary=road.under(e,true)
 		site.mirror=3.0
 		if "loop" in s.memory.known: echo_light(s,e)

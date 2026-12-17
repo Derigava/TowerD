@@ -250,10 +250,13 @@ func adapt(s,e: Dictionary,known: Array,dt: float) -> void:
 			currents.thaw(s,e)
 
 func break_guard(s,e: Dictionary,code: String) -> void:
-	var active := e.has("cracked") or e.has("charred") or e.has("purged")
 	if e.erase("resonance"):
 		e.erase("beats")
 		s.volley.flash("breach",s._e_pos(e),s._e_pos(e),0.28)
+	if s.memory.known.is_empty():
+		e.erase("rush")
+		return
+	var active := e.has("cracked") or e.has("charred") or e.has("purged")
 	if "F" in code and "I" in code and "frost" in s.memory.known and "fire" in s.memory.known:
 		var z:=road.under(e,true)
 		z.erase("thaw")

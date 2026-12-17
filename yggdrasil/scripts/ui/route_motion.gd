@@ -74,6 +74,7 @@ func draw(c,reduced: bool) -> void:
 					continue
 				points = on_road(points,c.sim.road_strokes)
 				var pulse: Vector2 = c._w2s(position(points,u))
+				c._light.point(pulse,unit*1.45,Color("68baff"),opacity)
 				Art.light(c,pulse,unit*0.34,Color("caddea"),opacity)
 				if not reduced:
 					for j in range(1,8):
@@ -86,6 +87,15 @@ func draw(c,reduced: bool) -> void:
 			"electric","resonance":
 				a += Vector2.UP*unit*0.36
 				b += Vector2.UP*unit*0.24
+				c._light.beam(a,b,unit*.85,Color("a5cfff"),opacity*.54)
+				c._light.point(b,unit*1.8,Color("acdeff"),opacity*.62)
 				if not reduced:
 					Magic._bolt(c,a,b,Color("ffb548"),u,opacity)
+					if c._combat_atlas.baked:
+						# Anchor the branch to vertex 6 of the main bolt.
+						var fork := Magic.bolt_point(a,b,6,u)
+						var side := a.direction_to(b).orthogonal()*unit*.19
+						Magic._bolt(c,fork,b+side,Color("ffcf68"),u*.7,opacity*.53)
+						c._combat_atlas.stamp(c,c._combat_atlas.SPARK,b,unit*.86,u,opacity)
+						continue
 				Magic.paint(c,Magic.BOLT,b-Vector2.DOWN*unit*0.15,unit*0.55,opacity*0.82)

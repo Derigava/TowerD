@@ -76,10 +76,10 @@ func prepare(layout: Dictionary, dimensions: Vector2) -> void:
 		return
 	_prepared_ref = layout
 	_prepared_dims = dimensions
-	_generation += 1
 	var key := [layout.cells,layout.edges,dimensions]
 	if key == _route:
 		return
+	_generation += 1
 	_route = key
 	_paths = Road.strokes(layout)
 	_decor.clear()
@@ -104,21 +104,11 @@ func prepare(layout: Dictionary, dimensions: Vector2) -> void:
 					_tufts.append([patch,rng.randf(),Vector2i((p*2).floor()),normal*side])
 					if rng.randf()<0.066:
 						_decor.append([1 if rng.randf()<0.85 else 2,p+normal*side*0.04,rng.randf_range(0.18,0.35)])
-	for side in [0,1]:
-		for j in 7:
-			var x := (j+rng.randf_range(0.1,0.9))*dimensions.x/7.0
-			var pos := Vector2(x,rng.randf_range(0.22,0.88) if side==0 else dimensions.y-rng.randf_range(0.01,0.56))
-			if _near_path(pos,1.02):
-				continue
-			var index: int = [3,0,1,4,5,0,2,1,3,0][(j+side*4)%10]
-			_decor.append([index,pos,rng.randf_range(0.68,1.32)])
-			for n in rng.randi_range(1,3):
-				var q := pos+Vector2(rng.randf_range(-0.69,0.69),rng.randf_range(0,0.19))
-				_decor.append([rng.randi_range(0,2),q,rng.randf_range(0.25,0.65)])
-	for i in 20:
-		var p := Vector2(rng.randf_range(0.4,dimensions.x-0.4),rng.randf_range(0.9,dimensions.y-0.75))
-		if not _near_path(p,0.8):
-			_decor.append([rng.randi_range(0,2),p,rng.randf_range(0.3,0.57)])
+	# Small stones and mushrooms remain among the procedural clumps.
+	for i in 30:
+		var p := Vector2(rng.randf_range(.4,dimensions.x-.4),rng.randf_range(.3,dimensions.y-.3))
+		if not _near_path(p,.62):
+			_decor.append([0 if rng.randf()<.68 else 2,p,rng.randf_range(.21,.49)])
 	_decor.sort_custom(func(a,b): return a[1].y < b[1].y)
 
 func _build_ground(origin: Vector2, unit: float, key: Array) -> void:

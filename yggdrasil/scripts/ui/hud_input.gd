@@ -154,11 +154,8 @@ static func _update_hover(hud, p: Vector2) -> void:
 
 static func _handle_tap(hud, p: Vector2) -> void:
 	var m = hud._active_modal()
-	if m == hud.MODAL_PAUSE and hud._mobile and hud._board_viewport().has_point(p):
-		hud._toggle_pause()
-		return
 	if m != hud.MODAL_NONE:
-		# confirm / end / pause own the input; their own Buttons handle clicks
+		# confirm / end own the input; their own Buttons handle clicks
 		return
 	if hud._bag_panel != null and hud._bag_panel.visible and hud._bag_panel.get_rect().has_point(p):
 		return

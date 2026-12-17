@@ -14,11 +14,11 @@ const HudDraw := preload("res://scripts/ui/hud_draw.gd")
 # ==========================================================================
 var _event_caption_left := 0.0
 var _event_focus := ""
-var _event_hint := false
 var _intro = preload("res://scripts/ui/event_intro.gd").new()
 var _intro_queue := []
 
 func _ready() -> void:
+	_combat_atlas.prepare(self)
 	add_child(_intro)
 	_intro.hide()
 	# Own the rect explicitly: full-rect anchors on a late-sized Control parent
@@ -134,7 +134,6 @@ func _clear_event_banner() -> void:
 
 func world_event(id: String) -> void:
 	if not _ok() or id.is_empty(): return
-	_event_hint=false
 	_event_focus=id
 	_event_caption_left=7.0
 	if not journal.events.has(id) and id not in _intro_queue:
@@ -206,6 +205,10 @@ func _on_vp_resized() -> void:
 # ==========================================================================
 func _setup_nodes() -> void:
 	_sky.setup(self)
+	_light.setup(self)
+	_enemy_materials.setup(self)
+	_tower_energy.setup(self)
+	_combo_energy.setup(self)
 	Widgets.setup_nodes(self)
 	_btn_wave.pressed.connect(_start_wave)
 
@@ -233,6 +236,7 @@ func _draw() -> void:
 	# S7: the whole band between the command bar and the shop is the painted
 	# glade, drawn once (no repeated grass squares, no seam). The board keeps its
 	# coordinates and is drawn on top of it.
+	_light.begin(self)
 	_board_backdrop()
 	_draw_board()
 	if _ok():
@@ -267,7 +271,9 @@ func _draw() -> void:
 				_draw_combo(event)
 			_draw_chorus_names()
 		# HP — поверх эффектов: полоска здоровья всегда читается в бою.
-		_draw_enemy_hp_over_fx()
+		_light.finish()
+		if not _light.active:
+			_draw_enemy_hp_over_fx()
 		_draw_preview()
 		if sim.has_method("try_combo"):
 			var dragging_laser := _drag_on and _drag_type=="laser"
@@ -284,11 +290,9 @@ func _draw() -> void:
 		draw_string(_font_mono, Vector2(PAD, H - PALETTE_H - 8), "%d FPS" % Engine.get_frames_per_second(), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, C_PAPER)
 
 	# Exactly one modal draws at a time, mirroring _sync_modals()/_active_modal():
-	# confirm > end > legend > pause. The end panel is a child Control and needs
+	# confirm > end. The end panel is a child Control and needs
 	# no canvas dim; the others are drawn here.
 	match _active_modal():
-		MODAL_PAUSE:
-			_draw_pause_overlay(W, H)
 		MODAL_CONFIRM:
 			_draw_dim(W, H)
 		_:
@@ -498,7 +502,6 @@ func _draw_bars(W: float, H: float) -> void: HudDraw._draw_bars(self, W, H)
 func _chip(lbl: Label, sb: StyleBox) -> void: HudDraw._chip(self, lbl, sb)
 func theme_meters() -> Array: return HudDraw.theme_meters(self)
 func _draw_tree_mark(c: Vector2, s: float) -> void: HudDraw._draw_tree_mark(self, c, s)
-func _draw_pause_overlay(W: float, H: float) -> void: HudDraw._draw_pause_overlay(self, W, H)
 func _draw_dim(W: float, H: float, a: float = 0.6) -> void: HudDraw._draw_dim(self, W, H, a)
 func _text_c(font: Font, center: Vector2, s: String, size_px: int, col: Color) -> void: HudDraw._text_c(self, font, center, s, size_px, col)
 

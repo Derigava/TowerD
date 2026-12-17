@@ -33,7 +33,7 @@ func _ready() -> void:
 	if hud != null:
 		hud.expedition_store = expedition_store
 	_connect_expedition_ui()
-	var has_save := saved_revision >= 0
+	var has_save: bool = saved_revision >= 0 and sim.phase not in ["win","loss"]
 	_normal_has_save = has_save
 	if get_tree().current_scene == self and not save_path.is_empty():
 		get_node("/root/AudioEngine").start_score()

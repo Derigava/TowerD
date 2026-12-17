@@ -1,10 +1,6 @@
 extends "res://scripts/ui/menu_overlay_base.gd"
 
 var book_page := 0
-var _return_to_glossary := true
-
-signal restart_run
-signal switch_run
 const MenuMaps := preload("res://scripts/ui/menu_maps.gd")
 const MenuJournal := preload("res://scripts/ui/menu_journal.gd")
 
@@ -33,11 +29,7 @@ func open(screen: String = "menu") -> void:
 
 func back() -> void:
 	if _screen in ["branches","enemies","combos","events","vows"]:
-		if _return_to_glossary:
-			open("glossary")
-		else:
-			_return_to_glossary = true
-			open("menu")
+		open("glossary")
 	elif _screen != "menu":
 		open("menu")
 	elif can_continue:
@@ -269,23 +261,11 @@ func _grove_button(b: Button, primary: bool, height: float = 44.0) -> void:
 func _build_menu(vb: VBoxContainer) -> void:
 	_crest(vb)
 	_title(vb, "ИГГДРАСИЛЬ")
-	var btn_continue := Kit.button("Продолжить игру", Vector2(0, 44), true)
-	btn_continue.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_grove_button(btn_continue, true)
-	btn_continue.pressed.connect(func() -> void: continue_requested.emit())
-	btn_continue.visible = can_continue
-	vb.add_child(btn_continue)
-	if can_continue and _sim != null and not _sim.expedition_active() and restart_run.get_connections().size()>0:
-		var actions := HBoxContainer.new()
-		vb.add_child(actions)
-		var restart := Kit.button("Сброс",Vector2(0,34))
-		var mode := Kit.button("В бесконечный" if _sim.mode=="campaign" else "В кампанию",Vector2(0,34))
-		for b in [restart,mode]:
-			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			actions.add_child(b)
-		mode.disabled = _sim.waves_in_flight()
-		restart.pressed.connect(func(): restart_run.emit())
-		mode.pressed.connect(func(): switch_run.emit())
+	if can_continue:
+		var resume := Kit.button("Продолжить игру", Vector2(0,44),true)
+		_grove_button(resume,true)
+		resume.pressed.connect(func(): continue_requested.emit())
+		vb.add_child(resume)
 	var btn_new := Kit.button("Новая игра", Vector2(0, 44))
 	btn_new.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn_new.pressed.connect(func() -> void: open("maps"))
@@ -297,32 +277,13 @@ func _build_menu(vb: VBoxContainer) -> void:
 	_grove_button(expedition, false)
 	expedition.pressed.connect(func() -> void: expedition_requested.emit())
 	vb.add_child(expedition)
-	var book_row := HBoxContainer.new()
-	book_row.add_theme_constant_override("separation",8)
-	vb.add_child(book_row)
-	var branches := Kit.button("Шесть ветвей",Vector2(0,42))
-	branches.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	branches.pressed.connect(func() -> void:
-		_return_to_glossary = false
-		open("branches"))
-	book_row.add_child(branches)
 	var book := Kit.button("Глоссарий",Vector2(0,42))
-	book.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	book.pressed.connect(func() -> void:
-		_return_to_glossary = false
-		open("glossary"))
-	book_row.add_child(book)
-	var utility := HBoxContainer.new()
-	utility.add_theme_constant_override("separation",8)
-	vb.add_child(utility)
+	book.pressed.connect(func(): open("glossary"))
+	vb.add_child(book)
 	var btn_settings := Kit.button("Настройки", Vector2(0, 40))
 	btn_settings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn_settings.pressed.connect(func() -> void: open("settings"))
-	utility.add_child(btn_settings)
-	var btn_onboarding := Kit.button("Обучение", Vector2(0, 40))
-	btn_onboarding.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn_onboarding.pressed.connect(func() -> void: onboarding_requested.emit())
-	utility.add_child(btn_onboarding)
+	vb.add_child(btn_settings)
 	var btn_exit := Kit.button("Выход", Vector2(0, 44))
 	btn_exit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn_exit.pressed.connect(func() -> void: exit_requested.emit())
@@ -333,18 +294,11 @@ func _build_menu(vb: VBoxContainer) -> void:
 		for node in vb.get_children():
 			if node is Button or node is TextureRect:
 				node.custom_minimum_size.y = 35
-		for child in book_row.get_children():
-			if child is Button:
-				child.custom_minimum_size.y = 35
 	if _viewport_size().y < 500:
 		vb.add_theme_constant_override("separation",3)
 		for node in vb.get_children():
 			if node is Button or node is TextureRect:
 				node.custom_minimum_size.y = 28
-		for child in book_row.get_children():
-			if child is Button:
-				child.custom_minimum_size.y = 28
-	
 
 ## Localised string with an in-code fallback (the sim's own Russian value).
 func _l10n(key: String, fallback: String) -> String:
@@ -374,9 +328,16 @@ func _build_settings(vb: VBoxContainer) -> void:
 			col.add_child(Kit.label(SettingsStore.GROUP_LABELS[section].to_upper(), Kit.font_head(), 13, Kit.C_GOLD, false))
 			for key in groups[section]:
 				_setting_row(col, section, key)
-	var btn_back := Kit.button("Назад", Vector2(320, 40))
+	var actions := HBoxContainer.new()
+	vb.add_child(actions)
+	var tutorial := Kit.button("Повторить обучение",Vector2(0,40))
+	tutorial.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	tutorial.pressed.connect(func(): onboarding_requested.emit())
+	actions.add_child(tutorial)
+	var btn_back := Kit.button("Назад", Vector2(0, 40))
+	btn_back.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	btn_back.pressed.connect(func() -> void: open("menu"))
-	vb.add_child(btn_back)
+	actions.add_child(btn_back)
 
 func _setting_row(col: VBoxContainer, section: String, key: String) -> void:
 	var spec: Dictionary = SettingsStore.SPEC[section][key]

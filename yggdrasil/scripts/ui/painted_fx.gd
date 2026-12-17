@@ -446,8 +446,8 @@ func _emit_rocket(out: Array, ev: Dictionary, cell: float, origin: Vector2,
 	var boom: float = maxf(0.0001, float(ev["boom"]))
 	var u: float = clampf((age - flight) / boom, 0.0, 1.0)
 	var center: Vector2 = origin + (ev["to"] as Vector2) * cell
-	var base: float = 0.6 if reduced else 0.82
-	var grow: float = 0.6 if reduced else 1.05
+	var base: float = 0.52 if reduced else 0.58
+	var grow: float = 0.48 if reduced else 0.62
 	_sprite(out, FLIGHT, R_BOOM, clampi(int(u * 4.0), 0, 3), center,
 		Vector2.ONE * cell * (base + grow * u), 0.0, tint, 1.0 - u * 0.85, "boom")
 

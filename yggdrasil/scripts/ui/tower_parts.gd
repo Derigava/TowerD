@@ -136,11 +136,11 @@ static func _dial(c: CanvasItem, tex: Texture2D, body: Rect2, p: Vector2,
 
 static func draw(canvas: CanvasItem,id: String,center: Vector2,cell: float,hub: Vector2,
 		angle: float,time: float,flash: float,kick: float,tint: Color = Color.WHITE,
-		resonance: float = 0.0,learned: bool = false,tower: Dictionary = {}) -> Vector2:
+		resonance: float = 0.0,learned: bool = false,tower: Dictionary = {},visual_ranks := Vector3(-1,-1,-1)) -> Vector2:
 	var tex := part(id)
 	if not tex:
 		return hub
-	var g := Growth.ranks(id,tower,learned)
+	var g := Growth.ranks(id,tower,learned) if visual_ranks.x<0 else visual_ranks
 	_draw_base(canvas,id,center,cell,tint,learned)
 	canvas.draw_texture_rect(_contact(),Rect2(center+Vector2(-0.238,-0.338)*cell,
 		Vector2(0.52,0.262)*cell),false,tint)

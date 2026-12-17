@@ -32,7 +32,7 @@ var _settings = null
 var _screen := "menu"
 var _branch := 0
 var _relic := 0
-var can_continue := true
+var can_continue := false
 var _embers := preload("res://scripts/ui/embers.gd").new()
 var _mode := "campaign"          ## pending campaign/endless choice for a new game
 

@@ -30,7 +30,10 @@ func run() -> void:
 		await settle()
 		var buttons := menu.find_children("*","Button",true,false)
 		var entries := buttons.filter(func(b):return b.text=="Шесть ветвей")
-		check(entries.size()==1,"main menu entry")
+		check(entries.is_empty(),"branches only inside glossary")
+		buttons.filter(func(b):return b.text=="Глоссарий")[0].pressed.emit()
+		await settle()
+		entries=menu.find_children("*","Button",true,false).filter(func(b):return b.text=="Башни и фракции")
 		check(menu._root.get_global_rect().end.y<dim.y,"title layout "+str(dim))
 		entries[0].pressed.emit()
 		for i in 6:
@@ -49,7 +52,7 @@ func run() -> void:
 					await RenderingServer.frame_post_draw
 					root.get_texture().get_image().save_png("user://branch-%d-%s.png"%[dim.x,id])
 		menu.back()
-		check(menu._screen=="menu","return")
+		check(menu._screen=="glossary","return")
 	menu.queue_free()
 	await process_frame
 	print("Chronicle, 54 pages. Errors ",failures)

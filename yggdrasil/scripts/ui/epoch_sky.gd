@@ -52,6 +52,8 @@ const PALETTE := {
 	"loop":["23183a","b578dc",0.14,0.40,"dbadf4"],
 	"beam":["11314a","7adad9",0.64,0.32,"b4fafa"]
 }
+var climate := preload("res://scripts/ui/ground_climate.gd").new()
+var meadow := preload("res://scripts/ui/meadow.gd").new()
 var layer: TextureRect
 var grade := ShaderMaterial.new()
 var active := ""
@@ -70,6 +72,8 @@ func setup(h) -> void:
 	layer.material = grade
 	layer.visible = false
 	h.add_child(layer)
+	meadow.setup(h)
+	climate.setup(h)
 
 func prepare(h) -> bool:
 	var id: String = h.sim.memory.active if h.WeatherArt.count(h)>0 else ""
@@ -78,17 +82,28 @@ func prepare(h) -> bool:
 		active = id
 		start = h._anim_t
 		last_mix = -1
+	if meadow.layer and not h._ok():
+		meadow.layer.hide()
+	var reduced: bool = h._reduced_effects or not h._settings_store.get_bool("effects","shot_effects")
+	var moving: bool = not reduced and h._ok() and h._light.surface!=null and h._light.enabled
 	if id=="":
-		layer.visible = false
 		road_light = Color.WHITE
-		return false
-	if layer.texture==null: layer.texture = h.GroveUI.texture(h.GroveUI.GLADE)
+		if not h._ok() or not h._light.surface:
+			layer.hide()
+			return false
+	if layer.texture==null:
+		layer.texture = h.GroveUI.texture(h.GroveUI.GLADE)
+		grade.set_shader_parameter("clearing",layer.texture)
 	if layer.texture==null: return false
 	var frame: Rect2 = h._board_backdrop_rect()
 	layer.position = frame.position
 	layer.size = frame.size
 	layer.visible = true
-	var reduced: bool = h._reduced_effects or not h._settings_store.get_bool("effects","shot_effects")
+	grade.set_shader_parameter("clock",0.0 if reduced else h._anim_t)
+	grade.set_shader_parameter("moving",moving)
+	if id=="":
+		grade.set_shader_parameter("strength",0.)
+		return true
 	var blend := 1.0 if reduced or h._epoch_t<=0 else smoothstep(0.0,1.8,h._anim_t-start)
 	if blend!=last_mix:
 		var a: Array = PALETTE.get(last,PALETTE[id])
@@ -101,7 +116,6 @@ func prepare(h) -> bool:
 		var old := Color.WHITE if last=="" else Color(a[4])
 		road_light = Color.WHITE.lerp(old.lerp(Color(b[4]),blend),0.55)
 		last_mix = blend
-	grade.set_shader_parameter("clock",0.0 if reduced else h._anim_t)
 	return true
 
 func weather(h) -> void:
@@ -152,3 +166,39 @@ func weather(h) -> void:
 				Glow.light(h,p,12,glow,shine*0.5)
 				h.draw_line(p-Vector2(0,3),p+Vector2(0,3),Color(glow,shine),1.5,true)
 				if active=="beam": h.draw_line(p-Vector2(6,0),p+Vector2(6,0),Color(1,1,1,shine),1,true)
+
+func environment(h) -> void:
+	if not meadow.layer:
+		return
+	var animated: bool = not h._reduced_effects and h._settings_store.get_bool("effects","shot_effects")
+	climate.update(h,self,animated)
+	var power := 0.0
+	if animated:
+		power = 1.48 if active=="charge" else (.6 if active=="frost" else 1.)
+	var waves := PackedVector4Array()
+	if animated:
+		for i in range(h._world.gusts.size()-1,-1,-1):
+			var wave: Vector4 = h._world.gusts[i]
+			wave.z = h._world.age-wave.z
+			if wave.z>=0:
+				waves.append(wave)
+				if waves.size()==8:
+					break
+	var count := waves.size()
+	waves.resize(8)
+	var box: Rect2 = h._board_viewport()
+	if not box.has_area():
+		return
+	var offset: Vector2 = (h._origin-box.position)/box.size
+	var scale: Vector2 = Vector2.ONE*h._cell/box.size
+	for mat in [grade,meadow.material]:
+		mat.set_shader_parameter("ground_origin",(layer.position-h._origin)/h._cell)
+		mat.set_shader_parameter("ground_size",layer.size/h._cell)
+		mat.set_shader_parameter("wind",power)
+		mat.set_shader_parameter("clock",h._anim_t if animated else 0.)
+		mat.set_shader_parameter("impulse_count",count)
+		if count>0:
+			mat.set_shader_parameter("impulses",waves)
+		mat.set_shader_parameter("responding",h._light.active and animated)
+		mat.set_shader_parameter("to_field",Vector4(scale.x,scale.y,offset.x,offset.y))
+		mat.set_shader_parameter("light_field",h._light.field.get_texture())

@@ -17,7 +17,8 @@ static func _draw_links(hud) -> void:
 				hud.BondArt.light(hud,hud._cell_center(cell),hud._cell*0.63,hud.C_GOLD,0.84)
 
 static func _draw_enemy_hp_over_fx(hud) -> void:
-	hud._statuses.draw(hud,hud._health_bars,hud._board_viewport().grow(-2),hud._cell)
+	hud._statuses.draw(hud,hud._health_bars,hud._board_viewport().grow(-2),hud._cell,
+		hud._light.bars if hud._light.active else hud)
 
 static func get_tooltip_cb(hud, at_position: Vector2) -> String:
 	if hud._active_modal()==hud.MODAL_NONE:
@@ -83,19 +84,6 @@ static func _draw_tree_mark(hud, c: Vector2, s: float) -> void:
 	hud.draw_line(c + Vector2(0, -s * 0.32), c + Vector2(s * 0.22, -s * 0.55), col, w)
 	hud.draw_line(c + Vector2(0, s * 0.5), c + Vector2(-s * 0.32, s * 0.62), col, w)
 	hud.draw_line(c + Vector2(0, s * 0.5), c + Vector2(s * 0.32, s * 0.62), col, w)
-
-static func _draw_pause_overlay(hud, W: float, H: float) -> void:
-	hud._draw_dim(W, H, 0.55)
-	var mid = Vector2(W * 0.5, H * 0.5)
-	var txt = "ПАУЗА"
-	var sz = 46
-	var tw = hud._font_head.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
-	hud.draw_style_box(hud._sb_panel, Rect2(mid.x - tw / 2.0 - 40, mid.y - 56, tw + 80, 112))
-	hud.draw_string(hud._font_head, Vector2(mid.x - tw / 2.0, mid.y + 4), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, hud.C_ACCENT)
-	var sub = "Коснитесь для продолжения" if hud._mobile else "Пробел · продолжить бой"
-	var ssz = 14 if hud._mobile else 15
-	var sw = hud._font_body.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, ssz).x
-	hud.draw_string(hud._font_body, Vector2(mid.x - sw / 2.0, mid.y + 36), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, ssz, hud.C_PAPER)
 
 static func _draw_dim(hud, W: float, H: float, a: float) -> void:
 	hud.draw_rect(Rect2(0, 0, W, H), Color(0, 0, 0, a), true)

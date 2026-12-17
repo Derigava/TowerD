@@ -1,16 +1,16 @@
 extends "res://tests/campaign_run_test.gd"
-## -- campaign|endless SEED random|damage|combo [common opening waves]
+## -- campaign|endless SEED random|damage|combo|solo [common opening waves]
 var picker = preload("res://tests/upgrade_picker.gd").new()
 var triggers := {}
 
 func _initialize():
 	var args=OS.get_cmdline_user_args()
-	if args.size() not in [3,4] or args[0] not in ["campaign","endless"] or args[2] not in ["random","damage","combo"]:
-		printerr("Usage: -- campaign|endless SEED random|damage|combo [opening waves]")
+	if args.size() not in [3,4] or args[0] not in ["campaign","endless"] or args[2] not in ["random","damage","combo","solo"]:
+		printerr("Usage: -- campaign|endless SEED random|damage|combo|solo [opening waves]")
 		quit(1)
 		return
 	var opening=int(args[3]) if args.size()>3 else 0
-	var s=Sim.new()
+	var s=preload("res://tests/solo_sim.gd").new() if args[2]=="solo" else Sim.new()
 	s.new_game("origin",args[0])
 	s.wave_seed=int(args[1])
 	s.combined.connect(func(code): triggers[code]=triggers.get(code,0)+1)

@@ -3,9 +3,9 @@ extends SceneTree
 ## Run: Godot_v4.7.2-stable_win64_console.exe --headless --path . -s tests/m3_hud_test.gd
 ##
 ## Covers the M3 HUD contract:
-##   * one modal owns input/drawing at a time (confirm > end > legend > pause),
+##   * one modal owns input/drawing at a time (confirm > end),
 ##     so the reset confirmation can never render behind the victory overlay;
-##   * cancel from the confirmation returns to the result / pause screen;
+##   * cancel from the confirmation returns to the result or stopped board;
 ##   * board input is blocked by an active modal;
 ##   * persistent reduced-effects mode (ConfigFile) that never touches the sim;
 ##   * bottom-tab / action layout stays inside the window at 16:9 and wide phones.
@@ -70,7 +70,7 @@ func _run() -> void:
 	test_end_reset_no_overlap_loss()
 	test_cancel_returns_to_result()
 	test_cancel_returns_to_pause()
-	test_pause_blocks_board_input()
+	test_pause_allows_board_input()
 	test_reset_confirm_emits_signal()
 	test_legend_modal_and_dismiss()
 	test_reduced_effects_persistence()
@@ -95,7 +95,7 @@ func test_modal_priority() -> void:
 	s.phase = "active"
 	s.paused = true
 	hud.refresh()
-	eq(hud._active_modal(), Hud.MODAL_PAUSE, "pause is the modal when nothing higher")
+	eq(hud._active_modal(), Hud.MODAL_NONE, "stopped time leaves board interactive")
 	# end-of-game outranks pause + legend
 	s.paused = false
 	s.phase = "win"
@@ -145,15 +145,15 @@ func test_cancel_returns_to_pause() -> void:
 	s.phase = "active"
 	s.paused = true
 	hud.refresh()
-	eq(hud._active_modal(), Hud.MODAL_PAUSE, "paused screen is the modal")
+	eq(hud._active_modal(), Hud.MODAL_NONE, "no pause overlay")
 	hud._ask_reset()
 	eq(hud._active_modal(), Hud.MODAL_CONFIRM, "confirmation supersedes pause")
 	hud._hide_confirm()
 	eq(hud._confirm_panel.visible, false, "confirmation dismissed")
-	eq(hud._active_modal(), Hud.MODAL_PAUSE, "cancel returns to the pause screen")
+	eq(hud._active_modal(), Hud.MODAL_NONE, "cancel returns to the board")
 
 # ---------------------------------------------------------------- input ownership
-func test_pause_blocks_board_input() -> void:
+func test_pause_allows_board_input() -> void:
 	var s = _fresh(1000)
 	var hud = _mk_hud(s)
 	s.phase = "active"
@@ -162,12 +162,11 @@ func test_pause_blocks_board_input() -> void:
 	hud._build_type = "turret"
 	var cell := Vector2i(0, 0)
 	hud._handle_tap(hud._cell_center(cell))
-	eq(s.towers.has(cell), false, "pause modal blocks a board tap")
-	# unpause: the same tap now builds (input returns to the board)
-	s.paused = false
-	hud.refresh()
-	hud._handle_tap(hud._cell_center(cell))
-	eq(s.towers.has(cell), true, "board accepts input once the modal is gone")
+	eq(s.towers.has(cell), true, "board accepts construction at zero speed")
+	eq(s.paused, true, "building does not resume time")
+	hud._open_menu()
+	hud._menu_continue()
+	eq(s.paused, true, "menu retains manual pause")
 
 func test_reset_confirm_emits_signal() -> void:
 	var s = _fresh(1000)

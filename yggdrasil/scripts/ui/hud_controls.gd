@@ -27,12 +27,9 @@ static func _toggle_speed(hud) -> void:
 	if not hud._ok():
 		return
 	if hud.sim.paused:
-		hud.sim.paused = false
-		hud.sim.set_speed(1)
-	elif hud.sim.speed == 1:
-		hud.sim.set_speed(2)
-	else:
-		hud.sim.paused = true
+		_toggle_pause(hud)
+		return
+	hud.sim.set_speed(2 if hud.sim.speed==1 else 1)
 	hud.refresh()
 	hud._sfx("ui_click")
 	hud.queue_redraw()
@@ -70,11 +67,12 @@ static func _menu_expedition(hud) -> void:
 static func _open_menu(hud) -> void:
 	if not hud._ok():
 		return
-	# Pause the match while the menu is open.
+	# Preserve a manually stopped battle across a visit to the menu.
+	hud._menu_was_paused = hud.sim.paused
 	if String(hud.sim.phase) == "active" and not hud.sim.paused:
 		hud.sim.paused = true
 	if hud._menu_overlay:
-		hud._menu_overlay.can_continue = true
+		hud._menu_overlay.can_continue = hud.sim.phase not in ["win","loss"]
 		hud._menu_overlay.bind(hud.sim, hud._settings_store)
 		hud._menu_overlay.open("menu")
 	hud._sfx("ui_click")
@@ -82,7 +80,8 @@ static func _open_menu(hud) -> void:
 static func _menu_continue(hud) -> void:
 	# Resume: un-pause only if the run is still active (a finished run stays ended).
 	if hud._ok() and String(hud.sim.phase) == "active" and hud.sim.paused:
-		hud.sim.paused = false
+		hud.sim.paused = hud._menu_was_paused
+	hud._menu_was_paused = false
 	if hud._menu_overlay:
 		hud._menu_overlay.close()
 	hud._sfx("ui_click")
@@ -162,8 +161,6 @@ static func input_cb(hud, event: InputEvent) -> void:
 			hud._menu_overlay.back()
 		elif hud._confirm_open:
 			_hide_confirm(hud)
-		elif hud._active_modal() == hud.MODAL_PAUSE:
-			_toggle_pause(hud)
 		elif hud._selected.x >= 0 or hud._build_type != "" or hud._enemy_id >= 0:
 			hud._build_type = ""
 			hud._clear_selection()
@@ -176,11 +173,7 @@ static func input_cb(hud, event: InputEvent) -> void:
 		return
 	var modal = hud._active_modal()
 	var key: int = event.physical_keycode if event.physical_keycode else event.keycode
-	if modal == hud.MODAL_PAUSE and key == KEY_F:
-		_toggle_speed(hud)
-	elif modal == hud.MODAL_PAUSE and key == KEY_SPACE:
-		_toggle_pause(hud)
-	elif modal != hud.MODAL_NONE:
+	if modal != hud.MODAL_NONE:
 		return
 	elif key == KEY_SPACE and hud._phase() == "active":
 		_toggle_pause(hud)

@@ -222,7 +222,6 @@ static func book(menu,vb: VBoxContainer) -> void:
 			var chapter = menu.Kit.button(chapters[key],Vector2(0,36))
 			chapter.pressed.connect(func(k=key):
 				menu.book_page=0
-				menu._return_to_glossary=true
 				menu.open(k))
 			right.add_child(chapter)
 	else:
@@ -231,7 +230,6 @@ static func book(menu,vb: VBoxContainer) -> void:
 			for id in Events.RECORDS.keys()+Events.Epochs.EVENTS.keys():
 				var data := Events.entry(id)
 				var description: String=data[3]
-				if Events.ANSWER.has(id): description+="\n\n"+Events.ANSWER[id]
 				rows.append([data[0],Events.icon(id),description,menu.journal.events.has(id)])
 		else:
 			for vow in Vows.vows():

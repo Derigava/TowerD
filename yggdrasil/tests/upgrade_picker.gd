@@ -15,7 +15,7 @@ func invest(s,style):
 			var price=tracks[stat].cost
 			if price<0 or price>s.material: continue
 			var rank=price if stat=="damage" else 9999
-			if style=="combo":
+			if style in ["combo","solo"]:
 				var idx=order.find(c)
 				if idx>=0 and stat in s.talent_plan(c).get("steps",[]): rank=idx-100
 			if style=="random": rank=rng.randf()

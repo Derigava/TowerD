@@ -1,4 +1,9 @@
 extends "res://scripts/ui/hud_base.gd"
+var _combo_energy := preload("res://scripts/ui/combo_energy.gd").new()
+var _tower_energy := preload("res://scripts/ui/tower_energy.gd").new()
+var _enemy_materials := preload("res://scripts/ui/enemy_materials.gd").new()
+var _light := preload("res://scripts/ui/glade_light.gd").new()
+var _combat_atlas := preload("res://scripts/ui/combat_atlas.gd").new()
 # ----------------------------------------------------------------- state
 var sim = null                       ## set by bind()
 var _catalog = null                  ## cached tower_catalog.gd (roster fallback)
@@ -76,12 +81,11 @@ var _painted_fx = PaintedFx.new()
 var _painted_sim_id := 0
 
 # A single modal owns input and drawing at any time. Priority, highest first:
-# confirm > end-of-game > legend > pause. Only the active modal is shown, so the
+# confirm > end-of-game. Only the active modal is shown, so the
 # reset confirmation can never sit behind the victory overlay (§17.3 HUD gate).
 const MODAL_NONE := ""
 const MODAL_CONFIRM := "confirm"
 const MODAL_END := "end"
-const MODAL_PAUSE := "pause"
 
 # M6 audio/combat event detection (transition tracking for one-shot sounds).
 var _last_integrity := -1
@@ -110,6 +114,9 @@ var _lbl_mat: Label
 var _lbl_int: Label
 var _lbl_wave: Label
 var _btn_speed: Button
+var _speed_hold: Timer
+var _speed_consumed := false
+var _menu_was_paused := false
 var _btn_wave: Button
 var _btn_reset: Button
 

@@ -80,14 +80,31 @@ static func controls(h) -> void:
 	h._bag_box.add_theme_constant_override("separation", 6)
 	h._bag_panel.add_child(h._bag_box)
 	h.add_child(h._bag_panel)
-	h._btn_speed.tooltip_text = "Скорость ×0 / ×1 / ×2" if h._mobile else "F · Скорость ×0 / ×1 / ×2"
+	h._btn_speed.tooltip_text = "Нажатие — ×1 / ×2. Удержание — ×0 или продолжить."
+	if not h._mobile:
+		h._btn_speed.tooltip_text += "\nF — скорость. Пробел — остановить или продолжить."
 	h._btn_wave.tooltip_text = "Начать волну"
 	h._btn_reset.tooltip_text = "Сбросить прогресс"
 	h._btn_mode.tooltip_text = "Режим: бесконечный (∞) / кампания (50 волн до победы)"
 	h._btn_menu.tooltip_text = "Главное меню: новая игра, карта, настройки"
 	for b in [h._btn_speed, h._btn_wave, h._btn_reset, h._btn_mode, h._btn_menu]:
 		h.add_child(b)
-	h._btn_speed.pressed.connect(h._toggle_speed)
+	h._speed_hold = Timer.new()
+	h._speed_hold.one_shot = true
+	h._speed_hold.wait_time = .45
+	h._speed_hold.ignore_time_scale = true
+	h._btn_speed.add_child(h._speed_hold)
+	h._btn_speed.button_down.connect(func():
+		h._speed_consumed = false
+		h._speed_hold.start())
+	h._btn_speed.button_up.connect(h._speed_hold.stop)
+	h._speed_hold.timeout.connect(func():
+		if h._btn_speed.button_pressed and not h._btn_speed.disabled:
+			h._speed_consumed = true
+			h._toggle_pause())
+	h._btn_speed.pressed.connect(func():
+		if not h._speed_consumed:
+			h._toggle_speed())
 	h._btn_reset.pressed.connect(h._ask_reset)
 	h._btn_mode.pressed.connect(h._cycle_mode)
 	h._btn_menu.pressed.connect(h._open_menu)
@@ -294,7 +311,7 @@ static func modals(h) -> void:
 	var choose := Button.new()
 	choose.text = "Выбрать карту"
 	choose.pressed.connect(func() -> void:
-		h._menu_overlay.can_continue = true
+		h._menu_overlay.can_continue = false
 		h._menu_overlay.open("maps"))
 	ev.add_child(choose)
 	h.add_child(h._end_panel)
@@ -319,12 +336,6 @@ static func menus(h) -> void:
 	h._settings_store = h.SettingsStore.new()
 	h._menu_overlay = h.MenuOverlay.new()
 	h._menu_overlay.bind(h.sim, h._settings_store)
-	h._menu_overlay.restart_run.connect(func():
-		h._menu_overlay.close()
-		h._ask_reset())
-	h._menu_overlay.switch_run.connect(func():
-		h._menu_continue()
-		h._cycle_mode())
 	h._menu_overlay.continue_requested.connect(h._menu_continue)
 	h._menu_overlay.new_game_requested.connect(h._menu_new_game)
 	h._menu_overlay.exit_requested.connect(h._menu_exit)

@@ -43,7 +43,7 @@ static func try_combo(sim, cell: Vector2i, e: Dictionary) -> bool:
 	if t.id=="rocket" and t.get("satellites",1)<=0:
 		return false
 	sim.Talents.activate(sim,cell,e)
-	return _fire_group(sim, cell,e)
+	return sim._fire_group(cell,e)
 
 static func _fire_group(sim, cell: Vector2i, e: Dictionary) -> bool:
 	return sim.Combos.fire(sim,cell,e)

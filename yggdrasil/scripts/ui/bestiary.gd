@@ -108,7 +108,7 @@ static func portrait(kind: String) -> Texture2D:
 
 
 static func draw(c: CanvasItem,key: String,body: Rect2,dir: String,time: float,tint: Color,
-		actor := {},hit := 1.0,death := -1.0,reduced := false) -> bool:
+		actor := {},hit := 1.0,death := -1.0,reduced := false,skin = null) -> bool:
 	if not ROWS.has(key) or not body.has_area():
 		return false
 	var row: Array = ROWS[key]
@@ -156,18 +156,22 @@ static func draw(c: CanvasItem,key: String,body: Rect2,dir: String,time: float,t
 	# distorting the image or sampling adjacent silhouettes.
 	var ground := pivot.y+1.0-sink/scale
 	c.draw_set_transform(origin+Vector2(0,sink),movement.z,Vector2(-scale if flip else scale,scale))
+	if skin:
+		skin.frame = frame
 	if cut.is_empty():
 		frame = frame.grow(1)
-		_stamp(c,sheet,frame,pivot,ground,tint)
+		_stamp(c,sheet,frame,pivot,ground,tint,skin)
 	else:
 		var top := Rect2(cut[1],frame.position.y-1,cut[2]-cut[1],cut[0]-frame.position.y+1)
-		_stamp(c,sheet,top,pivot,ground,tint)
+		_stamp(c,sheet,top,pivot,ground,tint,skin)
 		var foot := Rect2(cut[3],cut[0],cut[4]-cut[3],frame.end.y-cut[0]+1)
 		if cut.size()==8:
 			var mid := Rect2(cut[3],cut[0],cut[4]-cut[3],cut[5]-cut[0])
-			_stamp(c,sheet,mid,pivot,ground,tint)
+			_stamp(c,sheet,mid,pivot,ground,tint,skin)
 			foot = Rect2(cut[6],cut[5],cut[7]-cut[6],frame.end.y-cut[5]+1)
-		_stamp(c,sheet,foot,pivot,ground,tint)
+		_stamp(c,sheet,foot,pivot,ground,tint,skin)
+	if skin:
+		skin.paint(c,pivot,tint,actor.id)
 	c.draw_set_transform(Vector2.ZERO)
 	if actor.has("warden"):
 		Motion.regalia(c,actor,origin,face,h,reduced)
@@ -176,7 +180,11 @@ static func draw(c: CanvasItem,key: String,body: Rect2,dir: String,time: float,t
 	return true
 
 
-static func _stamp(c: CanvasItem,sheet: Texture2D,region: Rect2,pivot: Vector2,ground: float,tint: Color) -> void:
+static func _stamp(c: CanvasItem,sheet: Texture2D,region: Rect2,pivot: Vector2,ground: float,tint: Color,skin) -> void:
 	region.size.y = minf(region.size.y,ground-region.position.y)
-	if region.size.y>0:
+	if region.size.y<=0:
+		return
+	if skin:
+		skin.piece(sheet,region)
+	else:
 		c.draw_texture_rect_region(sheet,Rect2(region.position-pivot,region.size),region,tint)

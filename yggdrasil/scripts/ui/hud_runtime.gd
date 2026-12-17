@@ -187,8 +187,6 @@ static func _active_modal(hud) -> String:
 	var ph = _phase(hud)
 	if ph == "win" or ph == "loss":
 		return hud.MODAL_END
-	if not hud._intro.visible and _ok(hud) and bool(hud.sim.paused) and ph == "active" and hud._supply_mode == "" and not hud._axis_mode:
-		return hud.MODAL_PAUSE
 	return hud.MODAL_NONE
 
 ## Make exactly one modal visible: everything below the active one is hidden so

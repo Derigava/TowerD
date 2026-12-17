@@ -200,7 +200,9 @@ static func _quad_uv(pts: PackedVector2Array, cols: PackedColorArray, uvs: Packe
 	uvs.append(Vector2(src.position.x, src.end.y) / sheet)
 	idx.append_array(PackedInt32Array([b, b + 1, b + 2, b, b + 2, b + 3]))
 
-func draw(c: CanvasItem,entries: Array,bounds: Rect2,unit: float) -> void:
+func draw(c: CanvasItem,entries: Array,bounds: Rect2,unit: float,target: CanvasItem = null) -> void:
+	if target==null:
+		target = c
 	_init_maps()
 	_tips.clear()
 	var occupied := {}
@@ -217,7 +219,7 @@ func draw(c: CanvasItem,entries: Array,bounds: Rect2,unit: float) -> void:
 				simple = false
 				break
 		if simple:
-			_draw_crowded_simple(c, entries, bounds, px)
+			_draw_crowded_simple(target, entries, bounds, px)
 			return
 	var gap := 4.0
 	var bucket := px*PER_LINE+4
@@ -306,7 +308,7 @@ func draw(c: CanvasItem,entries: Array,bounds: Rect2,unit: float) -> void:
 				for j in range(count,all.size()):
 					title += " · " + String(NAME_BY_KIND.get(all[j], ""))
 			_tips.append([box,title])
-	var ci := c.get_canvas_item()
+	var ci := target.get_canvas_item()
 	if not idx.is_empty():
 		RenderingServer.canvas_item_add_triangle_array(ci, idx, pts, cols)
 	if not iidx.is_empty():
@@ -314,5 +316,5 @@ func draw(c: CanvasItem,entries: Array,bounds: Rect2,unit: float) -> void:
 			PackedInt32Array(), PackedFloat32Array(), Sheet.get_rid())
 	for bd in badges:
 		var marker: Rect2 = bd[0]
-		c.draw_style_box(c._sb_chip, marker.grow(1))
-		c._text_c(c._font_head, marker.get_center(), "×%d" % int(bd[1]), 12, Color("ffdf90"))
+		target.draw_style_box(c._sb_chip, marker.grow(1))
+		preload("res://scripts/ui/hud_draw.gd")._text_c(target,c._font_head, marker.get_center(), "×%d" % int(bd[1]), 12, Color("ffdf90"))

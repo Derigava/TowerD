@@ -234,9 +234,9 @@ static func _finish_host(s,a: Dictionary,v: Dictionary) -> void:
 
 # The storm moves upstream as a conductor. Flame and roots leave independent
 # hearths on the same arm. A short route folds the front back into the pack.
-static func _march(s,a: Dictionary) -> void:
+static func march_position(s,a: Dictionary,age: float) -> Vector2:
 	var code: String = a.code
-	var u := clampf((a.age-0.24)/(a.life-0.36),0,1)
+	var u := clampf((age-0.24)/(a.life-0.36),0,1)
 	var reach := minf(4.0,1.7+a.r*0.85)
 	var depth := minf(a.progress,reach)
 	var off := -u*reach
@@ -244,7 +244,11 @@ static func _march(s,a: Dictionary) -> void:
 		off = -2*depth-off
 	if "h" in code:
 		off = -minf(a.progress,reach)*(1.0-absf(2*u-1))
-	a.p = a.first if code=="YYYG" else road(s,a,off)
+	return a.first if code=="YYYG" else road(s,a,off)
+
+static func _march(s,a: Dictionary) -> void:
+	var code: String = a.code
+	a.p = march_position(s,a,a.age)
 	if a.age<a.next:
 		return
 	a.next += 0.31 if "h" in code else 0.415
@@ -300,6 +304,7 @@ static func _storm(s,a: Dictionary,p: Vector2) -> void:
 				s.volley.flash("icebud",q,q,0.44)
 				s.volley.flashes.back().hit_id = e.id
 		var charged: bool = e.get("charge",0)>0
+		s.memory.world.break_guard(s,e,code)
 		bolt(s,src,e,a.power*(0.22 if remaining==2 else 0.14))
 		if code=="Yh" and charged and not a.seen.has(e.id):
 			# Drain a charged target once to return a shot to the nearest ally.
@@ -343,6 +348,8 @@ static func _plant(s,a: Dictionary,p: Vector2) -> void:
 		s.volley.flash("pod",a.origin,p,0.31)
 	else:
 		s.volley.flash("gold" if "m" in a.code else "pod",a.p,seed.pos,0.31)
+	if a.style=="bud":
+		a.nodes.append({"p":seed.pos,"age":0.0,"left":1})
 	seed.merge({"damage":maxf(seed.damage,a.power*0.34),"combo":true,"graft":a.code,
 		"ttl":6.0,"arming":0.30},true)
 
@@ -355,6 +362,7 @@ static func germinate(s,m: Dictionary,e: Dictionary) -> void:
 	if "F" in code:
 		zone(s,a,p,"fire",1.04,0.37,2.35)
 		s.volley.flash("flare",p,p,0.48)
+		s.volley.flashes.back().combo_art = code
 	if "D" in code:
 		zone(s,a,p,"bind",0.89,0.23,2.1)
 		burst(s,a,p,0.9,0.15,"snare")
@@ -364,6 +372,7 @@ static func germinate(s,m: Dictionary,e: Dictionary) -> void:
 	if "p" in code:
 		e.progress = maxf(0,e.progress-1.6)
 		s.volley.flash("return",p,s._e_pos(e),0.37)
+		s.volley.flashes.back().combo_art = code
 
 static func _traps(s,a: Dictionary) -> void:
 	var code: String = a.code

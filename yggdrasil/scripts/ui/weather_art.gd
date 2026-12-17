@@ -46,7 +46,7 @@ static func strip(h) -> void:
 	var width: float = h._btn_menu.position.x-start-8
 	if width<90: return
 	var data := Events.entry(focus)
-	var text: String = Events.HINT.get(focus,data[2]) if h._event_hint else data[2]
+	var text: String = data[2]
 	if h._font_body.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x>width: text=data[0]
 	h.draw_string(h._font_body,Vector2(start,h.TOPBAR_H/2+5),text,HORIZONTAL_ALIGNMENT_LEFT,width,14,Color("f2d399",smoothstep(0,0.45,h._event_caption_left)))
 
@@ -54,7 +54,6 @@ static func inspect_epoch(h,p: Vector2) -> bool:
 	var ids := slots(h)
 	for i in ids.size():
 		if slot(h,i).has_point(p):
-			h._event_hint=true
 			h._event_focus=ids[i]
 			h._event_caption_left=7.0
 			h.queue_redraw()

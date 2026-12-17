@@ -132,7 +132,7 @@ func _refresh(s) -> void:
 				var key: Vector2i = group.members[j]
 				occupied[key] = true
 				var old: Dictionary = prev.get(key,{})
-				tuning[key] = {"letter":group.code[j],"goal":charge*(0.68 if j==0 else 1.0),
+				tuning[key] = {"letter":group.code[j],"code":group.code,"goal":charge*(0.68 if j==0 else 1.0),
 					"power":old.get("power",0.0) if is_same(old.get("tower"),_board[key]) else 0.0,"tower":_board[key]}
 		if _focus.is_empty() and _selected in group.members:
 			_focus = group

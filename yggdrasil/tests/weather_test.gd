@@ -323,7 +323,8 @@ func seasons(s,h) -> void:
 	check(tones.size()==8,"distinct reflected light")
 	s.new_game("origin","campaign")
 	h.bind(s)
-	check(not h._sky.prepare(h) and not h._sky.layer.visible and h._sky.road_light==Color.WHITE,"restore neutral palette")
+	h._sky.prepare(h)
+	check(h._sky.active=="" and h._sky.road_light==Color.WHITE,"restore neutral palette")
 
 func storm() -> void:
 	for frost in [false,true]:
@@ -396,8 +397,9 @@ func counterplay() -> void:
 	v.prismatic=true
 	var c:=Vector2i(6,2)
 	s.lasers.power[c]=10
+	s.lasers.active[c]={"age":2.0}
 	w.currents.refract(s,w.road,c,v,6)
-	check(v.loop_echo_in<=0.2 and w.road.under(v).has("mirror"),"mirror calls echo early")
+	check(s.lasers.active[c].age==0 and v.loop_echo_in<=0.2 and w.road.under(v).has("mirror"),"mirror calls echo early")
 	w.tick(s,0.25)
 	check(v.has("anchored") and s.enemies.back().has("anchored") and w.road.at(0,7).has("gas"),"echo leaves gas and blocks reentry")
 	var guard:=enemy(s,1)

@@ -80,7 +80,9 @@ static func draw_assembly(h, c: Vector2i,t: Dictionary,center: Vector2) -> void:
 	var machine := id in ["turret","rocket"]
 	var resonance := 0.0 if h._reduced_effects else float(h._bonds.resonance.get(c, 0.0))
 	var at: Vector2 = hub
-	var baked = null if h._reduced_effects else preload("res://scripts/ui/tower_bake.gd").get_baked(h, c, t)
+	var energy: Dictionary = h._tower_energy.sample(h,c,t,kick,resonance) if h._tower_energy.enabled else {}
+	var blending: bool = energy.get("blending",false)
+	var baked = null if h._reduced_effects or blending else preload("res://scripts/ui/tower_bake.gd").get_baked(h, c, t)
 	if baked != null:
 		var box: Vector2 = baked["box"]
 		var draw_rect := Rect2(center - box * 0.5, box)
@@ -96,7 +98,16 @@ static func draw_assembly(h, c: Vector2i,t: Dictionary,center: Vector2) -> void:
 			draw_rect.position.y += sin(h._anim_t * 2.4 + center.x * 0.03) * h._cell * 0.006
 		h.draw_texture_rect(baked["tex"], draw_rect, false, tint)
 	else:
-		at = Parts.draw(h,id,center,h._cell*Placement.ART_SCALE,hub,angle,0.0 if h._reduced_effects else h._anim_t,flash,kick,Color.WHITE,resonance,t.get("learned",false) or (h.sim.has_method("special_ready") and h.sim.special_ready(c)),t)
+		# Match the baked rest pose at both ends of a growth transition.
+		# Moving weapons retain their actual bearing and recoil throughout.
+		var rest := blending and not machine
+		var pose_time: float = 0. if h._reduced_effects or rest else h._anim_t
+		var learned: bool = t.get("learned",false) or (h.sim.has_method("special_ready") and h.sim.special_ready(c))
+		at = Parts.draw(h,id,center,h._cell*Placement.ART_SCALE,hub,0. if rest else angle,
+			pose_time,flash,kick,Color.WHITE,resonance,learned,t,
+			energy.ranks if blending else Vector3(-1,-1,-1))
+	if not energy.is_empty():
+		h._tower_energy.draw(h,c,at,angle,energy,baked)
 	if machine and kick>0.45:
 		var muzzle = at + PaintedFx.barrel_vector(id,angle)*h._cell
 		h.draw_circle(muzzle,h._cell*0.11*kick,Color("ffba4988"))
@@ -230,6 +241,7 @@ static func draw_talent(h, ev: Dictionary) -> void:
 			Magic.talent(h,ev.source,a,b,h._cell,u,h._reduced_effects)
 
 static func draw_towers(h) -> void:
+	h._tower_energy.begin(h)
 	var unit = h._cell*Placement.ART_SCALE
 	var bar_pts := PackedVector2Array()
 	var bar_cols := PackedColorArray()
@@ -283,6 +295,7 @@ static func draw_towers(h) -> void:
 	if not bar_idx.is_empty():
 		RenderingServer.canvas_item_add_triangle_array(h.get_canvas_item(), bar_idx, bar_pts, bar_cols)
 	_draw_tower_decor(h)
+	h._tower_energy.finish()
 
 
 ## World position where the HUD must draw enemy `e`. Fork enemies walk their own
@@ -346,6 +359,7 @@ static func _enemy_geom(form: String, unit: float) -> Dictionary:
 	return g
 
 static func draw_enemies(h) -> void:
+	h._enemy_materials.begin(h)
 	h._health_bars.clear()
 	h._victim_points.clear()
 	# Fading bodies stay beneath the advancing pack.
@@ -429,7 +443,8 @@ static func draw_enemies(h) -> void:
 		var kind := String(e.get("kind", "normal"))
 		var r := cell * 0.24
 		var tint := Color("ffd499") if e.get("shell", 0) > 0 else Color.WHITE
-		tint *= Epoch.tint(e)
+		var skin = h._enemy_materials if h._enemy_materials.select_actor(e) else null
+		tint *= Epoch.tint(e,skin!=null)
 		var hit := float(h._hit_clock.get(int(e.id), 1.0))
 		if hit < 0.12 and not h._reduced_effects:
 			tint = tint.lerp(Color(1.48, 1.28, 1.12), 1.0 - hit / 0.12)
@@ -443,7 +458,7 @@ static func draw_enemies(h) -> void:
 		if e.has("shaman"):
 			body=Reactions.shaman_box(p,cell)
 			Reactions.ritual(h,p,cell,dir)
-		if not Bestiary.draw(h, key, body, dir, clock, tint, e, hit, -1.0, h._reduced_effects):
+		if not Bestiary.draw(h, key, body, dir, clock, tint, e, hit, -1.0, h._reduced_effects,skin):
 			var frame = h._sprites.enemy_walk_frame(form, clock, dir)
 			if frame.has("texture"):
 				var box = ActorArt.enemy_rect(form, p, h._cell)
@@ -451,11 +466,18 @@ static func draw_enemies(h) -> void:
 				rim.a = 0.36
 				for off in ActorArt.enemy_rim_offsets(h._cell):
 					h.draw_texture_rect_region(frame.texture, Rect2(box.position + off * 0.64, box.size), frame.src, rim)
-				h.draw_texture_rect_region(frame.texture, box, frame.src, tint)
+				if skin:
+					skin.frame = frame.src
+					skin.piece(frame.texture,frame.src)
+					h.draw_set_transform(box.position,0.,box.size/frame.src.size)
+					skin.paint(h,frame.src.position,tint,e.id)
+					h.draw_set_transform(Vector2.ZERO)
+				else:
+					h.draw_texture_rect_region(frame.texture, box, frame.src, tint)
 			else:
 				h.draw_circle(p, r, h.C_ENEMY)
 			h._draw_chaos_marker(p, r * 0.42, kind, h.C_BG)
-		Epoch.surface(h, e, body, dir)
+		Epoch.surface(h, e, body, dir,skin!=null)
 		if e.has("loot"):
 			var gold := mini(7,e.loot)
 			var pack := body.get_center()

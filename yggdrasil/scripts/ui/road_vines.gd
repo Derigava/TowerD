@@ -20,6 +20,7 @@ static func _sheet(level: int) -> Texture2D:
 	return _mips[level]
 
 var _source := []
+var _contacts := preload("res://scripts/ui/road_contacts.gd").new()
 var _beds := []
 var _strength := {}
 var _caught := {}
@@ -33,6 +34,7 @@ func prepare(strokes: Array,clock: float) -> void:
 		return
 	_source = strokes
 	_beds.clear()
+	_contacts.clear()
 	for line: PackedVector2Array in strokes:
 		var length := 0.0
 		for i in range(1,line.size()):
@@ -54,6 +56,7 @@ func prepare(strokes: Array,clock: float) -> void:
 				side = -side
 			var cs := cos(seed)
 			var sn := sin(seed)
+			_contacts.register(point, 0.61, _beds.size())
 			_beds.append({"point":point,"bank":side,"seed":seed,"tilt":atan2(side.x,-side.y),
 					"variant":posmod(int(seed*23),3),
 					"cos_seed":cs,"sin_seed":sn,
@@ -84,7 +87,9 @@ func catch_at(foot: Vector2,held: float,global_bind: float) -> void:
 	# only parts the foliage of an existing thicket inside the tower's range.
 	if global_bind>0:
 		grow(foot,0.71,global_bind)
-	for i in _strength:
+	for i in _contacts.near(foot):
+		if not _strength.has(i):
+			continue
 		var weight := 1.0-smoothstep(0.22,0.61,foot.distance_to(_beds[i].point))
 		var lift := weight*maxf(global_bind,0.63+0.37*held)
 		_caught[i] = maxf(lift,_caught.get(i,0.0))

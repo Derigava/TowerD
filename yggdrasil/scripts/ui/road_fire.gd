@@ -5,6 +5,7 @@ extends RefCounted
 const Magic := preload("res://scripts/ui/invocation.gd")
 const Land := preload("res://scripts/ui/living_world.gd")
 var _source := []
+var _contacts := preload("res://scripts/ui/road_contacts.gd").new()
 var beds := []
 var burning := {}
 var shade_at := {}
@@ -16,6 +17,7 @@ func prepare(strokes: Array) -> void:
 		return
 	_source = strokes
 	beds.clear()
+	_contacts.clear()
 	var used := {}
 	for line: PackedVector2Array in strokes:
 		for i in range(1,line.size()):
@@ -31,6 +33,7 @@ func prepare(strokes: Array) -> void:
 				used[key] = true
 				var dv := a.direction_to(b)
 				var sn := sin(p.dot(Vector2(13.8, 29.7)))
+				_contacts.register(p, sqrt(0.18), beds.size())
 				beds.append({"point":p,"dir":dv,"seed":p.dot(Vector2(13.8,29.7)),
 					"dir_angle":dv.angle(),"normal_off":dv.orthogonal()*sn*0.043,
 					"cos33":cos(p.dot(Vector2(13.8,29.7))*3.3)})
@@ -47,7 +50,9 @@ func burn(center: Vector2,radius: float,alpha: float) -> void:
 
 # Keep one continuous shadow even where several creatures overlap.
 func shade(foot: Vector2) -> void:
-	for i in burning:
+	for i in _contacts.near(foot):
+		if not burning.has(i):
+			continue
 		var d := foot.distance_squared_to(beds[i].point)
 		if d<0.18:
 			shade_at[i] = maxf(shade_at.get(i,0.0),1-smoothstep(0.008,0.18,d))

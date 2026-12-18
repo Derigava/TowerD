@@ -16,6 +16,8 @@ func check(ok: bool, message: String) -> void:
 		push_error(message)
 
 func _initialize():
+	test_contact_grid()
+	test_shot_batch()
 	test_limb()
 	test_growth()
 	test_atlases()
@@ -103,3 +105,29 @@ func test_atlases():
 		check(sheet!=null and sheet.get_width()==(1536>>level),"missing shrub mip")
 	for row in 3:
 		check(Vines.SHEET.get_size().y>=Vines.TOP[row]+Vines.HEIGHT[row],"unavailable bush")
+
+func test_contact_grid() -> void:
+	var grid := preload("res://scripts/ui/road_contacts.gd").new()
+	for radius in [.61, sqrt(.18)]:
+		for center in [Vector2(-.05, .8), Vector2(.99, .01), Vector2(1, -1)]:
+			grid.register(center, radius, 7)
+			for i in 32:
+				var pt: Vector2 = center + Vector2.from_angle(TAU * i / 32) * (radius - .0001)
+				check(7 in grid.near(pt), "missed contact at a tile seam")
+			grid.clear()
+			check(grid.near(center).is_empty(), "stale contact after changing maps")
+
+func test_shot_batch() -> void:
+	var batch := preload("res://scripts/ui/shot_batch.gd").new()
+	var canvas := Node2D.new()
+	var shot := {"center": Vector2(10,20), "size": Vector2(8,4), "rot": 0.,
+		"tint": Color.WHITE, "book": Fx.FLIGHT, "col": 0, "row": 0}
+	batch.append_sprite(canvas, shot)
+	check(batch.points.size() == 4, "quad vertex count")
+	check(batch.points[0] == Vector2(6,18) and batch.points[2] == Vector2(14,22), "quad bounds")
+	shot.rot = PI * .5
+	batch.append_sprite(canvas, shot)
+	check(batch.points[4].is_equal_approx(Vector2(12,16)), "quarter turn around shot center")
+	batch.flush(canvas)
+	check(batch.points.is_empty(), "stale shot geometry after flush")
+	canvas.free()

@@ -77,6 +77,7 @@ var settings_path := "user://hud_settings.cfg"  ## separate effects ConfigFile
 ## S7: очередь рисованных анимаций. События sim.shots живут 0.09 c, поэтому HUD
 ## ловит каждое ровно один раз и доигрывает анимацию сам (пауза замораживает,
 ## смена матча сбрасывает). Владелец — HUD, sim не меняется.
+var _shot_batch := preload("res://scripts/ui/shot_batch.gd").new()
 var _painted_fx = PaintedFx.new()
 var _painted_sim_id := 0
 

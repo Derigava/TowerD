@@ -246,9 +246,9 @@ def _analyze_run(path: Path, data: Dict[str, Any], allow_selftest: bool) -> Dict
         if fps < budget_fps:
             problems.append(f"общий FPS {float(fps):.2f} < {float(budget_fps):g}")
         if _fraction(p95) > p95_limit_us:
-            problems.append(f"p95 {_ms(p95)} мс > {float(p95_limit_us):.3f} мс")
+            problems.append(f"p95 {_ms(p95)} мс > {float(p95_limit_us)/1000:.3f} мс")
         if _fraction(p99) > p99_limit_us:
-            problems.append(f"p99 {_ms(p99)} мс > {float(p99_limit_us):.3f} мс")
+            problems.append(f"p99 {_ms(p99)} мс > {float(p99_limit_us)/1000:.3f} мс")
         over_budget = sum(1 for u in sorted_us if _fraction(u) > p95_limit_us)
         worst_window = min((w["fps"] for w in window_stats), default=0.0)
         long_frames = []

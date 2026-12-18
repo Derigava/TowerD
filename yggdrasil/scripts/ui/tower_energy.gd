@@ -16,6 +16,10 @@ var states := {}
 var board := {}
 var enabled := false
 var count := 0
+var _viewport: Rect2
+var _tiles: Array[Rect2] = []
+var _quads: Array[PackedVector2Array] = []
+var _materials := {}
 var ranks := PackedVector4Array()
 var flow := PackedVector4Array()
 var accent := PackedVector4Array()
@@ -35,6 +39,11 @@ func setup(h) -> void:
 	mat.shader = preload("res://scripts/ui/tower_energy.gdshader")
 	surface.material = mat
 	atlas.add_child(surface)
+	for i in LIMIT:
+		var pos := Vector2(i % COLUMNS, floori(float(i) / COLUMNS)) * TILE
+		var tile := Rect2(pos, Vector2.ONE * TILE)
+		_tiles.append(tile)
+		_quads.append(PackedVector2Array([pos, pos + Vector2(TILE,0), tile.end, pos + Vector2(0,TILE)]))
 	for array in [ranks,flow,accent,axis]:
 		array.resize(LIMIT)
 
@@ -46,6 +55,7 @@ func begin(h) -> void:
 		board = h.sim.towers
 	if not enabled:
 		return
+	_viewport = h._board_viewport()
 	for cell in states.keys():
 		if not is_same(board.get(cell),states[cell].tower):
 			states.erase(cell)
@@ -138,28 +148,27 @@ func draw(h,c: Vector2i,hub: Vector2,angle: float,s: Dictionary,baked) -> void:
 		return
 	var span: float = h._cell*SPAN
 	var dst := Rect2(hub-Vector2.ONE*span*.5,Vector2.ONE*span)
-	if not dst.intersects(h._board_viewport()):
+	if not dst.intersects(_viewport):
 		return
 	var id: String = s.tower.id
 	var tint := hue(id)
 	var g: Vector3 = s.ranks
 	var col: Color = s.partner
 	var direction := Fx.barrel_vector(id,angle) if id in ["turret","rocket"] else Vector2.ZERO
-	var pos := Vector2(count%COLUMNS,floori(float(count)/COLUMNS))*TILE
-	var src := Rect2(pos,Vector2.ONE*TILE)
-	var points := PackedVector2Array([pos,pos+Vector2(TILE,0),src.end,pos+Vector2(0,TILE)])
-	var colors := PackedColorArray([tint,tint,tint,tint])
-	var uv := PackedVector2Array()
-	for v in points:
-		uv.append(Vector2(.5,.5)+((v-pos)/TILE-Vector2(.5,.5))*SPAN/1.9+Fx.pivot(id)/1.9)
+	if not _materials.has(id):
+		var uv := PackedVector2Array()
+		for corner in [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN]:
+			uv.append(Vector2(.5,.5)+(corner-Vector2(.5,.5))*SPAN/1.9+Fx.pivot(id)/1.9)
+		_materials[id] = [PackedColorArray([tint,tint,tint,tint]), uv]
+	var material: Array = _materials[id]
 	ranks[count] = Vector4(g.x,g.y,g.z,s.upgrade)
 	flow[count] = Vector4(s.charge,s.flash,s.phase,s.link)
 	accent[count] = Vector4(col.r,col.g,col.b,1. if baked!=null else 0.)
 	axis[count] = Vector4(direction.x,direction.y,-Fx.pivot(id).y,1. if s.tower.get("learned",false) else 0.)
 	var texture: RID = baked.tex.get_rid() if baked!=null else RID()
-	RenderingServer.canvas_item_add_triangle_array(surface.get_canvas_item(),indices,points,colors,uv,
+	RenderingServer.canvas_item_add_triangle_array(surface.get_canvas_item(),indices,_quads[count],material[0],material[1],
 		PackedInt32Array(),PackedFloat32Array(),texture)
-	h.draw_texture_rect_region(atlas.get_texture(),dst,src)
+	h.draw_texture_rect_region(atlas.get_texture(),dst,_tiles[count])
 	var intensity: float = .16*s.charge*s.charge+.34*s.flash+.21*s.link+.29*s.upgrade
 	if intensity>.055 and count<32:
 		h._light.point(hub,h._cell*.92,tint.lerp(col,s.link*.64),intensity)

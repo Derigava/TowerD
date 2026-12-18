@@ -22,6 +22,8 @@ var _slow := {}
 var _logging_us := 0
 var _hud_us := 0
 var _total_hud := 0
+var _stage_start := 0
+var _stages := {}
 var _steps := 0
 var _sim_us := 0
 var _draw_us := 0
@@ -83,6 +85,7 @@ func reset_interval() -> void:
 func _clear_frame() -> void:
 	_logging_us = 0
 	_hud_us = 0
+	_stages.clear()
 	_steps = 0
 	_sim_us = 0
 	_draw_us = 0
@@ -90,9 +93,16 @@ func _clear_frame() -> void:
 
 func step(sim, delta: float) -> void:
 	var before := Time.get_ticks_usec()
-	sim.step(delta)
+	_stage_start = before
+	sim.step(delta, self)
+	stage("finish")
 	_steps += 1
 	_sim_us += Time.get_ticks_usec() - before
+
+func stage(key: String) -> void:
+	var now := Time.get_ticks_usec()
+	_stages[key] = int(_stages.get(key,0)) + (now - _stage_start)
+	_stage_start = now
 
 func hud_elapsed(started: int) -> void:
 	_hud_us += Time.get_ticks_usec() - started
@@ -122,6 +132,7 @@ func frame(h, now: int) -> void:
 	if us > _worst:
 		_worst = us
 		_slow = {"at_ms":int((now-_start)/1000), "steps":_steps, "sim_us":_sim_us,
+			"stages_us":_stages.duplicate(), "units":h.sim.enemies.size(),
 			"logger_us":_logging_us, "hud_us":_hud_us, "draw_us":_draw_us, "refresh_us":_refresh_us}
 	_clear_frame()
 	if now - _from >= 1000000:
@@ -155,7 +166,10 @@ func _sample(h) -> void:
 		"native_heap_bytes":mem.get("heap",-1), "cpu_ms":mem.get("cpu",-1),
 		 "available_bytes":mem.get("available",-1)}
 	if s != null:
-		row.merge({"map":s.map_id,"mode":s.mode,"phase":s.phase,"wave":s.wave,
+		var roster := {}
+		for tower in s.towers.values():
+			roster[tower.id] = int(roster.get(tower.id,0)) + 1
+		row.merge({"roster":roster,"map":s.map_id,"mode":s.mode,"phase":s.phase,"wave":s.wave,
 			"waves":s.active_wave_numbers(),"speed":s.speed,"paused":s.paused,
 			"enemies":s.enemies.size(),"towers":s.towers.size(),"shots":s.shots.size(),
 			"zones":s._fx.zones.size(),"combos":s.volley.running.size(),"flashes":s.volley.flashes.size(),

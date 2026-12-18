@@ -1,7 +1,7 @@
 extends RefCounted
 
 # ---------------------------------------------------------------- simulation step
-static func step(sim, dt: float) -> void:
+static func step(sim, dt: float, probe = null) -> void:
 	if sim.phase != "active" or dt <= 0.0:
 		return
 	# Debounce only within one simulation tick, not until the next purchase.
@@ -10,17 +10,23 @@ static func step(sim, dt: float) -> void:
 	sim._tick_prep(dt)
 	if not sim.expedition_active(): sim.memory.reactions.tick(sim,dt)
 	sim._update_spawns(dt)
+	if probe != null: probe.stage("spawn")
 	sim.Chaos.tick(sim.enemies, dt, sim.enemy_position, sim._fresh_id, sim._register_child_route, sim._release_route)
+	if probe != null: probe.stage("chaos")
 	sim._update_slow()
 	if sim.mode == sim.MODE_CAMPAIGN or sim.expedition_active() or sim.memory.hunting:
 		sim.Wardens.tick(sim.enemies, dt, false)
 	if not sim.memory.known.is_empty(): sim.memory.world.tick(sim,dt)
 	sim._update_enemies(dt)
+	if probe != null: probe.stage("march")
 	if sim.phase != "active":
 		return
 	sim.volley.tick(sim,dt)
+	if probe != null: probe.stage("volley")
 	sim._fx.tick(sim, dt)
+	if probe != null: probe.stage("effects")
 	sim._update_towers(dt)
+	if probe != null: probe.stage("towers")
 	_update_shots(sim, dt)
 	sim._check_wave_end()
 	if sim.history != null:

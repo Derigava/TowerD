@@ -288,7 +288,7 @@ func restore_battle_snapshot(snapshot: Dictionary) -> bool: return Timeline.rest
 func _clone_data(value: Variant) -> Variant: return Timeline.clone_data(self, value)
 
 # CombatFlow
-func step(dt: float) -> void: CombatFlow.step(self, dt)
+func step(dt: float, probe = null) -> void: CombatFlow.step(self, dt, probe)
 func try_combo(cell: Vector2i, e: Dictionary) -> bool: return CombatFlow.try_combo(self, cell, e)
 func _fire_group(cell: Vector2i,e: Dictionary) -> bool: return CombatFlow._fire_group(self, cell, e)
 func _beam_power(cell: Vector2i,dmg: float,heat: float) -> float: return CombatFlow._beam_power(self, cell, dmg, heat)

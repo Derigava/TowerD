@@ -26,14 +26,30 @@ nav{position:sticky;top:0;padding:12px 0;background:#0e1c21;z-index:2}
 <h1>Иггдрасиль</h1><p>На кадрах боя сравните эмблемы фракций, яркость залпа и полосы здоровья. Фазы атаки заданы сценарием. Окружение анимируется независимо.</p>
 <nav><button aria-pressed="false" onclick="show(0)">До</button><button aria-pressed="true" onclick="show(1)">После</button></nav>
 """
+baseline = all((root / "before" / name).is_file() for name in
+               ["volley_normal.png", "volley_reduced.png", "attack_phase_90.png", "cues.wav"])
+if not baseline:
+    page += "<style>nav{display:none}</style><p>Показана текущая сборка. Исходные кадры отсутствуют.</p>"
 for label, filename in [("Плотный залп","volley_normal"),("Уменьшенные эффекты","volley_reduced"),
                         ("Попадание турели","attack_phase_90")]:
     page += f"<h2>{label}</h2>"
-    for folder in ("before","after"):
+    for folder in (("before", "after") if baseline else ("after",)):
         page += f'<img class="{folder}" alt="{label}" src="{embed(folder+"/"+filename+".png")}">'
+for key, title in [("evo1","Первые ростки"), ("evo2","Пробуждение"),
+                   ("evo3","Расцвет"), ("brood","Бестиарий")]:
+    capture = root / "after" / (key + ".png")
+    if capture.exists():
+        page += f'<h2>{title}</h2><img loading="lazy" alt="{title}" src="{embed(capture)}">'
 page += """<h2>Звуки</h2><p>Щелчок, ошибка, выстрел, попадание, гибель, взрыв, улучшение, завершение волны, победа и поражение. Это исходные сигналы без игрового микшера.</p>"""
 for label,folder in [("До","before"),("После","after")]:
+    if folder == "before" and not baseline:
+        continue
     page += f'<label>{label}<audio controls preload="none" src="{embed(folder+"/cues.wav")}"></audio></label>'
+page += "<h2>Игровой микшер</h2><p>Синтетический залп со сменой эпохи с огня на мороз. Запись с главной шины Godot.</p>"
+for speed in [1, 2]:
+    mix = root / "after" / f"mix{speed}.wav"
+    if mix.exists():
+        page += f'<label>Скорость ×{speed}<audio controls preload="none" src="{embed(mix)}"></audio></label>'
 page += "<h2>Атмосфера эпох</h2><p>Отдельные дорожки. В игре они звучат вместе с лесом и плавно сменяют друг друга.</p>"
 for name, label in [("fire","Пепельный век"), ("roots","Пробуждение терновника"),
                     ("frost","Вечная мерзлота"), ("charge","Ионизация"),

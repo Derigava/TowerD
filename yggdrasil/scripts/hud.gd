@@ -1,5 +1,6 @@
 extends "res://scripts/ui/hud_state.gd"
 
+var _perf_log := preload("res://scripts/diagnostics/performance_log.gd").new()
 const ActorArt := preload("res://scripts/ui/actor_art.gd")
 const HudRuntime := preload("res://scripts/ui/hud_runtime.gd")
 const HudLayout := preload("res://scripts/ui/hud_layout.gd")
@@ -35,6 +36,8 @@ func _ready() -> void:
 	_build_styles()
 	_build_theme()
 	_setup_nodes()
+	_menu_overlay.perf_hud = self
+	RenderingServer.frame_post_draw.connect(_perf_frame)
 	resized.connect(_relayout)
 	get_viewport().size_changed.connect(_on_vp_resized)
 	if get_parent() is Control:
@@ -191,6 +194,7 @@ var _zoom_wait := 0.0
 var _last_cell := -1.0
 
 func _process(dt: float) -> void:
+	var started := Time.get_ticks_usec() if _perf_log.recording else 0
 	_sync_graphics()
 	if _event_caption_left>0:
 		_event_caption_left=maxf(0,_event_caption_left-dt)
@@ -237,6 +241,8 @@ func _process(dt: float) -> void:
 		if _notice_t <= 0.0 and _notice_panel:
 			_notice_panel.visible = false
 	queue_redraw()
+	if started:
+		_perf_log.hud_elapsed(started)
 
 func _on_vp_resized() -> void:
 	_sync_resolution()
@@ -267,7 +273,12 @@ func _start_wave() -> void:
 # ==========================================================================
 # drawing
 # ==========================================================================
+func _perf_frame() -> void:
+	if _perf_log.recording:
+		_perf_log.frame(self, Time.get_ticks_usec())
+
 func _draw() -> void:
+	var started := Time.get_ticks_usec() if _perf_log.recording else 0
 	var W := _W
 	var H := _H
 	if not _sky.prepare(self):
@@ -313,8 +324,8 @@ func _draw() -> void:
 
 	_draw_bars(W, H)
 	if _ok() and (_event_t > 0.0 or _epoch_t > 0.0): WeatherArt.title(self)
-	if _ok() and _settings_store.get_bool("graphics", "show_fps"):
-		draw_string(_font_mono, Vector2(PAD, H - PALETTE_H - 8), "%d FPS" % Engine.get_frames_per_second(), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, C_PAPER)
+	if _ok() and (_perf_log.recording or _settings_store.get_bool("graphics", "show_fps")):
+		draw_string(_font_mono, Vector2(PAD, H - PALETTE_H - 8), "%d FPS" % Engine.get_frames_per_second() + ("  REC" if _perf_log.recording else ""), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, C_PAPER)
 
 	# Exactly one modal draws at a time, mirroring _sync_modals()/_active_modal():
 	# confirm > end. The end panel is a child Control and needs
@@ -324,6 +335,9 @@ func _draw() -> void:
 			_draw_dim(W, H)
 		_:
 			pass
+
+	if started:
+		_perf_log.draw_elapsed(started)
 
 func _draw_towers() -> void:
 	Actors.draw_towers(self)

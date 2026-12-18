@@ -323,3 +323,14 @@ menu.eco,Battery saver,Экономия
 menu.balanced,Balanced,Баланс
 menu.full,Full,Полная
 menu.switch,Tap to switch quality,Коснитесь для смены качества
+perf.title,FPS diagnostics,Диагностика FPS
+perf.details,The log includes phone model and battle timing. Sharing is manual.,В логе есть модель телефона и замеры боя. Отправка только вручную.
+perf.replace,Starting replaces the previous log.,Новая запись заменит предыдущий лог.
+perf.start,Start recording,Начать запись
+perf.stop,Stop recording,Остановить запись
+perf.save,Save to Downloads,Сохранить в Загрузки
+perf.copy,Copy log or slowest segment,Скопировать лог или фрагмент с просадкой
+perf.copied,Copied to clipboard,Скопировано в буфер обмена
+perf.fail,Cannot save. Try copying the log.,Не удалось сохранить. Попробуйте скопировать лог.
+perf.error,Recording error. Check free space.,Ошибка записи. Проверьте свободное место.
+perf.active,REC • Return to battle to record the slowdown,REC • Вернитесь в бой для записи просадки

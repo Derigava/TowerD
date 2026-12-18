@@ -80,6 +80,8 @@ func _notification(what: int) -> void:
 		if _store != null:
 			_store.stop()
 		return
+	if is_node_ready() and what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_RESUMED]:
+		hud._perf_log.marker(hud, "suspend" if what == NOTIFICATION_APPLICATION_PAUSED else "resume")
 	if what == NOTIFICATION_APPLICATION_PAUSED and is_node_ready():
 		if _expedition_mode:
 			if sim.phase == "active":
@@ -91,6 +93,12 @@ func _notification(what: int) -> void:
 		if _save_allowed() and sim.revision != saved_revision:
 			flush_checkpoint()
 
+func _battle_step(delta: float) -> void:
+	if hud != null and hud._perf_log.recording:
+		hud._perf_log.step(sim, delta)
+	else:
+		sim.step(delta)
+
 func _physics_process(delta: float) -> void:
 	if _expedition_mode:
 		_expedition_physics(delta)
@@ -99,7 +107,7 @@ func _physics_process(delta: float) -> void:
 		for substep in range(sim.speed):
 			if sim.phase != "active" or sim.paused:
 				break
-			sim.step(delta)
+			_battle_step(delta)
 	_poll_background_save()
 	save_retry = maxf(0.0, save_retry - delta)
 	if not _save_allowed() or sim.revision == saved_revision or _writing or save_retry > 0.0:
@@ -122,7 +130,10 @@ func _process(_delta: float) -> void:
 		var tick := Engine.get_physics_frames()
 		if tick != _hud_refresh_tick or sim.paused:
 			_hud_refresh_tick = tick
+			var started := Time.get_ticks_usec() if hud._perf_log.recording else 0
 			hud.refresh()
+			if started:
+				hud._perf_log.refresh_elapsed(started)
 
 func _reset_match() -> void:
 	if _expedition_mode:

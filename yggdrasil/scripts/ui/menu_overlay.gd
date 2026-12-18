@@ -1,5 +1,7 @@
 extends "res://scripts/ui/menu_overlay_base.gd"
 
+var perf_hud: Control
+var perf_status := ""
 var book_page := 0
 const MenuMaps := preload("res://scripts/ui/menu_maps.gd")
 const MenuJournal := preload("res://scripts/ui/menu_journal.gd")
@@ -29,7 +31,9 @@ func open(screen: String = "menu") -> void:
 	_rebuild()
 
 func back() -> void:
-	if _screen in ["branches","enemies","combos","events","vows"]:
+	if _screen == "performance":
+		open("settings")
+	elif _screen in ["branches","enemies","combos","events","vows"]:
 		open("glossary")
 	elif _screen != "menu":
 		open("menu")
@@ -177,6 +181,8 @@ func _rebuild() -> void:
 			_journal_page(vb)
 		"maps":
 			_build_maps(vb)
+		"performance":
+			_build_performance(vb)
 		"settings":
 			_build_settings(vb)
 		_:
@@ -335,6 +341,13 @@ func _build_settings(vb: VBoxContainer) -> void:
 	tutorial.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	tutorial.pressed.connect(func(): onboarding_requested.emit())
 	actions.add_child(tutorial)
+	if perf_hud != null:
+		var perf := Kit.button("FPS • REC" if perf_hud._perf_log.recording else "Диагностика FPS", Vector2(0,40))
+		perf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		perf.pressed.connect(func() -> void:
+			perf_status = ""
+			open("performance"))
+		actions.add_child(perf)
 	var btn_back := Kit.button("Назад", Vector2(0, 40))
 	btn_back.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	btn_back.pressed.connect(func() -> void: open("menu"))
@@ -417,3 +430,40 @@ func _journal_page(vb: VBoxContainer) -> void: return MenuJournal._journal_page(
 func _portrait_mark(icon: TextureRect, kind: String) -> void: return MenuJournal._portrait_mark(self, icon, kind)
 func _turn_page(branch: int, relic: int) -> void: return MenuJournal._turn_page(self, branch, relic)
 func _branches(vb: VBoxContainer) -> void: return MenuJournal._branches(self, vb)
+
+func _build_performance(vb: VBoxContainer) -> void:
+	_title(vb, "Диагностика FPS")
+	var recorder = perf_hud._perf_log
+	var active: bool = recorder.recording
+	vb.add_child(Kit.label("В логе есть модель телефона и замеры боя. Отправка только вручную.", Kit.font_body(), 16, Kit.C_PAPER, false))
+	var hint := "REC • Вернитесь в бой для записи просадки" if active else "Новая запись заменит предыдущий лог."
+	vb.add_child(Kit.label(hint, Kit.font_body(), 16, Kit.C_GOLD, false))
+	var toggle := Kit.button("Остановить запись" if active else "Начать запись", Vector2(0,44))
+	toggle.pressed.connect(func() -> void:
+		perf_status = ""
+		if recorder.recording:
+			recorder.stop(perf_hud)
+		else:
+			recorder.start(perf_hud)
+		open("performance"))
+	vb.add_child(toggle)
+	if not active and FileAccess.file_exists(recorder.PATH):
+		var save := Kit.button("Сохранить в Загрузки", Vector2(0,44))
+		save.pressed.connect(func() -> void:
+			perf_status = recorder.export_log()
+			if perf_status.is_empty():
+				perf_status = "Не удалось сохранить. Попробуйте скопировать лог."
+			open("performance"))
+		vb.add_child(save)
+		if DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD):
+			var copy := Kit.button("Скопировать лог или фрагмент с просадкой", Vector2(0,44))
+			copy.pressed.connect(func() -> void:
+				DisplayServer.clipboard_set(recorder.excerpt(FileAccess.get_file_as_string(recorder.PATH)))
+				perf_status = "Скопировано в буфер обмена"
+				open("performance"))
+			vb.add_child(copy)
+	if not perf_status.is_empty() or recorder.failed:
+		vb.add_child(Kit.label(perf_status if not perf_status.is_empty() else "Ошибка записи. Проверьте свободное место.", Kit.font_body(), 16, Kit.C_GOLD, false))
+	var btn := Kit.button("Назад", Vector2(0,40))
+	btn.pressed.connect(back)
+	vb.add_child(btn)

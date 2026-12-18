@@ -55,7 +55,7 @@ static func _expedition_physics(game, delta: float) -> void:
 		for substep in range(game.sim.speed):
 			if game.sim.phase != "active" or (game.sim.phase == "win" or game.sim.phase == "loss"):
 				break
-			game.sim.step(delta)
+			game._battle_step(delta)
 	if game.sim.phase == "win" or game.sim.phase == "loss":
 		_handle_expedition_terminal(game)
 	else:

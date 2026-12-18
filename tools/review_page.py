@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parents[1] / "dist/review"
 
 def embed(path):
     data = (root/path).read_bytes()
-    kind = "audio/wav" if path.endswith(".wav") else "image/png"
+    kind = {".wav": "audio/wav", ".ogg": "audio/ogg", ".png": "image/png"}[Path(path).suffix]
     return "data:"+kind+";base64,"+base64.b64encode(data).decode()
 
 
@@ -34,6 +34,13 @@ for label, filename in [("Плотный залп","volley_normal"),("Умень
 page += """<h2>Звуки</h2><p>Щелчок, ошибка, выстрел, попадание, гибель, взрыв, улучшение, завершение волны, победа и поражение. Это исходные сигналы без игрового микшера.</p>"""
 for label,folder in [("До","before"),("После","after")]:
     page += f'<label>{label}<audio controls preload="none" src="{embed(folder+"/cues.wav")}"></audio></label>'
+page += "<h2>Атмосфера эпох</h2><p>Отдельные дорожки. В игре они звучат вместе с лесом и плавно сменяют друг друга.</p>"
+for name, label in [("fire","Пепельный век"), ("roots","Пробуждение терновника"),
+                    ("frost","Вечная мерзлота"), ("charge","Ионизация"),
+                    ("gold","Золотая лихорадка"), ("venom","Споровый век"),
+                    ("loop","Разрыв времени"), ("beam","Преломление")]:
+    track = root.parents[1] / "yggdrasil/assets/audio/epochs" / (name + ".ogg")
+    page += f'<label>{label}<audio controls preload="none" src="{embed(track)}"></audio></label>'
 page += "<h2>Меню, карты и обучение</h2>"
 for frame in ("title","fork","intro","settings","warden"):
     for lang in ("ru","en"):

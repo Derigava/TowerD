@@ -14,4 +14,8 @@ for p in sorted((root/"assets").rglob("*")):
     if digest in seen: ref += " duplicate of "+seen[digest]
     seen[digest] = name
     action = "rebuild" if p.stem in ("rocket_explode","ui_click","ui_error","tower_upgrade","enemy_death","hit_generic","turret_shoot","wave_clear","victory","defeat") else "retain"
+    if name.startswith("assets/audio/epochs/"):
+        action = "new"
+    if p.stem in ("assemblies", "artifacts", "brood-ash"):
+        action = "redraw"
     writer.writerow([name,p.stat().st_size,digest,ref,action])

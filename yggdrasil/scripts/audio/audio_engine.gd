@@ -469,12 +469,14 @@ func mix_battle(sim, menu: bool, delta: float) -> void:
 	_music_player.volume_db = move_toward(_music_player.volume_db,target_db,delta*(28.0 if target_db < 0 else 7.0))
 
 func stop_score() -> void:
+	_stop_muted(BUS_MASTER)
 	_reset_battle()
 	if _music_player != null:
 		_music_player.stop()
 		_music_player.stream = null
 		_music_player.queue_free()
 		_music_player = null
+		_epochs.stop()
 		_epochs.queue_free()
 		_epochs = null
 		_forest.stop()

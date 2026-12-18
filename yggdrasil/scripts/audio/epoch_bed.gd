@@ -51,3 +51,10 @@ func mix(epoch: String, level: float, delta: float) -> void:
 		if i != _current and _gains[i] < .0002:
 			player.stop()
 			_gains[i] = 0
+
+func stop() -> void:
+	for voice in _players:
+		voice.stop()
+	_epoch = ""
+	_current = -1
+	_gains = Vector2.ZERO

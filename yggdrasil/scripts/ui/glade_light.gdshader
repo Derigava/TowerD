@@ -24,6 +24,9 @@ float mist(vec2 p) {
 void fragment() {
 	vec2 p = world_origin+UV*world_size;
 	vec3 light = texture(radiance,UV).rgb;
+	// Soft knee keeps stacked sources from bleaching the painted road.
+	float peak = max(light.r,max(light.g,light.b));
+	light /= 1.+.75*max(0.,peak-.48);
 	float heat = max(0.,light.r-light.b*1.3);
 	vec2 warp = vec2(sin(29.*p.y+clock*13.),cos(24.*p.x-clock*11.));
 	vec2 st = SCREEN_UV+warp*SCREEN_PIXEL_SIZE*heat*1.9;

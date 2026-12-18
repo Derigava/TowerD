@@ -35,6 +35,26 @@ static func echo(h,e: Dictionary,body: Rect2,key: String,dir: String,pose: float
 		var x := fposmod(strength*2.0+i/3.0,1.0)
 		Art.light(h,end.lerp(start,x),h._cell*0.1,Color("f1bfff"),sin(x*PI))
 
+# Draw all frost before the first live body, even in a tightly packed turn.
+static func frost_ground(h, ordered: Array) -> void:
+	const Reactions := preload("res://scripts/ui/reaction_art.gd")
+	for item: Dictionary in ordered:
+		var e: Dictionary = item.actor
+		if e.get("frozen",0) <= 0 or not e.get("holds",{}).has("ice"):
+			continue
+		var p: Vector2 = item.point
+		var body := Rect2(p + item.geom.body_off, item.geom.body_size)
+		var key: String = e.get("warden", e.get("kind", "normal"))
+		if e.has("colossus"):
+			key = "colossus"
+			body = Reactions.beast_box(p, h._cell)
+		elif e.has("shaman"):
+			body = Reactions.shaman_box(p, h._cell)
+		var dir: String = item.pose.dir if not item.pose.is_empty() else h._enemy_dir(e)
+		var width := Bestiary.footprint(key, body, dir)
+		var foot := Vector2(body.get_center().x, body.end.y - body.size.y * .045)
+		Ground.stamp(h, Ground.ICE, foot, width * 1.08, false, 0., .84, false, .75)
+
 static func surface(h,e: Dictionary,body: Rect2,dir: String,shaded := false) -> void:
 	var t: float = 0 if h._reduced_effects else h._anim_t
 	var unit := body.size.y
@@ -44,20 +64,22 @@ static func surface(h,e: Dictionary,body: Rect2,dir: String,shaded := false) -> 
 	if shaded:
 		var state: Color = h._enemy_materials.status
 		var glow := Color("77ceff")*state.r+Color("ff6516")*state.g+Color("8bcf20")*state.b+Color("449fff")*state.a
+		var dense: bool = h.sim.enemies.size() >= 12
+		glow /= maxf(1.,state.r + state.g + state.b + state.a)
 		if h._enemy_materials.used<=32:
-			h._light.point(p,unit*1.12,glow,.23+.052*sin(t*8.+e.id))
+			h._light.point(p,unit*1.12,glow,(.10 if dense else .23)+.038*sin(t*8.+e.id))
 	else:
-		if e.get("frozen",0)>0 and e.get("holds",{}).has("ice"):
-			Art.light(h,p,unit*1.12,Color("91ddff"),0.54)
-			Ground.stamp(h,Ground.ICE,foot,unit*1.6,false,0,1,false,1.65)
-		elif e.get("burn",0)>0 or (e.has("born") and e.get("adaptation")=="fire"):
-			Magic.paint(h,Magic.FLAME,p-Vector2(0,unit*0.3),unit*(0.95+0.14*sin(t*7+e.get("id",0))),0.95,-0.28*facing)
-		elif e.get("poison",0)>0:
+		var frozen: bool = e.get("frozen",0)>0 and e.get("holds",{}).has("ice")
+		var crowded: bool = h.sim.enemies.size() >= 12
+		if not frozen and (e.get("burn",0)>0 or (e.has("born") and e.get("adaptation")=="fire")):
+			var size := .54 if crowded else .85
+			Magic.paint(h,Magic.FLAME,p-Vector2(0,unit*.43),unit*(size+.08*sin(t*7+e.get("id",0))),.65 if crowded else .9,-.28*facing)
+		elif not frozen and e.get("poison",0)>0:
 			Art.light(h,foot,unit*0.86,Color("bdd538"),0.56)
 			Ground.stamp(h,Ground.GAS,foot-Vector2(facing*0.38,0.28)*unit,unit*1.32,true,0,0.85,facing<0)
 		if e.get("charge",0)>0:
 			var flicker := 0.0 if h._reduced_effects else sin(t*12+e.get("id",0))
-			Ground.stamp(h,Ground.ION,p,unit*1.5,false,0.1*flicker,0.82+0.15*flicker)
+			Ground.stamp(h,Ground.ION,p,unit*1.1,false,0.1*flicker,(.38 if crowded else .72)+.1*flicker)
 	if e.has("prismatic"):
 		Ground.stamp(h,Ground.PRISM,p-Vector2(0,unit*0.22),unit*1.35,facing<0)
 	if e.has("thief") or e.has("loot"):

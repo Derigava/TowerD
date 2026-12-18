@@ -112,6 +112,25 @@ static func portrait(kind: String) -> Texture2D:
 	return _portraits[kind]
 
 
+static func pose_scale(row: Array, body: Rect2, dir: String) -> float:
+	if dir == "n" or dir == "s":
+		var poses: Array = row[3]
+		if poses.size() == 12:
+			return body.size.y / (382.0 if dir == "n" else 324.0)
+		return body.size.y / float(poses[5 if dir == "n" else 4][3])
+	return minf(body.size.x / float(row[1]), body.size.y / float(row[2]))
+
+static func footprint(key: String, body: Rect2, dir: String) -> float:
+	if not ROWS.has(key):
+		return body.size.x
+	var row: Array = ROWS[key]
+	var width := float(row[1])
+	if dir == "n" or dir == "s":
+		var poses: Array = row[3]
+		var rear := 8 if poses.size() == 12 else 5
+		width = float(poses[rear if dir == "n" else 4][2])
+	return width * pose_scale(row, body, dir)
+
 static func draw(c: CanvasItem,key: String,body: Rect2,dir: String,time: float,tint: Color,
 		actor := {},hit := 1.0,death := -1.0,reduced := false,skin = null) -> bool:
 	if not ROWS.has(key) or not body.has_area():
@@ -136,15 +155,13 @@ static func draw(c: CanvasItem,key: String,body: Rect2,dir: String,time: float,t
 	var vertical := dir=="n" or dir=="s"
 	var flip := dir=="w"
 	var origin := Vector2(body.get_center().x,body.end.y)
-	var scale := minf(body.size.x/float(row[1]),body.size.y/float(row[2]))
+	var scale := pose_scale(row,body,dir)
 	if vertical:
 		if poses.size()==12:
 			var rear := dir=="n"
 			step += 8 if rear else 4
-			scale = body.size.y/(382.0 if rear else 324.0)
 		else:
 			step = 5 if dir=="n" else 4
-			scale = body.size.y/float(poses[step][3])
 			# Alternate the planted paw as the weight crosses centre.
 			flip = phase>=0.5
 	elif time==0:

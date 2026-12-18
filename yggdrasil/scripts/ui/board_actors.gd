@@ -82,7 +82,7 @@ static func draw_assembly(h, c: Vector2i,t: Dictionary,center: Vector2) -> void:
 	var at: Vector2 = hub
 	var energy: Dictionary = h._tower_energy.sample(h,c,t,kick,resonance) if h._tower_energy.enabled else {}
 	var blending: bool = energy.get("blending",false)
-	var baked = null if h._reduced_effects or blending else preload("res://scripts/ui/tower_bake.gd").get_baked(h, c, t)
+	var baked = null if blending else preload("res://scripts/ui/tower_bake.gd").get_baked(h, c, t)
 	if baked != null:
 		var box: Vector2 = baked["box"]
 		var draw_rect := Rect2(center - box * 0.5, box)
@@ -94,7 +94,7 @@ static func draw_assembly(h, c: Vector2i,t: Dictionary,center: Vector2) -> void:
 		if kick > 0.02:
 			var grow: float = float(h._cell) * 0.035 * kick
 			draw_rect = draw_rect.grow_individual(grow, grow, grow * 0.5, grow * 0.25)
-		if h._anim_t > 0.0:
+		if not h._reduced_effects and h._anim_t > 0.0:
 			draw_rect.position.y += sin(h._anim_t * 2.4 + center.x * 0.03) * h._cell * 0.006
 		h.draw_texture_rect(baked["tex"], draw_rect, false, tint)
 	else:
@@ -356,6 +356,7 @@ static func draw_enemies(h) -> void:
 			h.draw_texture_rect_region(df.texture, ActorArt.enemy_rect(rec.form, dp, h._cell), df.src, ash)
 	var projection = h._actor_projection
 	projection.prepare(h)
+	Epoch.frost_ground(h, projection.ordered)
 	projection.shadows(h, Parts._contact())
 	var cell: float = h._cell
 	var hit_offset: Vector2 = PaintedFx.HIT_OFFSET * cell

@@ -19,15 +19,25 @@ static func _beam(c,a: Vector2,b: Vector2,unit: float,amount: float,ink: Color) 
 	c.draw_line(a,b,Color("fffadf",amount),maxf(1,unit*0.024),true)
 	Art.light(c,b,unit*0.24,ink,amount*0.68)
 
+static func _jet(c, loc: Vector2, angle: float, span: float, age: float, jade: bool) -> void:
+	var back := -Vector2.from_angle(angle)
+	var nozzle := loc + back * span * .083
+	var pulse := sin(age * 51.) * .15 + sin(age * 83.) * .09
+	var length := span * (.19 + pulse * .21)
+	var tilt := angle - PI * .5 + .09 * sin(age * 39.)
+	var color := Color("92ffe6") if jade else Color("ff9c42")
+	Art.light(c, nozzle, span * .125, color, .64)
+	Magic.paint(c, Magic.FLAME, nozzle + back * length * .38, length, .86, tilt)
+	Art.light(c, nozzle, span * .048, Color("fffacf"), .94)
+
 static func _missile(c,a: Dictionary,u: float,reduced: bool) -> void:
 	var loc: Vector2 = c._w2s(a.p)
 	if a.mode=="shell":
-		var trail: Vector2 = c._w2s(a.start.lerp(a.p,0.65))
-		if not reduced:
-			c.draw_line(trail,loc,Color("ffae5266"),u*0.042,true)
 		var armed: bool = a.get("armed",false)
+		if not reduced:
+			_jet(c,loc,a.angle,u*(1.54 if armed else 1.0),a.get("age",0.),"G" in a.get("recipe",""))
 		if armed:
-			Art.light(c,loc,u*0.26,JADE if "G" in a.recipe else AMBER,0.75)
+			Art.light(c,loc,u*0.26,JADE if "G" in a.get("recipe","") else AMBER,0.75)
 		c._draw_satellite(loc,a.angle,1.54 if armed else 1.0)
 		return
 	var charge := smoothstep(0.12,0.54,a.age)
@@ -40,13 +50,11 @@ static func _missile(c,a: Dictionary,u: float,reduced: bool) -> void:
 		_beam(c,src,loc,u,alpha,JADE)
 		Magic.paint(c,Magic.SPARK,loc,u*0.44,alpha)
 	if not reduced:
-		for i in range(1,a.tail.size()):
-			var fraction: float = float(i)/a.tail.size()
-			var v: Vector2 = c._w2s(a.tail[i-1])
-			var w: Vector2 = c._w2s(a.tail[i])
-			c.draw_line(v,w,Color(ink,fraction*0.45),u*0.11*fraction,true)
-			if i%3==0:
-				Magic.paint(c,Magic.SMOKE,v,u*(0.33-0.18*fraction),fraction*0.36,a.angle)
+		for i in range(0, a.tail.size()-1, 3):
+			var f: float = float(i+1) / a.tail.size()
+			var p: Vector2 = c._w2s(a.tail[i])
+			Magic.paint(c, Magic.SMOKE, p, u * (.30-.16*f), f*.26, a.angle+i)
+		_jet(c,loc,a.angle,u*size,a.age,jade)
 	Art.light(c,loc,u*0.43,ink,charge*0.66)
 	c._draw_satellite(loc,a.angle,size)
 	if jade:

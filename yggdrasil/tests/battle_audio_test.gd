@@ -22,6 +22,19 @@ func run() -> void:
 	var mix := Mix.new()
 	var sim := Sim.new()
 	sim.new_game("fork","campaign")
+	var bed := EngineScript.EpochBed.new()
+	root.add_child(bed)
+	bed.setup(audio.BUS_AMBIENCE)
+	for key in preload("res://scripts/weather/catalog.gd").EVENTS:
+		bed.mix(key, .5, .4)
+		check(bed._current >= 0 and bed._players[bed._current].playing, "epoch " + key)
+		check(bed.TRACKS[key].loop and bed.TRACKS[key].get_length() > 20, "loop " + key)
+		check(bed._players[bed._current].bus == audio.BUS_AMBIENCE, "routing " + key)
+	check(bed._gains.x > 0 and bed._gains.y > 0, "epoch overlap")
+	bed.mix("", .5, 10)
+	check(not bed._players[0].playing and not bed._players[1].playing, "menu fades both epochs")
+	bed.queue_free()
+	await create_timer(.2).timeout
 	var score = EngineScript.ScoreState
 	check(score.select(sim,true,false) == "menu","menu")
 	check(score.select(sim,false,false) == "prepare","preparation")

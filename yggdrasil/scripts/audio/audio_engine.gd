@@ -416,6 +416,8 @@ func _bus_index(bus_name: String) -> int:
 	return AudioServer.get_bus_index(bus_name)
 var _score: AudioStreamSynchronized
 var _music_player: AudioStreamPlayer
+const EpochBed := preload("res://scripts/audio/epoch_bed.gd")
+var _epochs: EpochBed
 var _forest: AudioStreamPlayer
 var _levels := Vector4(.52,0,0,0)
 
@@ -439,6 +441,9 @@ func start_score() -> void:
 	_forest.volume_db = -80
 	add_child(_forest)
 	_forest.play()
+	_epochs = EpochBed.new()
+	add_child(_epochs)
+	_epochs.setup(BUS_AMBIENCE)
 	var player := AudioStreamPlayer.new()
 	_music_player = player
 	player.bus = BUS_MUSIC
@@ -456,7 +461,9 @@ func mix_battle(sim, menu: bool, delta: float) -> void:
 	for i in 3:
 		_score.set_sync_stream_volume(i,linear_to_db(maxf(.0001,_levels[i])))
 	_forest.volume_db = linear_to_db(maxf(.0001,_levels.w))
-	var pitch: float = ScoreState.WIND.get(sim.memory.active,1.0) if not menu else 1.0
+	var epoch: String = "" if menu else sim.memory.active
+	_epochs.mix(epoch, _levels.w, delta)
+	var pitch: float = ScoreState.WIND.get(epoch, 1.0)
 	_forest.pitch_scale = lerpf(_forest.pitch_scale,pitch,blend)
 	var target_db := -4.0 if _duck > 0.0 and not _frozen else 0.0
 	_music_player.volume_db = move_toward(_music_player.volume_db,target_db,delta*(28.0 if target_db < 0 else 7.0))
@@ -468,6 +475,8 @@ func stop_score() -> void:
 		_music_player.stream = null
 		_music_player.queue_free()
 		_music_player = null
+		_epochs.queue_free()
+		_epochs = null
 		_forest.stop()
 		_forest.queue_free()
 		_forest = null

@@ -31,7 +31,7 @@ extends SceneTree
 ## карточек нет, баланс/симуляция не читаются.
 
 const ART_PATH := "res://scripts/ui/actor_art.gd"
-const HUD_PATH := "res://scripts/hud.gd"
+const ActorProjection := preload("res://scripts/ui/actor_projection.gd")
 const FRAME := 256
 const CELL := 60.0          ## клетка поля в px (1152×648: 15×7 → ~60 px)
 const CENTER := Vector2(420, 300)
@@ -253,40 +253,35 @@ func _run() -> void:
 		ok(max_dev < 0.35, "свет башни %s: дуга лежит на эллипсе" % id)
 		ok(glow.get("alpha", 0.0) <= 0.5, "свет башни %s: не заливка" % id)
 
-	# --- 8. HUD реально пользуется модулем ---------------------------------
-	var src := _read(HUD_PATH)
-	ok(src.contains("actor_art.gd"), "HUD подключает модуль силуэтов по пути")
-	ok(_func_body(src,"_draw_towers").contains("Actors.draw_towers(self)"), "HUD передаёт отрисовку башен")
-	ok(_func_body(src,"_draw_enemies").contains("Actors.draw_enemies(self)"), "HUD передаёт отрисовку врагов")
-	var actors := _read("res://scripts/ui/board_actors.gd").replace("static func ","func ")
-	var tw := _func_body(actors, "draw_towers")
-	var en := _func_body(actors, "draw_enemies")
-	ok(tw.contains("ActorArt."), "_draw_towers использует данные силуэтов")
-	ok(en.contains("ActorArt."), "_draw_enemies использует данные силуэтов")
-	ok(en.contains("ActorArt.enemy_hp_rect"), "_draw_enemies ставит HP по геометрии тела")
-	ok(en.contains("ActorArt.enemy_rect") and en.contains("rim_modulate"),
-		"_draw_enemies рисует тело по bbox и контур силуэта")
-	ok(tw.contains("Parts.shadow("), "_draw_towers рисует контактную тень")
-	ok(tw.contains("tower_glow"), "_draw_towers рисует свет фракции на основании")
+	# Проверяем проекцию HUD при смене позы, камеры и состава волны.
+	var hud := {"_prev_enemy_pos": {}}
+	hud.sim = {"enemies": [{"id": 1}, {"id": 2}, {"id": 3, "warden": "boss"}]}
+	hud._origin = CENTER
+	hud._cell = CELL
+	for id in [1, 2, 3]:
+		hud._prev_enemy_pos[id] = {"pos": Vector2(1, 3-id), "form": "medium", "scale": 1.0}
+	var projection := ActorProjection.new()
+	projection.prepare(hud)
+	ok(projection.ordered[0].actor.id == 2, "дальний противник рисуется первым")
+	ok(projection.ordered[2].actor.id == 3, "страж рисуется поверх группы")
+	var first: Dictionary = projection.ordered[0]
+	ok(first.point == CENTER + Vector2.ONE * CELL, "позиция в экранных координатах")
+	ok(first.geom.hp_y + first.geom.hp_bar.size.y < first.geom.body_off.y, "HP выше тела")
+	projection.prepare(hud)
+	ok(is_same(first, projection.ordered[0]), "повторный кадр сохраняет проекцию")
+	hud._origin += Vector2(13, 5)
+	projection.prepare(hud)
+	ok(projection.ordered[0].point == first.point + Vector2(13, 5), "панорама сдвигает тело")
+	hud._cell *= 2
+	projection.prepare(hud)
+	ok(projection.ordered[0].geom.body_size.is_equal_approx(first.geom.body_size * 2), "масштаб обновляет размеры")
+	hud._prev_enemy_pos = hud._prev_enemy_pos.duplicate(true)
+	hud._prev_enemy_pos[1].pos.y = 0
+	projection.prepare(hud)
+	ok(projection.ordered[0].actor.id == 1, "новый такт меняет порядок")
+	hud.sim.enemies.clear()
+	projection.prepare(hud)
+	ok(projection.ordered.is_empty(), "пустая волна очищает проекцию")
 
 	print("\nactor_art: PASS=%d FAIL=%d" % [_pass, _fail])
 	quit(1 if _fail > 0 else 0)
-
-
-func _read(path: String) -> String:
-	var f := FileAccess.open(path, FileAccess.READ)
-	if f == null:
-		return ""
-	var s := f.get_as_text()
-	f.close()
-	return s
-
-
-## Тело функции верхнего уровня: от `func NAME(` до следующего `func ` на нулевой
-## колонке. Нужен, чтобы гейт смотрел именно в _draw_towers/_draw_enemies.
-func _func_body(src: String, name: String) -> String:
-	var start := src.find("func " + name + "(")
-	if start < 0:
-		return ""
-	var nxt := src.find("\nfunc ", start + 1)
-	return src.substr(start, (nxt - start) if nxt > start else -1)

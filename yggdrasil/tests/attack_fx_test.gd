@@ -77,6 +77,10 @@ func _run() -> void:
 	test_build_performance_1000()
 	if _out != "":
 		await _capture(_out)
+		# Let the audio thread finish the final volley before destroying the tree.
+		var audio = root.get_node("AudioEngine")
+		audio._stop_muted(audio.BUS_MASTER)
+		await create_timer(0.15).timeout
 	print("attack_fx_test: %d passed, %d failed" % [_pass, _fail])
 	quit(1 if _fail > 0 else 0)
 

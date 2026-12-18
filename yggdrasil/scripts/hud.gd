@@ -75,6 +75,7 @@ func bind(s) -> void:
 		_painted_fx.reset()
 		_painted_sim_id = sid
 		# Never carry expedition enemies/animations into the restored match.
+		_actor_projection = preload("res://scripts/ui/actor_projection.gd").new()
 		_prev_enemy_pos.clear()
 		_dying.clear()
 		_hit_clock.clear()

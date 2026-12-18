@@ -240,3 +240,5 @@ var _tracking := {}
 var _aim_clock := 0.0
 
 const Actors := preload("res://scripts/ui/board_actors.gd")
+
+var _actor_projection := preload("res://scripts/ui/actor_projection.gd").new()

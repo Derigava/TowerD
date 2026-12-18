@@ -246,9 +246,7 @@ static func draw_towers(h) -> void:
 	var bar_pts := PackedVector2Array()
 	var bar_cols := PackedColorArray()
 	var bar_idx := PackedInt32Array()
-	var ordered: Array = h.sim.towers.keys()
-	ordered.sort_custom(func(a,b): return Placement.point(a).y < Placement.point(b).y)
-	for k in ordered:
+	for k in h._actor_projection.towers(h.sim):
 		var cell := k as Vector2i
 		var t: Dictionary = h.sim.towers[cell]
 		var ctr = h._cell_center(cell)
@@ -336,34 +334,6 @@ static func enemy_draw_pos(h, e: Dictionary) -> Vector2:
 	return cached.pos if not cached.is_empty() else h._lane_position(e)
 
 
-static var _enemy_geom_cache: Dictionary = {}
-
-static func _enemy_geom(form: String, unit: float) -> Dictionary:
-	var key := "%s:%.4f" % [form, unit]
-	var cached: Variant = _enemy_geom_cache.get(key)
-	if cached != null:
-		return cached
-	var s_val: float = ActorArt.enemy_scale(form, unit)
-	var content: Rect2 = ActorArt.enemy_content(form)
-	var pivot: Vector2 = ActorArt.ENEMY_PIVOT
-	var body_size: Vector2 = content.size * s_val
-	var body_off: Vector2 = -pivot * s_val + content.position * s_val
-	var bar_w: float = clampf(unit * 0.39, 13.0, 35.0)
-	var bar_h: float = clampf(unit * 0.066, 2.0, 4.0)
-	var shadow_rx: float = maxf(4.0, body_size.x * 0.40)
-	var g := {
-		"body_size": body_size,
-		"body_off": body_off,
-		"hp_bar": Rect2(0.0, 0.0, bar_w, bar_h),
-		"hp_y": body_off.y + unit * 0.08,
-		"shadow_rx": shadow_rx,
-		"shadow_ry": shadow_rx * 0.32,
-		"shadow_y": unit * 0.06,
-		"unit": unit,
-	}
-	_enemy_geom_cache[key] = g
-	return g
-
 static func draw_enemies(h) -> void:
 	h._enemy_materials.begin(h)
 	h._health_bars.clear()
@@ -384,64 +354,20 @@ static func draw_enemies(h) -> void:
 		var df: Dictionary = h._sprites.enemy_death_frame(rec.form, rec.t)
 		if df.has("texture"):
 			h.draw_texture_rect_region(df.texture, ActorArt.enemy_rect(rec.form, dp, h._cell), df.src, ash)
-	var ordered: Array = h.sim.enemies.duplicate()
-	var prev_map: Dictionary = h._prev_enemy_pos
-	ordered.sort_custom(func(a, b):
-		if a.has("warden") != b.has("warden"):
-			return b.has("warden")
-		var pa: Dictionary = prev_map.get(a.id, {})
-		var pb: Dictionary = prev_map.get(b.id, {})
-		var ya: float = (pa.pos as Vector2).y if not pa.is_empty() else h._enemy_draw_pos(a).y
-		var yb: float = (pb.pos as Vector2).y if not pb.is_empty() else h._enemy_draw_pos(b).y
-		return ya < yb)
-	var origin: Vector2 = h._origin
+	var projection = h._actor_projection
+	projection.prepare(h)
+	projection.shadows(h, Parts._contact())
 	var cell: float = h._cell
 	var hit_offset: Vector2 = PaintedFx.HIT_OFFSET * cell
-	var contact_tex: Texture2D = Parts._contact()
-	var spts := PackedVector2Array()
-	var scols := PackedColorArray()
-	var suvs := PackedVector2Array()
-	var sidx := PackedInt32Array()
-	var shade := Color(0.0, 0.0, 0.0, 0.28)
-	var geoms := {}
-	for e in ordered:
-		var pose0: Dictionary = prev_map.get(e.id, {})
-		var wp0: Vector2 = pose0.pos if not pose0.is_empty() else h._enemy_draw_pos(e)
-		var p0: Vector2 = origin + wp0 * cell
-		var form0: String = pose0.form if not pose0.is_empty() else h._enemy_form(e)
-		var unit0: float = cell * (float(pose0.scale) if not pose0.is_empty() else h._actor_scale(e, form0))
-		var g0: Dictionary = _enemy_geom(form0, unit0)
-		geoms[e.id] = g0
-		var center: Vector2 = p0 + Vector2(0.0, float(g0["shadow_y"]))
-		var rx: float = float(g0["shadow_rx"]) * 1.45
-		var ry: float = float(g0["shadow_ry"]) * 1.45
-		var base := spts.size()
-		spts.append(center + Vector2(-rx, -ry))
-		spts.append(center + Vector2(rx, -ry))
-		spts.append(center + Vector2(rx, ry))
-		spts.append(center + Vector2(-rx, ry))
-		for _k in 4:
-			scols.append(shade)
-		suvs.append(Vector2.ZERO)
-		suvs.append(Vector2(1.0, 0.0))
-		suvs.append(Vector2.ONE)
-		suvs.append(Vector2(0.0, 1.0))
-		sidx.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
-	if contact_tex != null and not sidx.is_empty():
-		RenderingServer.canvas_item_add_triangle_array(h.get_canvas_item(), sidx, spts, scols,
-			suvs, PackedInt32Array(), PackedFloat32Array(), contact_tex.get_rid())
-	for e in ordered:
-		var pose: Dictionary = prev_map.get(e.id, {})
-		var wp: Vector2 = pose.pos if not pose.is_empty() else h._enemy_draw_pos(e)
-		var p: Vector2 = origin + wp * cell
+	for item: Dictionary in projection.ordered:
+		var e: Dictionary = item.actor
+		var pose: Dictionary = item.pose
+		var p: Vector2 = item.point
 		h._victim_points[e.id] = p + hit_offset
-		var form: String = pose.form if not pose.is_empty() else h._enemy_form(e)
+		var form: String = item.form
 		var dir: String = pose.dir if not pose.is_empty() else h._enemy_dir(e)
 		var clock: float = float(pose.get("pose", 0.0))
-		var g: Dictionary = geoms.get(e.id, {})
-		if g.is_empty():
-			var unit_f: float = cell * (float(pose.scale) if not pose.is_empty() else h._actor_scale(e, form))
-			g = _enemy_geom(form, unit_f)
+		var g: Dictionary = item.geom
 		var unit: float = float(g["unit"])
 		var body_size: Vector2 = g["body_size"]
 		var body_off: Vector2 = g["body_off"]
@@ -502,7 +428,6 @@ static func draw_enemies(h) -> void:
 		if e.get("beats",0)>=3:
 			h.draw_arc(p-Vector2(0,cell*0.28),cell*0.37,PI*0.92,TAU*0.96,18,Color("86dcff"),2.0,true)
 		var bar: Rect2 = g["hp_bar"]
-		bar.size.y = maxf(3.0,bar.size.y)
 		if not e.has("warden"):
 			bar = Rect2(p.x - bar.size.x * 0.5, p.y + float(g["hp_y"]), bar.size.x, bar.size.y)
 		else:

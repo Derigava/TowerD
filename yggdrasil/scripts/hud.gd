@@ -179,7 +179,7 @@ func _sync_graphics() -> void:
 
 func _sync_resolution() -> void:
 	var win := get_window()
-	if win == null or win.content_scale_size.x <= 0:
+	if win == null or win.content_scale_size.x <= 0 or win.content_scale_mode == Window.CONTENT_SCALE_MODE_DISABLED:
 		return
 	var cap := _quality == 0 and win.size.x > win.content_scale_size.x and win.size.y > win.content_scale_size.y
 	var mode := Window.CONTENT_SCALE_MODE_VIEWPORT if cap else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS

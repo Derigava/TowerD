@@ -63,16 +63,15 @@ const EARLY_LOAD: Array[float] = [1.40,1.42,1.38,1.16,1.24,1.22,1.18,1.14,1.08,1
 ## The endless ramp above is unbounded by design (1.11^n keeps growing), so a
 ## 50-wave run on it demands ~430 000 health on wave 50 while the whole board
 ## delivers ~40 000 damage per wave: unreachable. The campaign therefore has its
-## OWN curve for waves > JOIN_WAVE, and only the health changes — count, interval,
-## speed, healers, chaos functions and the reward budget stay exactly the endless
-## ones, so nothing is eased through the composition.
+## own health and march speed curves. Composition and income remain unchanged.
 ##
 ## Shape: hp(n) = hp(JOIN_WAVE) * (n / JOIN_WAVE)^CAMP_EXP * load(n).
 ## A power law (not the endless exponential) makes the relative step fall every
 ## wave, which is what a board looks like: damage grows with the cumulative income
 ## of the run, and that income grows far slower than 1.11^n. Anchored at wave 10,
 ## so the join has no step at all.
-const CAMP_EXP: float = 1.09
+const CAMP_EXP: float = 1.29
+const CAMP_SPEED_GAIN := 0.18
 ## Noticeable tests every CAMP_TEST_EVERY waves from CAMP_TEST_FROM (health only),
 ## each followed by a breather the very next wave.
 const CAMP_TEST_FROM: int = 15
@@ -147,8 +146,8 @@ static func campaign_health(n: int) -> float:
 ## `map` is the maps.gd entry (may be {}) and scales hp/speed by its tuning.
 ## `mode` routes the curve: "campaign" gives waves 11..50 the finite campaign
 ## health (see CAMP_* above); any other value keeps the endless ramp untouched.
-## Count, interval, speed, healers, functions and reward are IDENTICAL in both
-## modes — the campaign is retuned by health alone.
+## Count, interval, healers, functions and reward are IDENTICAL in both
+## modes.
 static func wave_config(n: int, map: Dictionary = {}, mode: String = "") -> Dictionary:
 	var w: int = maxi(1, n)
 	var campaign: bool = mode == MODE_CAMPAIGN
@@ -182,6 +181,8 @@ static func wave_config(n: int, map: Dictionary = {}, mode: String = "") -> Dict
 	if w > JOIN_WAVE:
 		speed = minf(SPEED_CAP, SPEED_BASE + SPEED_GROWTH * log(float(w)) + 0.05 * log(float(w)))
 	speed *= map_speed
+	if campaign:
+		speed *= 1.0 + CAMP_SPEED_GAIN * smoothstep(1.0, 30.0, float(w))
 	var healers: int = int(opener.get("healers", 0))
 	var specials: Dictionary = (opener.get("specials", {}) as Dictionary).duplicate() if opener.has("specials") else {}
 	if w > JOIN_WAVE:
@@ -190,7 +191,7 @@ static func wave_config(n: int, map: Dictionary = {}, mode: String = "") -> Dict
 	if w > OPENING.size() and is_spike(w):
 		# Composition follows the WAVE, not the mode: every 10th wave carries one of
 		# the strongest available functions in both modes, so a campaign test wave
-		# never differs in its roster — only in health.
+		# never differs in its roster.
 		var extra_kind: String = _available_kinds(w)[-1]
 		specials[extra_kind] = int(specials.get(extra_kind, 0)) + 1
 	var special_total: int = 0

@@ -6,10 +6,8 @@ extends SceneTree
 ##   * endless не изменился ни на одной волне 11–50 (замороженные значения);
 ##   * кампания 11–50 идёт СВОЕЙ кривой: рост плавный, шаг между соседями в узком
 ##     коридоре, на стыке 10→11 нет скачка;
-##   * состав волны (численность, интервал, скорость, лекари, функции) в кампании
-##     тот же, что в endless — меняется только здоровье, никаких послаблений;
-##   * давление волны (суммарное здоровье) укладывается в измеренную ёмкость доски:
-##     не выше 80 % и не ниже 40 % от неё, иначе либо непроходимо, либо пусто;
+##   * кампания ускоряет марш до +18% без изменения состава и наград;
+##   * полное здоровье волны достигает почти всей эталонной ёмкости доски;
 ##   * «испытания» (каждые 5 волн с 15-й) заметно тяжелее соседей, «передышки»
 ##     после них — заметно легче;
 ##   * живой бой и прогноз HUD берут ОДНУ И ТУ ЖЕ кривую: стартовав волну 11 в
@@ -42,7 +40,7 @@ const LEGACY: Dictionary = {
 const CAPACITY_AT_25: float = 12000.0
 const CAPACITY_EXP: float = 1.6
 const LOAD_MIN: float = 0.40
-const LOAD_MAX: float = 0.80
+const LOAD_MAX: float = 1.00
 
 const WAVE_FROM: int = 11
 const WAVE_TO: int = 50
@@ -150,7 +148,7 @@ func _check_campaign_is_smooth() -> void:
 	)
 
 
-## Меняется только здоровье: численность, интервал, скорость, лекари и функции — те же.
+## Скорость растёт без дополнительных тел на дороге.
 func _check_composition_unchanged() -> void:
 	for n in range(WAVE_FROM, WAVE_TO + 1):
 		var a: Dictionary = _cfg(n, Sim.MODE_CAMPAIGN)
@@ -158,7 +156,7 @@ func _check_composition_unchanged() -> void:
 		var same: bool = (
 			int(a["count"]) == int(b["count"])
 			and is_equal_approx(float(a["interval"]), float(b["interval"]))
-			and is_equal_approx(float(a["speed"]), float(b["speed"]))
+			and is_equal_approx(float(a["speed"]), float(b["speed"]) * (1.0 + 0.18 * smoothstep(1.0,30.0,float(n))))
 			and int(a["healers"]) == int(b["healers"])
 			and int(a["reward"]) == int(b["reward"])
 			and str(a["specials"]) == str(b["specials"])

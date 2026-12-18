@@ -87,8 +87,10 @@ static func draw_path(h) -> void:
 	var data: Dictionary = _terrain_data(h)
 	var layout: Dictionary = data["layout"]
 	h._forest.prepare(layout,Vector2(h._bw,h._bh))
-	h._sky.meadow.update(h,h._forest,grid_building(h))
-	h._sky.environment(h)
+	if h._quality > 0:
+		h._sky.meadow.update(h,h._forest,grid_building(h))
+	if h._quality == 2:
+		h._sky.environment(h)
 	h._forest.ground(h,h._origin,h._cell)
 	var cmd_key: Array = [data["key"], h._origin, h._cell]
 	if data.get("cmd_key") != cmd_key:

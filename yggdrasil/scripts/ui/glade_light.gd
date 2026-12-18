@@ -50,7 +50,7 @@ func begin(h) -> void:
 	if not surface:
 		return
 	box = h._board_viewport()
-	active = enabled and h._ok() and not h._reduced_effects and box.has_area() and h._active_modal()==h.MODAL_NONE
+	active = enabled and h._ok() and h._quality == 2 and not h._reduced_effects and box.has_area() and h._active_modal()==h.MODAL_NONE
 	surface.visible = active
 	bars.visible = active
 	if not active:

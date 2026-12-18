@@ -318,3 +318,8 @@ warden.30,Pack Leader,Вожак стаи
 warden.40,Light Eater,Пожиратель света
 warden.50,Heart of Chaos,Сердце Хаоса
 warden.shaman,High Shaman,Великий шаман
+menu.quality,Battle graphics,Графика боя
+menu.eco,Battery saver,Экономия
+menu.balanced,Balanced,Баланс
+menu.full,Full,Полная
+menu.switch,Tap to switch quality,Коснитесь для смены качества

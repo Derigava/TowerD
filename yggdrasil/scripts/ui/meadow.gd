@@ -126,6 +126,7 @@ func update(h,forest,building: bool) -> void:
 	if not layer:
 		return
 	layer.visible = true
+	layer.material = material if h._quality == 2 else null
 	var frame: Rect2 = h._board_backdrop_rect()
 	var extent: Vector2 = (frame.size/h._cell).snapped(Vector2.ONE*.001)
 	if generation!=forest._generation or planting_size!=extent:

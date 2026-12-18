@@ -85,6 +85,23 @@ func prepare(h) -> bool:
 	if meadow.layer and not h._ok():
 		meadow.layer.hide()
 	var reduced: bool = h._reduced_effects or not h._settings_store.get_bool("effects","shot_effects")
+	if h._quality < 2:
+		if meadow.layer and (h._quality == 0 or not h._ok()):
+			meadow.layer.hide()
+		layer.material = null
+		if layer.texture == null:
+			layer.texture = h.GroveUI.texture(h.GroveUI.GLADE)
+			grade.set_shader_parameter("clearing",layer.texture)
+		var plain: Rect2 = h._board_backdrop_rect()
+		layer.position = plain.position
+		layer.size = plain.size
+		layer.visible = h._ok() and layer.texture != null
+		road_light = Color.WHITE if id.is_empty() else Color.WHITE.lerp(Color(PALETTE[id][4]), .42)
+		layer.modulate = Color.WHITE.lerp(road_light,.55)
+		last_mix = -1.
+		return layer.visible
+	layer.material = grade
+	layer.modulate = Color.WHITE
 	var moving: bool = not reduced and h._ok() and h._light.surface!=null and h._light.enabled
 	if id=="":
 		road_light = Color.WHITE

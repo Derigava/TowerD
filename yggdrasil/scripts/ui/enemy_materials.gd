@@ -42,7 +42,7 @@ func setup(h) -> void:
 
 func begin(h) -> void:
 	used = 0
-	enabled = result!=null and not h._reduced_effects and h._settings_store.get_bool("effects","shot_effects")
+	enabled = result!=null and h._quality == 2 and not h._reduced_effects and h._settings_store.get_bool("effects","shot_effects")
 	if enabled:
 		RenderingServer.canvas_item_clear(bodies.get_canvas_item())
 		RenderingServer.canvas_item_clear(effects.get_canvas_item())

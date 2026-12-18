@@ -183,7 +183,7 @@ func _action(h,a: Dictionary,code: String) -> void:
 
 func draw(h,v) -> void:
 	begin()
-	if not atlas or h._reduced_effects: return
+	if not atlas or h._quality < 2 or h._reduced_effects: return
 	for a in v.running:
 		var code: String = a.get("code",a.get("recipe",""))
 		if not DESIGNS.has(code) or a.get("style","")=="salvo": continue

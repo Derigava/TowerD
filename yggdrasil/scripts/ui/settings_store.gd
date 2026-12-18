@@ -12,8 +12,8 @@ const PATH := "user://yggdrasil_settings.cfg"
 const SPEC: Dictionary = {
 	"graphics": {
 		"effects_level": {"default": 2, "type": "int", "min": 0, "max": 2,
-			"label": "Плотность эффектов", "help": "Полные / умеренные / минимальные эффекты боя",
-			"options": ["Минимальные", "Умеренные", "Полные"]},
+			"label": "Графика боя", "help": "Коснитесь для смены качества",
+			"options": ["Экономия", "Баланс", "Полная"]},
 		"show_grid": {"default": false, "type": "bool", "label": "Сетка клеток",
 			"help": "Рисовать линии сетки на поле"},
 		"show_fps": {"default": false, "type": "bool", "label": "Счётчик кадров",
@@ -90,6 +90,8 @@ func _init(custom_path: String = "") -> void:
 	if custom_path != "":
 		path = custom_path
 	load_file()
+	if OS.has_feature("android") and not _cfg.has_section_key("graphics","effects_level"):
+		_cfg.set_value("graphics","effects_level",1)
 
 func load_file() -> void:
 	var cf := ConfigFile.new()

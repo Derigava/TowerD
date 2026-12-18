@@ -155,7 +155,43 @@ func _show_next_event() -> void:
 		_clear_event_banner()
 		_update_topbar()
 
+func _sync_graphics() -> void:
+	var tier: int = _settings_store.get_int("graphics", "effects_level")
+	if _quality == tier:
+		return
+	_quality = tier
+	_sync_resolution()
+	if DisplayServer.get_name() == "headless":
+		return
+	if tier == 2:
+		_enemy_materials.setup(self)
+		_tower_energy.setup(self)
+		_combo_energy.setup(self)
+	elif _enemy_materials.result:
+		# Source is a child of result. Release full-size offscreen buffers too
+		# when changing quality mid-match, without retaining old texture RIDs.
+		_enemy_materials.result.queue_free()
+		_tower_energy.atlas.queue_free()
+		_combo_energy.atlas.queue_free()
+		_enemy_materials = preload("res://scripts/ui/enemy_materials.gd").new()
+		_tower_energy = preload("res://scripts/ui/tower_energy.gd").new()
+		_combo_energy = preload("res://scripts/ui/combo_energy.gd").new()
+
+func _sync_resolution() -> void:
+	var win := get_window()
+	if win == null or win.content_scale_size.x <= 0:
+		return
+	var cap := _quality == 0 and win.size.x > win.content_scale_size.x and win.size.y > win.content_scale_size.y
+	var mode := Window.CONTENT_SCALE_MODE_VIEWPORT if cap else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	if win.content_scale_mode != mode:
+		win.content_scale_mode = mode
+
+
+var _zoom_wait := 0.0
+var _last_cell := -1.0
+
 func _process(dt: float) -> void:
+	_sync_graphics()
 	if _event_caption_left>0:
 		_event_caption_left=maxf(0,_event_caption_left-dt)
 	if _intro.visible:
@@ -164,8 +200,12 @@ func _process(dt: float) -> void:
 	_show_next_event()
 	if _ok():
 		var bwin := get_window()
-		var bsig: Array = [sim.revision, _cell, bwin.size.x if bwin != null else 0, bwin.size.y if bwin != null else 0]
-		if bsig != _bake_sig:
+		var bsig: Array = [sim.revision, _quality, _cell, bwin.size.x if bwin != null else 0, bwin.size.y if bwin != null else 0]
+		if _last_cell != _cell:
+			_zoom_wait = .14 if _last_cell > 0 else 0.
+			_last_cell = _cell
+		_zoom_wait = maxf(0., _zoom_wait - dt)
+		if bsig != _bake_sig and _zoom_wait <= 0.:
 			_bake_sig = bsig
 			preload("res://scripts/ui/tower_bake.gd").ensure_bakes(self)
 	else:
@@ -199,6 +239,7 @@ func _process(dt: float) -> void:
 	queue_redraw()
 
 func _on_vp_resized() -> void:
+	_sync_resolution()
 	_relayout()
 
 # ==========================================================================
@@ -207,10 +248,8 @@ func _on_vp_resized() -> void:
 func _setup_nodes() -> void:
 	_sky.setup(self)
 	_light.setup(self)
-	_enemy_materials.setup(self)
-	_tower_energy.setup(self)
-	_combo_energy.setup(self)
 	Widgets.setup_nodes(self)
+	_sync_graphics()
 	_btn_wave.pressed.connect(_start_wave)
 
 func _start_wave() -> void:

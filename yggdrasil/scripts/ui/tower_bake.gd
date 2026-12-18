@@ -32,7 +32,7 @@ static func _px_scale(h) -> float:
 
 static func _key(h, cell: Vector2i, t: Dictionary, learned: bool) -> String:
 	return "%s|%s|%s|%.2f|%.2f" % [String(t.get("id", "")), _track_sig(t), str(learned),
-		float(h._cell), _px_scale(h)]
+		float(h._cell), _px_scale(h)] + ("|compact" if h._quality < 2 else "")
 
 static func get_baked(h, cell: Vector2i, t: Dictionary):
 	var id := String(t.get("id", ""))
@@ -67,15 +67,18 @@ static func ensure_bakes(h) -> void:
 			continue
 		var box: Vector2 = Vector2(1.9, 1.9) * float(h._cell)
 		var center: Vector2 = box * 0.5
+		# Bound the render-target footprint at high zoom and high display density.
+		var limit := 512.0 if h._quality == 2 else 256.0
+		var density := minf(scale, limit / box.x)
 		var vp := SubViewport.new()
-		vp.size = Vector2i(maxi(8, ceili(box.x * scale)), maxi(8, ceili(box.y * scale)))
+		vp.size = Vector2i(maxi(8, ceili(box.x * density)), maxi(8, ceili(box.y * density)))
 		vp.transparent_bg = true
 		vp.disable_3d = true
 		vp.gui_disable_input = true
 		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 		h.add_child(vp)
 		var node: Node2D = load("res://scripts/ui/tower_bake.gd").new()
-		node.scale = Vector2(scale, scale)
+		node.scale = Vector2.ONE * density
 		node.job = {
 			"id": id,
 			"center": center,

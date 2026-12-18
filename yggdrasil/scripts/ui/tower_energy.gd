@@ -49,7 +49,7 @@ func setup(h) -> void:
 
 func begin(h) -> void:
 	count = 0
-	enabled = atlas!=null and not h._reduced_effects and h._settings_store.get_bool("effects","shot_effects")
+	enabled = atlas!=null and h._quality == 2 and not h._reduced_effects and h._settings_store.get_bool("effects","shot_effects")
 	if not enabled or not is_same(board,h.sim.towers):
 		states.clear()
 		board = h.sim.towers

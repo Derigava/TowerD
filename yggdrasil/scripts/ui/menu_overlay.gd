@@ -318,7 +318,7 @@ func _build_settings(vb: VBoxContainer) -> void:
 	vb.add_child(columns)
 	var sections := [
 		{"audio": ["master", "music", "sfx", "ambience", "interface", "ui_sounds"], "controls": ["zoom_step", "invert_pan"]},
-		{"graphics": ["show_grid", "show_fps"], "effects": ["shot_effects", "range_hint"], "interface": ["notices"]},
+		{"graphics": ["effects_level", "show_grid", "show_fps"], "effects": ["shot_effects", "range_hint"], "interface": ["notices"]},
 	]
 	for groups in sections:
 		var col := VBoxContainer.new()
@@ -349,7 +349,15 @@ func _setting_row(col: VBoxContainer, section: String, key: String) -> void:
 	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	caption.tooltip_text = spec.help
 	row.add_child(caption)
-	if spec.type == "bool":
+	if spec.has("options"):
+		var options: Array = spec.options
+		var quality := Kit.button(options[_settings.get_int(section,key)],Vector2(142,32))
+		quality.pressed.connect(func() -> void:
+			var next := (int(_settings.get_int(section,key)) + 1) % options.size()
+			_settings.apply(section,key,next)
+			quality.text = options[next])
+		row.add_child(quality)
+	elif spec.type == "bool":
 		var cb := Kit.button("",Vector2(66,32))
 		cb.toggle_mode = true
 		cb.toggled.connect(func(on: bool): cb.text = "✓ Вкл" if on else "Выкл")

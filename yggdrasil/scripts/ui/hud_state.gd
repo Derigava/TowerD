@@ -72,7 +72,11 @@ var _panel_drag_active := false
 var _panel_drag_grab := Vector2.ZERO
 
 var _confirm_open := false           ## reset confirmation is the top-most modal
-var _reduced_effects := false        ## compact visual mode (purely presentation)
+var _quality := -1
+var _reduce_motion := false
+var _reduced_effects: bool:
+	get: return _reduce_motion or _quality == 0
+	set(value): _reduce_motion = value
 var settings_path := "user://hud_settings.cfg"  ## separate effects ConfigFile
 ## S7: очередь рисованных анимаций. События sim.shots живут 0.09 c, поэтому HUD
 ## ловит каждое ровно один раз и доигрывает анимацию сам (пауза замораживает,

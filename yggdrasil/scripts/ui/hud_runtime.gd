@@ -240,7 +240,7 @@ static func _load_settings(hud) -> void:
 
 static func _save_settings(hud) -> void:
 	var cf = ConfigFile.new()
-	cf.set_value("hud", "reduced_effects", hud._reduced_effects)
+	cf.set_value("hud", "reduced_effects", hud._reduce_motion)
 	# A failed write must not crash the game; the mode simply is not persisted.
 	cf.save(hud.settings_path)
 

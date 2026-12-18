@@ -1,4 +1,6 @@
 extends RefCounted
+
+const Nearest := preload("res://scripts/m2/nearest_targets.gd")
 ## M2 chaos traits (GDD §8). Stateless helpers: all module constants are const,
 ## all per-enemy state lives on the enemy Dictionaries themselves, so callers can
 ## preload the script without installing it as a node.
@@ -233,16 +235,27 @@ static func heal(e: Dictionary, amount: float) -> void:
 
 
 static func _tick_healer(enemies: Array, dt: float, pos: Callable) -> void:
+	var wounded: Array = []
+	var scanned := false
 	for e in enemies:
 		if not _has_fn(e, "healer") or float(e.get("hp", 0.0)) <= 0.0:
 			continue
 		e["_heal_t"] = float(e.get("_heal_t", 0.0)) - dt
 		if float(e["_heal_t"]) > 0.0:
 			continue
+		# Healing only removes candidates. Share the wounded list across ready healers.
+		if not scanned:
+			scanned = true
+			for other in enemies:
+				var hp := float(other.get("hp",0.0))
+				if hp > 0.0 and hp < float(other.get("max_hp",0.0)):
+					wounded.append(other)
+		if wounded.is_empty():
+			continue
 		var origin: Vector2 = pos.call(e)
 		var target: Variant = null
 		var best_d: float = INF
-		for o in enemies:
+		for o in wounded:
 			if int(o.get("id", -1)) == int(e.get("id", -2)):
 				continue
 			if float(o.get("hp", 0.0)) <= 0.0 or float(o.get("hp", 0.0)) >= float(o.get("max_hp", 0.0)):
@@ -285,14 +298,18 @@ static func _can_merge(e: Dictionary) -> bool:
 static func _tick_merge(enemies: Array, pos: Callable, on_absorb: Callable) -> void:
 	if enemies.size() < 2:
 		return
+	var candidates: Array = []
+	for e in enemies:
+		if _can_merge(e):
+			candidates.append(e)
 	var consumed: Dictionary = {}
-	for i in range(enemies.size()):
-		var a: Dictionary = enemies[i]
-		if not _can_merge(a) or consumed.has(a.id):
+	for i in candidates.size():
+		var a: Dictionary = candidates[i]
+		if consumed.has(a.id):
 			continue
-		for j in range(i + 1, enemies.size()):
-			var b: Dictionary = enemies[j]
-			if not _can_merge(b) or consumed.has(b.id) or a.id == b.id:
+		for j in range(i + 1, candidates.size()):
+			var b: Dictionary = candidates[j]
+			if consumed.has(b.id) or a.id == b.id:
 				continue
 			# Progress and portal anchors are local to one arm, even on the shared tail.
 			if a.get("arm", 0) != b.get("arm", 0):
@@ -425,23 +442,7 @@ static func _inherit_context(parent: Dictionary, child: Dictionary) -> void:
 
 
 static func _conductor_links(e: Dictionary, enemies: Array, pos: Callable) -> Array:
-	var origin: Vector2 = pos.call(e)
-	var eid: int = int(e.get("id", -1))
-	var cands: Array = []
-	for o in enemies:
-		if int(o.get("id", -2)) == eid or float(o.get("hp", 0.0)) <= 0.0:
-			continue
-		var d: float = origin.distance_to(pos.call(o))
-		if d <= CONDUCTOR_RADIUS:
-			cands.append({"e": o, "d": d, "id": int(o.get("id", 0))})
-	cands.sort_custom(func(x, y) -> bool:
-		if float(x["d"]) == float(y["d"]):
-			return int(x["id"]) < int(y["id"])
-		return float(x["d"]) < float(y["d"]))
-	var links: Array = []
-	for i in range(mini(CONDUCTOR_LINKS, cands.size())):
-		links.append(cands[i]["e"])
-	return links
+	return Nearest.select(e, enemies, CONDUCTOR_LINKS, pos, CONDUCTOR_RADIUS)
 
 static func _parasite_penalty(enemies: Array, exclude: Dictionary) -> int:
 	var eid: int = int(exclude.get("id", -1))

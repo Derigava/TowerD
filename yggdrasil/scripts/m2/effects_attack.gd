@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Nearest := preload("res://scripts/m2/nearest_targets.gd")
+
 # ---------------------------------------------------------------- attack
 static func attack(effects, s, cell: Vector2i, targets: Array, dt: float) -> void:
 	if not s.towers.has(cell):
@@ -271,17 +273,7 @@ static func _claim(effects, cell: Vector2i, e: Dictionary, poison: bool) -> bool
 static func _link_transfer(effects, s, cell: Vector2i, source: Dictionary, amount: float) -> void:
 	# Damage up to LINK_TARGETS nearest other enemies; direct damage only
 	# (no on_hit recursion) so the transfer cannot loop (GDD §5.2).
-	var others: Array = []
-	for e in s.enemies:
-		if e["id"] == source["id"] or float(e.get("hp", 0.0)) <= 0.0:
-			continue
-		others.append(e)
-	others.sort_custom(func(a, b) -> bool:
-		var da: float = absf(float(a["progress"]) - float(source["progress"]))
-		var db: float = absf(float(b["progress"]) - float(source["progress"]))
-		if is_equal_approx(da, db):
-			return int(a["id"]) < int(b["id"])
-		return da < db)
+	var others := Nearest.select(source, s.enemies, effects.LINK_TARGETS)
 	# Transfer share scales with the host's DAMAGE row (level 1 == base ratio).
 	var share: float = amount * effects.LINK_RATIO * _dmg_scale(effects, s, cell)
 	var count: int = mini(effects.LINK_TARGETS, others.size())

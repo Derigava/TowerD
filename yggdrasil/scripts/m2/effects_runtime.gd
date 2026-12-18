@@ -22,6 +22,8 @@ static func tick(effects, s, dt: float) -> void:
 	_tick_transmute(effects, s, dt)
 
 static func _tick_zones(effects, s, dt: float) -> void:
+	if effects.zones.is_empty():
+		return
 	var pending = effects.zones
 	effects.zones = []
 	var live_sim: bool = s.has_method("try_combo")

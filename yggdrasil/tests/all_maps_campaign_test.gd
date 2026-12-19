@@ -8,6 +8,9 @@ const TYPES := ["tentacles", "roots", "poison", "tentacles", "roots", "fire", "t
 
 var strategy := OS.get_environment("YGG_STRATEGY")
 const ROSTERS := {
+	# The first phone trace only recorded the count. This is a compact
+	# defence using common area towers, not a replay of the player's build.
+	"seven": ["tentacles","roots","poison","roots","fire","cold","tentacles"],
 	"mass": ["turret"],
 	"control": ["roots","tentacles","cold","roots","poison","slow"],
 	"direct": ["turret","rocket","laser","electric"],
@@ -56,7 +59,7 @@ func _upgrade_one(s) -> bool:
 	for c in s.towers:
 		var rows: Dictionary = s.upgrade_tracks(c)
 		for key in rows:
-			if s.map_id not in ["root_bend", "fork"] and key != "damage":
+			if strategy != "seven" and s.map_id not in ["root_bend", "fork"] and key != "damage":
 				continue
 			var price := int(rows[key].cost)
 			var weight := 1.0 if key == "damage" else (1.3 if key == "rate" else 1.9)
@@ -70,6 +73,8 @@ func _upgrade_one(s) -> bool:
 
 func buy(s, road: Array) -> void:
 	var target: int = 26 if s.map_id in ["fork", "labyrinth"] else 34
+	if strategy == "seven":
+		target = ROSTERS.seven.size()
 	if strategy == "upgrade" and s.towers.size() >= 4:
 		_upgrade_one(s)
 	while true:

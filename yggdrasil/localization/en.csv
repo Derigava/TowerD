@@ -19,7 +19,7 @@ tower.name.collector,Collector,Сборщик
 tower.name.transmute,Transmutation,Трансмутация
 tower.desc.turret,Every third shot hits harder. Excess damage carries over to the next target.,Каждый третий выстрел усилен. Избыток урона переходит на следующую цель
 tower.desc.laser,Linked lasers combine power. A heated beam pierces the line.,Лазеры складывают мощность в цепи. Разогретый луч пробивает строй
-tower.desc.tentacles,Strikes all nearby enemies.,Удар по всем врагам вокруг башни
+tower.desc.tentacles,Hits all nearby foes. After campaign wave 10 each takes less damage in groups of 6+.,Бьёт всех вокруг. В кампании после 10-й волны слабее по группам от 6 целей.
 tower.desc.poison,Stacks up to three doses. Poison spreads when its host dies.,Облако накапливает до трёх доз. После гибели носителя яд переходит на соседей
 tower.desc.expander,Extends the host tower’s attack range.,Увеличивает радиус атаки носителя
 tower.desc.slow,Slows enemies inside the aura and stops charges.,Замедляет всех в ауре и гасит рывки
@@ -31,7 +31,7 @@ tower.desc.cold,The second hit freezes the target and scatters shards at nearby 
 tower.desc.electric,Chain lightning jumps three times and seeks charged targets.,Цепь из трёх скачков тянется к заряженным врагам
 tower.desc.portal,Sends enemies back along the road even around corners.,Возвращает врага назад вдоль дороги даже за поворот
 tower.desc.haste,Increases nearby attack rates up to a limit.,Аура: повышает частоту атак соседних башен с ограничением
-tower.desc.roots,Damages enemies in the surrounding area over time.,Создаёт участок периодического урона вокруг клетки
+tower.desc.roots,Area damage over time. After campaign wave 10 each foe takes less in groups of 6+.,Урон по области со временем. В кампании после 10-й волны слабее по группам от 6 целей.
 tower.desc.seeds,Plants mines along the path that detonate as enemies pass.,Ставит мины на клетках пути; срабатывают при проходе врага
 tower.desc.collector,Increases material gains from enemies hit inside the aura.,Аура: усиливает добычу материала от поражённых в зоне врагов
 tower.desc.transmute,Generates material at a capped fixed rate.,Производит материал с ограниченной фиксированной частотой

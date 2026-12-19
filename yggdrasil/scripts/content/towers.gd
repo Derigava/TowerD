@@ -3,7 +3,7 @@ extends RefCounted
 const TYPES: Dictionary = {
 	"turret": {"name": "Турель", "cost": 20, "range": 2.5, "description": "Каждый третий выстрел усилен. Избыток урона переходит на следующую цель"},
 	"laser": {"name": "Лазер", "cost": 30, "range": 3.0, "description": "Лазеры складывают мощность в цепи. Разогретый луч пробивает строй"},
-	"tentacles": {"name": "Щупальца", "cost": 25, "range": 1.6, "description": "Удар по всем врагам вокруг башни"},
+	"tentacles": {"name": "Щупальца", "cost": 25, "range": 1.6, "description": "Бьёт всех вокруг. В кампании после 10-й волны слабее по группам от 6 целей."},
 	"poison": {"name": "Яд", "cost": 25, "range": 2.0, "description": "Облако накапливает до трёх доз. После гибели носителя яд переходит на соседей"},
 	"expander": {"name": "Расширитель", "cost": 30, "range": 0.0, "description": "Увеличивает радиус атаки носителя"},
 	"slow": {"name": "Замедление", "cost": 25, "range": 2.5, "description": "Замедляет всех в ауре и гасит рывки"},
@@ -22,7 +22,7 @@ const TYPES: Dictionary = {
 	# play (the player report «комбо не работает»). The trio is a long-term combo,
 	# not a standalone unit; cheaper members + cheaper upgrades put it inside a
 	# normal match budget (proven winnable in tests/hotfix_gameplay_test.gd).
-	"roots": {"name": "Корни", "cost": 16, "range": 1.8, "description": "Создаёт участок периодического урона вокруг клетки"},
+	"roots": {"name": "Корни", "cost": 16, "range": 1.8, "description": "Урон по области со временем. В кампании после 10-й волны слабее по группам от 6 целей."},
 	"seeds": {"name": "Семена", "cost": 14, "range": 0.0, "description": "Ставит мины на клетках пути; срабатывают при проходе врага"},
 	"collector": {"name": "Сборщик", "cost": 18, "range": 2.4, "description": "Аура: усиливает добычу материала от поражённых в зоне врагов"},
 	"transmute": {"name": "Трансмутация", "cost": 36, "range": 0.0, "description": "Производит материал с ограниченной фиксированной частотой"},

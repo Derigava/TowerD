@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Pressure := preload("res://scripts/m2/campaign_pressure.gd")
+
 static func reset(effects) -> void:
 	effects.zones.clear()
 	effects.mines.clear()
@@ -60,6 +62,14 @@ static func _tick_zones(effects, s, dt: float) -> void:
 		var last_pos := Vector2.ZERO
 		var radius_sq := radius * radius
 		var dmg := dps * dt
+		if roots and live_pos.size() > 5 and s.has_method("expedition_active"):
+			var pressure := Pressure.strength(s, s._last_started)
+			if pressure > 0.0:
+				var covered := 0
+				for point in live_pos:
+					if pos.distance_squared_to(point) <= radius_sq:
+						covered += 1
+				dmg *= Pressure.crowd_scale(covered, pressure)
 		var effect_kind := String(z.get("effect", "fire"))
 		var is_fire := ground and effect_kind == "fire"
 		var is_gas := ground and effect_kind == "gas"

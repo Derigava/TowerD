@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Pressure := preload("res://scripts/m2/campaign_pressure.gd")
+
 static func update_slow(s) -> void:
 	for e in s.enemies:
 		e["slow"] = 0.0
@@ -116,10 +118,11 @@ static func update_enemies(s, dt: float) -> void:
 		if move_dt<dt or e.has("strain"):
 			var rules = s.memory.reactions
 			var held: float = dt-move_dt
-			var strain := clampf(e.get("strain",0.0)+held-2*move_dt,0,rules.GRACE+4)
+			var resistance := Pressure.strength(s, int(e.get("wave",0)))
+			var strain := clampf(e.get("strain",0.0)+held*(1.0+resistance)- (2.0-resistance)*move_dt,0,rules.GRACE+4)
 			if strain>0: e.strain=strain
 			else: e.erase("strain")
-			move_dt+=held*rules.SLIP*clampf((strain-rules.GRACE)/4,0,1)
+			move_dt+=held*(rules.SLIP+0.24*resistance)*clampf((strain-rules.GRACE)/4,0,1)
 		var next: float = float(e["progress"]) + base_speed * (1.0 - float(e["slow"])) * float(e.get("speed_mult", 1.0)) * move_dt
 		if e.has("barrier"): next = minf(next,e.barrier)
 		if e.has("anchored"):

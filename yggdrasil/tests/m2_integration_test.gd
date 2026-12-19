@@ -53,6 +53,7 @@ func _armed(towers: Array, enemies: Array, speed: float = 0.0) -> RefCounted:
 	return s
 
 func _run() -> void:
+	test_campaign_pressure()
 	test_roster_merge()
 	test_new_towers_build_upgrade_sell()
 	test_effects_wired_fire_cold_electric_roots_seeds()
@@ -544,3 +545,31 @@ func test_real_budget_win() -> void:
 			used_new = true
 	ok(used_portal, "real budget: a portal was built")
 	ok(used_new, "real budget: at least one new tower was built")
+
+func _crowd_hit(kind: String, count: int, wave: int, mode: String) -> float:
+	var group := []
+	for i in count:
+		group.append(_enemy(i+1,7.0,1000.0))
+	var s = _armed([[Vector2i(7,2),kind]],group)
+	s.mode = mode
+	s._last_started = wave
+	s.step(0.1)
+	s.step(0.1)
+	return 1000.0 - float(group[0].hp)
+
+func test_campaign_pressure() -> void:
+	for kind in ["roots","tentacles"]:
+		var base := _crowd_hit(kind,10,40,"endless")
+		var late := _crowd_hit(kind,10,40,"campaign")
+		approx(_crowd_hit(kind,10,10,"campaign"),base,kind+" opening")
+		approx(_crowd_hit(kind,5,40,"campaign"),base,kind+" small group")
+		ok(late < base and late*10 > base*5,kind+" crowd still takes more total damage")
+	for mode in ["campaign","endless"]:
+		var e := _enemy(1,4.0,1000.0)
+		var s = _armed([], [e], 1.0)
+		s.mode = mode
+		e.wave = 40
+		e.frozen = 5.0
+		for i in 20:
+			s._update_enemies(0.1)
+		ok((e.progress > 4.0) == (mode == "campaign"),mode+" long freeze resistance")

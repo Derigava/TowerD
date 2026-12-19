@@ -1,4 +1,6 @@
 extends RefCounted
+
+const Pressure := preload("res://scripts/m2/campaign_pressure.gd")
 const Talents = preload("res://scripts/m2/talents.gd")
 const Roles := preload("res://scripts/m2/roles.gd")
 const Combos = preload("res://scripts/m2/combos.gd")
@@ -55,6 +57,8 @@ static func update_m1_tower(s, cell: Vector2i, t: Dictionary, id: String, dt: fl
 	s._cd[cell] = s._tower_interval(cell)
 	if fired:
 		return
+	if id == "tentacles" and targets.size() > 5:
+		dmg *= Pressure.crowd_scale(targets.size(), Pressure.strength(s, s._last_started))
 	for e in targets:
 		if id=="turret":
 			Roles.turret(s,cell,e,dmg)

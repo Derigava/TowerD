@@ -4,7 +4,7 @@ static func enemy_text(h, e: Dictionary) -> String:
 	var lines: Array[String] = []
 	if e.has("warden"):
 		lines.append(String(e.warden))
-		lines.append("Победа +2 к целостности · Прорыв −4")
+		lines.append("Победа +%d к целостности · Прорыв −4" % h.sim.warden_recovery())
 	elif e.has("adaptation"):
 		var weather: Dictionary = h.sim.memory.EVENTS["gold" if e.has("loot") else e.adaptation]
 		lines.append(weather.name+" · "+weather.title)

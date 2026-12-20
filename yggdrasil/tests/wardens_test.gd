@@ -27,7 +27,7 @@ func _initialize() -> void:
 				s.integrity = 12
 				e.hp = 0
 				s.step(0.016)
-				check(s.integrity == 14, "warden heals the tree once")
+				check(s.integrity == 13, "warden heals the tree once")
 			if not defeat:
 				check(e.hp > hp if n == 20 else e.get("surge", 0) > 0, "distinct skills")
 			check(s.restore(s.checkpoint()) and s.wave == n, "restart milestone")

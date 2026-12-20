@@ -319,3 +319,6 @@ func _update_towers(dt: float) -> void: Combat.update_towers(self, dt)
 # Placement
 func _center(cell: Vector2i) -> Vector2: return Placement.point(cell)
 func _adjacent(a: Vector2i, b: Vector2i) -> bool: return Placement.near(a,b)
+
+func warden_recovery() -> int:
+	return 1 if mode == MODE_CAMPAIGN and not expedition_active() else 2

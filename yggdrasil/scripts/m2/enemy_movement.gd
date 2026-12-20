@@ -224,7 +224,7 @@ static func settle_kill(s, e: Dictionary) -> void:
 		if e.get("bounty_time",0) > 0:
 			s.memory.reactions.pay(s,int(e.bounty),e.wave)
 		if e.has("warden"):
-			s.integrity = mini(s.integrity_cap(), s.integrity + 2)
+			s.integrity = mini(s.integrity_cap(), s.integrity + s.warden_recovery())
 	var base: int = s.Chaos.settle_death(e, s.enemies, s._fresh_id, s._register_child_route)
 	if not already_paid and not e.has("born"):
 		for w in s.active_waves:

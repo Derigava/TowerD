@@ -41,6 +41,9 @@ func test_overlay_builds_screens() -> void:
 	o.bind(null, store)
 	for screen in ["menu", "maps", "settings"]:
 		o.open(screen)
+		if screen == "menu":
+			var buttons := o._root.find_children("*","Button",true,false)
+			ok(not buttons.is_empty() and buttons.all(func(b): return b.text not in ["Экспедиции","Expeditions"]), "release menu hides expeditions")
 		ok(o.is_open(), "%s screen opens" % screen)
 		ok(o._root.get_child_count() > 0, "%s screen has content" % screen)
 	o.close()

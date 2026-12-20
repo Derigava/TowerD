@@ -278,12 +278,6 @@ func _build_menu(vb: VBoxContainer) -> void:
 	btn_new.pressed.connect(func() -> void: open("maps"))
 	_grove_button(btn_new, not can_continue)
 	vb.add_child(btn_new)
-	var expedition := Kit.button("Экспедиции", Vector2(0, 42))
-	expedition.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	expedition.tooltip_text = "Отдельный поход: пять полей, выбор фракций и вериг"
-	_grove_button(expedition, false)
-	expedition.pressed.connect(func() -> void: expedition_requested.emit())
-	vb.add_child(expedition)
 	var book := Kit.button("Глоссарий",Vector2(0,42))
 	book.pressed.connect(func(): open("glossary"))
 	vb.add_child(book)

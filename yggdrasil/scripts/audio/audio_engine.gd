@@ -133,7 +133,7 @@ func _register_sounds() -> void:
 	_register("ui_hover",          PRIORITY_LOW,      40, BUS_UI)
 	_register("ui_error",          PRIORITY_LOW,      50, BUS_UI)
 	_register("weather", PRIORITY_CRITICAL, 150, BUS_SFX)
-	_register("danger",            PRIORITY_CRITICAL, 80, BUS_SFX)
+	_register("danger",            PRIORITY_CRITICAL, 500, BUS_SFX)
 
 	for id in BattleMix.REPEAT:
 		_register("strike_"+id, PRIORITY_LOW, 0, BUS_SFX, "voices/")
@@ -265,10 +265,15 @@ func _play(sound_name: String, tempo: float) -> void:
 	player.pitch_scale = 1.0
 	# Legacy cues were mastered much louder than the quieter field sounds.
 	player.volume_db = 0.0 if battle or sound_name in ["victory","wave_clear","concord","weather"] else -11.0
-	if chorus:
+	if sound_name == "danger":
+		_duck = maxf(_duck, 0.72)
+		player.volume_db = -3.0
+	elif sound_name in ["tower_build", "tower_upgrade", "tower_sell"]:
+		player.volume_db = -6.0
+	elif chorus:
 		# Match the visual impact clock, including the 1.35x cinema cap.
 		player.pitch_scale = tempo
-		_duck = 0.78 / tempo
+		_duck = maxf(_duck, 0.78 / tempo)
 	elif strike or sound_name == "beast":
 		const INFLECTION := [1.0, 1.024, 0.978, 1.016, 0.987]
 		_pitch_index = (_pitch_index + 1) % INFLECTION.size()
@@ -276,6 +281,7 @@ func _play(sound_name: String, tempo: float) -> void:
 		player.volume_db = -6.0 if _duck > 0.0 else -2.0
 	elif sound_name == "warden":
 		player.pitch_scale = [1.0, 0.89, 0.75][clampi(_combat.stage-1, 0, 2)]
+	player.set_meta("field_voice", strike or sound_name == "beast")
 	player.set_meta("battle", battle)
 	player.bus = bus
 	if strike and bus == BUS_SFX:
@@ -502,12 +508,29 @@ func observe_battle(sim, delta: float) -> void:
 	if _frozen:
 		return
 	_duck = maxf(0.0, _duck - delta)
+	_mix_field(delta)
 	if sim.phase != "active":
 		return
 	# Consume events even while muted. Unmuting must never play a backlog.
 	for cue in _combat.collect(sim.shots, sim.enemies, delta):
 		_play(cue, minf(1.35, float(sim.speed)))
 
+
+# Ease existing tails under warnings and choirs, including panned voices.
+func _mix_field(delta: float) -> void:
+	var count := 0
+	for voice in _pool:
+		if voice.playing and voice.get_meta("field_voice", false):
+			count += 1
+	if count == 0:
+		return
+	var target := -2.0 - minf(6.0, maxf(0, count - 3) * 1.2)
+	if _duck > 0:
+		target -= 5.0
+	for voice in _pool:
+		if voice.playing and voice.get_meta("field_voice", false):
+			var rate := 100.0 if target < voice.volume_db else 18.0
+			voice.volume_db = move_toward(voice.volume_db, target, rate * delta)
 
 func _reset_battle() -> void:
 	for player in _pool:

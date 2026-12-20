@@ -144,6 +144,15 @@ func test_player(audio) -> void:
 	check(audio._duck == 0 and not audio._pool.front().stream_paused and audio.get_playing_count() == 0, "reset drops old tails")
 
 func test_mixer(audio) -> void:
+	audio.play("strike_turret")
+	var strike = audio._pool.front()
+	audio.play("danger")
+	audio._mix_field(0.1)
+	check(strike.playing and strike.volume_db < -6.0, "breach ducks active attacks")
+	audio._duck = 0.0
+	audio._mix_field(0.4)
+	check(is_equal_approx(strike.volume_db,-2.0), "field level recovers")
+	await create_timer(1.4).timeout
 	var capture := AudioEffectCapture.new()
 	capture.buffer_length = 1.5
 	var bus := AudioServer.get_bus_index("SFX")

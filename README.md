@@ -1,79 +1,42 @@
+<img src="docs/screenshots/cover.jpg" width="100%" alt="Иггдрасиль · Yggdrasil — Хранитель Мирового древа">
+
 <div align="center">
 
-# Иггдрасиль (Yggdrasil)
+**[Скачать игру](https://github.com/Derigava/TowerD/releases)** · [Как играть](yggdrasil/PLAY.txt) · [Управление](docs/controls.md) · [English](#english)
 
-**Tower defense на Godot 4.8 и идейный наследник Onslaught 2: защитите Мировое древо от волн Хаоса**
-
-[![Идейный наследник Onslaught 2](https://img.shields.io/badge/идейный%20наследник-Onslaught%202-e07b39)](#почему-это-наследник-onslaught-2)
-[![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478cbf?logo=godotengine&logoColor=white)](https://godotengine.org)
-[![Версия 2.2.0](https://img.shields.io/badge/версия-2.2.0-b8893f)](https://github.com/Derigava/TowerD/releases)
-[![Платформы](https://img.shields.io/badge/платформы-Linux%20%7C%20Windows%20%7C%20Android-2b7a78)](#сборки)
-[![Языки](https://img.shields.io/badge/языки-русский%20%2F%20english-4d7c52)](#возможности)
-[![Release builds](https://github.com/Derigava/TowerD/actions/workflows/release.yml/badge.svg)](https://github.com/Derigava/TowerD/actions/workflows/release.yml)
-
-[Сборки](https://github.com/Derigava/TowerD/releases) · [Документация](docs/README.md) · [Управление](docs/controls.md) · [Руководство игрока](yggdrasil/PLAY.txt)
-
-<img src="docs/screenshots/title.jpg" alt="Главное меню «Иггдрасиля»" width="100%">
+Windows · Linux · Android · Русский · English
 
 </div>
 
-«Иггдрасиль» (Yggdrasil, репозиторий TowerD) — игра в жанре **tower defense**
-(башенная оборона) на **Godot 4.8** и **идейный наследник Onslaught 2**.
-Защищайте Мировое древо от волн Хаоса: расставляйте башни вдоль тропы,
-соединяйте атакующие и поддерживающие постройки в цепочки, открывайте
-таланты и собирайте автоматические комбо. Вам доступны кампания на 50 волн
-и бесконечный режим, где Хаос запоминает вашу оборону и постепенно
-переписывает законы тропы.
+**Иггдрасиль** — tower defense в духе **Onslaught 2**. Из разлома к Мировому древу идут стаи Хаоса. Стройте башни по обе стороны дороги, соединяйте их в цепи и ловите целые стаи на перекрёстном огне.
 
-## Почему это наследник Onslaught 2
+![Тридцатая волна на «Проломе». Лазеры бьют по стае, а у противоположного края дороги ждут Щупальца.](docs/screenshots/battle.jpg)
 
-«Иггдрасиль» — самостоятельная игра, выросшая из любви к классической
-формуле Onslaught 2: враги идут по тропе к вашей базе, а вы строите и
-улучшаете башни по обе стороны дороги. Проект не связан с
-правообладателями Onslaught 2 — это идейный (духовный), а не официальный
-наследник.
+## Два берега одной тропы
 
-| Знакомая формула Onslaught 2 | Что предлагает «Иггдрасиль» |
-| --- | --- |
-| Башни вдоль тропы и волны врагов | 5 карт, включая развилку, формации и Стражей каждые 10 волн |
-| Прокачка обороны и выбор между уроном и экономикой | 3 стадии башен, отдельные ветки улучшений, Сборщик и Трансмутация |
-| Синергии и комбо | Автоматические связи, 24 обычных и 6 великих комбо, приёмы «Два берега» |
-| Долгие забеги | Кампания на 50 волн и бесконечный режим с 8 эпохами Хаоса |
+Выберите Щупальца Культа и поставьте по башне с каждой стороны дороги. Ромб на тропе при размещении второй башни покажет, где сработает ловушка. Откройте таланты обеих башен. Как только первый враг пересечёт линию, Щупальца потянут стаю с двух сторон.
 
-## Возможности
+У шести фракций **18 башен**. Из них можно собрать **24 обычных и 6 великих комбо**. Каждое открытие попадает в журнал после первого срабатывания.
 
-- **5 карт:** «Пролом», «Скрученный тракт», «Разлом», «Тени извилин» и
-  «Корневая заводь» — от прямой линии до развилки с двумя рукавами.
-- **6 фракций и 18 башен:** атакующие, поддерживающие постройки и
-  модификаторы; у каждой башни три стадии роста и отдельные ветки
-  улучшений.
-- **Связи и комбо:** автоматические связи соседних башен, 24 обычных и
-  6 великих рецептов, а также особые приёмы «Два берега» через дорогу.
-- **Стражи:** каждые 10 волн кампании выходит Страж с несколькими фазами
-  и приёмами; победа над ним восстанавливает целостность Древа.
-- **Эпохи Хаоса:** в бесконечном режиме 8 постоянных эпох меняют тропу,
-  врагов и правила боя — от Пепельного века до Преломления.
-- **Кампания и бесконечный режим:** 50 волн с целостностью Древа 20/20,
-  рекорды, автосохранение и продолжение партии.
-- **ПК и Android:** русский и английский языки, три режима графики,
-  масштабирование интерфейса и встроенная диагностика FPS.
+<p align="center">
+  <a href="docs/screenshots/towers.jpg"><img src="docs/screenshots/towers.jpg" width="49%" alt="Все 18 башен на последней стадии развития"></a>
+  <a href="docs/screenshots/bestiary.jpg"><img src="docs/screenshots/bestiary.jpg" width="49%" alt="Бестиарий Хаоса"></a>
+</p>
 
-## Скриншоты
+## Сколько волн выдержит Древо?
 
-| Бой с башнями и связями | Выбор карты |
-| --- | --- |
-| ![Бой на тропе](docs/screenshots/battle.jpg) | ![Выбор карты «Разлом»](docs/screenshots/maps.jpg) |
+**Кампания** длится 50 волн. Каждую десятую на тропу выходит Страж. Победа над ним восстанавливает часть целостности Древа. Начните с прямой дороги на «Проломе» или разделите оборону между двумя рукавами «Разлома».
 
-| 18 башен на максимальной стадии | Бестиарий существ |
-| --- | --- |
-| ![Башни Иггдрасиля](docs/screenshots/towers.jpg) | ![Бестиарий](docs/screenshots/bestiary.jpg) |
+**В бесконечном режиме** Хаос запоминает, как вы сражаетесь. Если стаи раз за разом гибнут в огне, может наступить Пепельный век. Теперь холод превращает пепел в стекло, а выстрел Турели разбивает его и ранит врагов осколками. Всего эпох восемь, и каждая остаётся до конца забега.
 
-![Восемь эпох Хаоса](docs/screenshots/epochs.jpg)
+<p align="center">
+  <a href="docs/screenshots/maps.jpg"><img src="docs/screenshots/maps.jpg" width="49%" alt="Выбор одной из пяти карт"></a>
+  <a href="docs/screenshots/epochs.jpg"><img src="docs/screenshots/epochs.jpg" width="49%" alt="Восемь эпох Хаоса"></a>
+</p>
 
-## Сборки
+## Первая партия
 
-Готовые сборки публикуются в разделе
-[GitHub Releases](https://github.com/Derigava/TowerD/releases).
+[Откройте раздел Releases](https://github.com/Derigava/TowerD/releases) и выберите файл для своей платформы в списке **Assets**.
 
 | Платформа | Файл | Требования и запуск |
 | --- | --- | --- |
@@ -81,12 +44,10 @@
 | Windows | `Yggdrasil-Windows.zip` | x86_64. Распакуйте архив, запустите `Yggdrasil.exe`; `Yggdrasil.pck` должен лежать рядом. |
 | Android | `Yggdrasil-Android.apk` | Android 7+ (`minSdk 24`), `arm64-v8a` и `x86_64`. Игра работает в альбомной ориентации. |
 
-Контрольные суммы SHA-256 публикуются в `SHA256SUMS`; локальная сборка
-Android также создаёт `Yggdrasil-Android.apk.sha256`. В Linux- и
-Windows-архивах лежит [`PLAY.txt`](yggdrasil/PLAY.txt) — краткое
-руководство игрока.
+В меню выберите **Новая игра → Пролом → Кампания → Старт**. Поставьте два Щупальца из Культа и Замедление из Хроно так, чтобы их зоны действия пересекались. Пока стая замедлена, Щупальца успеют ударить несколько раз.
 
-## Управление
+<details>
+<summary><b>Управление на ПК и телефоне</b></summary>
 
 | Действие | Клавиши и жесты |
 | --- | --- |
@@ -100,7 +61,24 @@ Windows-архивах лежит [`PLAY.txt`](yggdrasil/PLAY.txt) — крат�
 Подробнее — в [docs/controls.md](docs/controls.md) и
 [yggdrasil/PLAY.txt](yggdrasil/PLAY.txt).
 
-## Запуск из исходников
+</details>
+
+<details>
+<summary><b>Справочник игрока · со спойлерами</b></summary>
+
+- [Все рецепты комбо](docs/chaos-v4/combos.md)
+- [Условия наступления эпох](docs/chaos-v4/weather.md)
+- [Волны и формации](docs/chaos-v4/waves.md)
+- [Реакции Хаоса](docs/chaos-v4/reactive/README.md)
+
+</details>
+
+<details>
+<summary><b>Разработка · Godot 4.8 и GDScript</b></summary>
+
+[Документация](docs/README.md) · [Архитектура](docs/architecture/yggdrasil.md) · [Оптимизация](docs/planning/optimization-150fps.md) · [Экспедиции](docs/expeditions-v3/README.md) (экспериментальный режим, скрыт в релизе)
+
+### Запуск из исходников
 
 Нужен **Godot 4.8**. Путь к исполняемому файлу можно переопределить
 переменной `GODOT`; по умолчанию используется
@@ -126,7 +104,7 @@ cd TowerD
 `tools/.cache/templates/`. Ключ подписи хранится вне репозитория:
 `~/.local/share/towerd/android-signing/` или каталог из `YGG_SIGN_DIR`.
 
-## GitHub Actions
+### GitHub Actions
 
 Workflow [`.github/workflows/release.yml`](.github/workflows/release.yml)
 собирает релизные версии для Linux, Windows и Android и прикрепляет готовые
@@ -140,7 +118,7 @@ Workflow [`.github/workflows/release.yml`](.github/workflows/release.yml)
   ```
 
 - **Вручную** — `Actions → Release builds → Run workflow`. Если указать тег,
-  workflow создаст или обновит GitHub Release; если оставить поле пустым,
+  workflow создаст или обновит GitHub Release. Если оставить поле пустым,
   собранные файлы останутся в артефактах запуска. Флажок `prerelease`
   помечает релиз как предварительный.
 
@@ -160,23 +138,12 @@ Workflow скачивает Godot 4.8 и шаблоны экспорта (с к�
 все APK были подписаны одним ключом. Тег релиза не меняет версию в
 `project.godot` и `export_presets.cfg` автоматически — обновите её заранее.
 
-## Частые вопросы
+Контрольные суммы SHA-256 публикуются в `SHA256SUMS`; локальная сборка
+Android также создаёт `Yggdrasil-Android.apk.sha256`. В Linux- и
+Windows-архивах лежит [`PLAY.txt`](yggdrasil/PLAY.txt) — краткое
+руководство игрока.
 
-**«Иггдрасиль» — это ремейк Onslaught 2?** Нет. Это самостоятельная игра и
-идейный наследник Onslaught 2: знакомая оборона тропы, но собственный мир,
-башни, комбо и эпохи. Проект не связан с правообладателями оригинала.
-
-**На каких платформах запускается игра?** Linux и Windows (x86_64), а также
-Android 7+ (`arm64-v8a`, `x86_64`).
-
-**На чём написана игра?** На Godot 4.8 и GDScript; исходники, тесты и
-инструменты сборки находятся в этом репозитории.
-
-**Где скачать свежую сборку?** В разделе
-[GitHub Releases](https://github.com/Derigava/TowerD/releases); также
-доступен запуск из исходников и сборка через GitHub Actions.
-
-## Структура
+### Структура
 
 ```text
 .github/workflows/    релизные сборки Linux, Windows и Android
@@ -191,27 +158,17 @@ docs/                 документация, отчёты и скриншот
 tools/                запуск, тесты, сборка, генераторы ассетов
 ```
 
-## Документация
+</details>
 
-- [Систематизированный указатель](docs/README.md)
-- [Архитектура и карта кода](docs/architecture/yggdrasil.md)
-- [Управление](docs/controls.md) и [руководство игрока](yggdrasil/PLAY.txt)
-- [Комбо](docs/chaos-v4/combos.md), [эпохи](docs/chaos-v4/weather.md),
-  [волны и реакции](docs/chaos-v4/waves.md)
-- [Реакции Хаоса](docs/chaos-v4/reactive/README.md)
-- [План и результаты оптимизации](docs/planning/optimization-150fps.md)
-- [Материалы экспериментального режима «Экспедиции»](docs/expeditions-v3/README.md)
-  (сохранён в коде и документации, но скрыт из меню релизной сборки)
+## English
 
-## About in English
+**Yggdrasil** is a tower defense game inspired by **Onslaught 2**. Link lasers into a single beam, set traps across the road and defend the World Tree through 50 waves on any of five maps. In endless mode, Chaos remembers how you fight. Burn enough enemies and you may usher in the Age of Ash.
 
-**Yggdrasil** is a tower defense game built with Godot 4.8 and a spiritual
-successor to **Onslaught 2**. Defend the World Tree from waves of Chaos across
-five maps, 18 towers, 30 combos and eight evolving Chaos epochs. The game is
-available on Linux, Windows and Android with Russian and English localization.
-See [GitHub Releases](https://github.com/Derigava/TowerD/releases) for builds.
+**[Download for Windows, Linux or Android](https://github.com/Derigava/TowerD/releases)** · Play in English or Russian.
 
-## Лицензия
+---
+
+«Иггдрасиль» — самостоятельная игра, идейный наследник Onslaught 2. Проект не связан с правообладателями оригинала.
 
 Игра Yggdrasil и её ассеты принадлежат правообладателям. Лицензии движка
 находятся в [`tools/licenses/`](tools/licenses/), а уведомления включаются

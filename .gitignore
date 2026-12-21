@@ -3,6 +3,11 @@ tools/.cache/
 yggdrasil/.godot/
 dist/
 
+# Local assistant / graph tooling
+.opencode/
+graphify-out/
+.graphifyignore
+
 # Local signing/export material
 *.apk
 *.aab

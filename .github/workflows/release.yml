@@ -1,0 +1,154 @@
+name: Release builds
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Тег релиза (например, v2.2.0). Пусто — только артефакты без GitHub Release."
+        required: false
+        default: ""
+      prerelease:
+        description: "Пометить релиз как предварительный"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: 4.8-stable
+
+jobs:
+  release:
+    name: Linux, Windows and Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.1.0"
+
+      - name: Cache Godot and export templates
+        uses: actions/cache@v4
+        with:
+          path: |
+            tools/.cache/godot
+            tools/.cache/templates
+          key: godot-${{ env.GODOT_VERSION }}-linux-v1
+
+      - name: Install Godot 4.8 and export templates
+        run: |
+          set -euo pipefail
+          godot_dir="tools/.cache/godot"
+          template_dir="tools/.cache/templates"
+          godot_bin="$godot_dir/Godot_v${GODOT_VERSION}_linux.x86_64"
+          mkdir -p "$godot_dir" "$template_dir"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+
+          if [[ ! -x "$godot_bin" ]]; then
+            curl -fsSL --retry 3 -o "$tmp/godot.zip" \
+              "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+            unzip -q "$tmp/godot.zip" -d "$tmp"
+            install -m 0755 "$tmp/Godot_v${GODOT_VERSION}_linux.x86_64" "$godot_bin"
+          fi
+
+          missing=()
+          for file in linux_release.x86_64 windows_release_x86_64.exe android_debug.apk android_release.apk; do
+            [[ -s "$template_dir/$file" ]] || missing+=("templates/$file")
+          done
+          if (( ${#missing[@]} )); then
+            curl -fsSL --retry 3 -o "$tmp/templates.tpz" \
+              "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+            unzip -j -q -o "$tmp/templates.tpz" "${missing[@]}" -d "$template_dir"
+          fi
+
+          chmod +x "$godot_bin" "$template_dir/linux_release.x86_64"
+          test -x "$godot_bin"
+
+      - name: Restore Android signing key
+        env:
+          YGG_SIGN_DIR: ${{ runner.temp }}/android-signing
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$YGG_SIGN_DIR"
+          if [[ -n "$KEYSTORE_BASE64" && -n "$KEYSTORE_PASSWORD" ]]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$YGG_SIGN_DIR/game.p12"
+            printf '%s' "$KEYSTORE_PASSWORD" > "$YGG_SIGN_DIR/pass"
+            chmod 600 "$YGG_SIGN_DIR/game.p12" "$YGG_SIGN_DIR/pass"
+            echo "Persistent Android signing key restored."
+          else
+            echo "::warning title=Android signing key not configured::Set ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD secrets; apk.sh will generate an ephemeral key for this run."
+          fi
+
+      - name: Build Linux and Windows
+        run: ./tools/release.sh
+
+      - name: Build Android
+        env:
+          YGG_SIGN_DIR: ${{ runner.temp }}/android-signing
+        run: ./tools/apk.sh
+
+      - name: Collect release files
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum Yggdrasil-Linux.tar.gz Yggdrasil-Windows.zip Yggdrasil-Android.apk > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: yggdrasil-release
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            dist/Yggdrasil-Linux.tar.gz
+            dist/Yggdrasil-Windows.zip
+            dist/Yggdrasil-Android.apk
+            dist/SHA256SUMS
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          PRERELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.prerelease || false }}
+        run: |
+          set -euo pipefail
+          assets=(
+            dist/Yggdrasil-Linux.tar.gz
+            dist/Yggdrasil-Windows.zip
+            dist/Yggdrasil-Android.apk
+            dist/SHA256SUMS
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${assets[@]}" --clobber
+          else
+            args=(--title "Иггдрасиль $TAG" --generate-notes)
+            if [[ "$PRERELEASE" == "true" ]]; then
+              args+=(--prerelease)
+            fi
+            gh release create "$TAG" "${args[@]}" "${assets[@]}"
+          fi
